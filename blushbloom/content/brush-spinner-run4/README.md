@@ -9,5 +9,5 @@ Scenes: 1 struggling with brushes in the sink, 2 soap, mess and dripping water, 
 - Scenes 1-3 (12s, seedance_2_5): job `bf492a92-39d1-47dd-8eb8-35f90a95df05`, `raw/problem-raw.mp4`.
 - Scene 4 (3s): Higgsfield credits ran out, so it's a slow push-in on the hero still made with ffmpeg (`raw/scene4-hero-pushin.mp4`). Swap in a real clip (about 42 credits for 6s) after a top-up.
 - Scenes 5-6 (10s, seedance_2_5): job `c77b6c4e-370c-43ee-8bf4-a7e79aa8d369`, `raw/solution-raw.mp4`.
-- Finished: `problem-solution-silent.mp4` (25s, no audio). Add sound in CapCut, or generate sound effects (about 9 credits for both clips).
+- Finished: `problem-solution-sfx.mp4` (25s, sound effects, no music) is the one to post. `problem-solution-silent.mp4` is kept. Sound: seed_audio_1_5 foley for scenes 1-3 (job `c65152b2-ff0d-4f7a-ae16-07456febaedf`) and 5-6 (job `3c298f16-7d9f-468a-8edd-c6bb91115231`), about 9 credits; the scene 4 whoosh is filtered pink noise made in ffmpeg (free).
 - Credits: 154 for the videos, 6 for stills. Cashback is not added to spendable credits; it sits in a separate cashback balance.
