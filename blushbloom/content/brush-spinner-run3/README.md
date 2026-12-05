@@ -14,3 +14,14 @@ Cast stills (nano_banana_2_1, 4 credits for both): `gen/cast-v1.png` (job `3b5fa
 - Clip 3, cleaning (12s): job `e339683e-fd3a-415c-b08d-c78df738bd80`. Sound effects: audio job `34ff24d4-b5f4-4251-827a-0fc0fb58719e`. The spin-dry happens inside the jar this time, because the camera looks down into it. Misses: the first second shows a white stick with a pink tip instead of the dirty brush, and the brush is full size, not small.
 - `*-sfx.mp4` are the files to post. `*-silent.mp4` are kept. Covers: `covers/cover-coffee-captioned.jpg`, taken from the 5.3s frame.
 - Credits: 196 for the videos (98 back), 8 for the cast stills, about 13 for the sound effects.
+
+## Redo v2 (owner's notes, 2026-12-05)
+
+Owner's notes on v1: in clip 1 the brush looked clean after the paper towel (it should stay dirty, shown by wiping a finger and getting makeup on it); in clip 2 her face wasn't happy-excited enough and the boxed caption covered her face; in clip 3 the device didn't look like the product, the brushes didn't match, and a second brush sat in the bowl at the start.
+
+- Clip 3 start still: `gen/hold-v1.png` (job `a4507dee-813a-4d8f-b001-6dfb5886ad16`, picked) and `gen/hold-v2.png` (job `dede1827-b991-41da-9e5b-782d5d59e1c3`). She holds the assembled spinner (white handle, rose-gold ring, pink collar, one small dirty brush) with the bowl of clean water on the counter. Using a still like this as the first reference fixed the product look.
+- Clip 1 v2 (8s): job `e1cdb2d8-b836-412f-8cd9-750a50a4791f`. Rinse, paper towel, then a close-up of her finger wiped across the bristles with foundation on the fingertip. Sound effects: `8a25fe96-60be-4ba8-ae40-841fbe8a9c37`.
+- Clip 2 v2 (8s): job `200b6c17-c9e9-460c-84cd-a68d3e1239ac`. Delighted face, hands on cheeks, grinning point. Caption with no box, 34px white with a soft outline, at y=930 over her sweater (`gen/caption-hook-clean.png`). Sound effects: `a5bcdad8-284d-41a8-a3b3-3f33660ad04d`.
+- Clip 3 v2 (12s): job `3aab759d-296b-43cb-b96c-cc44a2e671f1`, refs: hold still, in-use photo, kit photo. One brush, attached the whole time: shows it dirty, into clean water, spins, water turns beige, out clean, big smile, close-up of the clean brush on the device. Sound effects: `efaa9482-7646-4f03-9cd3-ca9eb805a91c`.
+- Post `clip1-oldway-v2-sfx.mp4`, `clip2-store-v2-captioned-sfx.mp4`, `clip3-clean-v2-sfx.mp4`. Cover: `covers/cover-coffee-v2-captioned.jpg` (5.2s frame, caption with no box at y=900).
+- Credits: 4 for the stills, 196 for the videos (98 back), about 13 for sound effects.
