@@ -63,8 +63,12 @@ Pull frames with ffmpeg (for example 1 frame per second into a contact sheet) an
 
 ## Step 5: Finish
 
-- **Strip the AI music from every clip.** The owner wants silent files and adds a trending sound in Instagram or TikTok:
-  `ffmpeg -i raw.mp4 -an -c:v copy clip-silent.mp4`
+- **Sound effects, no music (owner's choice, 2026-12-05).** The video model's own audio mixes music into the sound effects, and stem splitting can't pull them apart. So:
+  1. Drop the original audio: `ffmpeg -i raw.mp4 -an -c:v copy clip-silent.mp4`.
+  2. Generate foley for each clip with Higgsfield `seed_audio_1_5` in mode `generate`, with the clip's video job as `video_references`. Use a prompt that starts "Realistic foley sound effects only, perfectly synced to the reference video, NO music, no melody, no speech or words:" and then lists the clip's sounds. That costs about 4 to 5 credits a clip.
+  3. Put it under the video, normalized: `ffmpeg -i clip.mp4 -i sfx.wav -map 0:v -map 1:a -c:v copy -af "loudnorm=I=-16:TP=-1.5:LRA=11,apad" -c:a aac -b:a 192k -shortest out.mp4`.
+
+  Keep the silent version too, in case the owner wants a trending sound in the app instead.
 - **Caption on clip 1:** render the caption as a transparent PNG with `scripts/caption.html` and `scripts/render-caption.cjs`, then burn it in with `scripts/finish.sh raw.mp4 out.mp4 caption.png` (drops the audio too). Never let the video model write the text; it garbles letters.
 - Send the finished files with `SendUserFile`. Commit them on the session branch, with job IDs and prompts in each `SHOTLIST.md`.
 
@@ -75,7 +79,7 @@ Pull frames with ffmpeg (for example 1 frame per second into a contact sheet) an
 - **Focus on the result:** end on a slow push-in with the clean item in sharp focus and her face blurred behind it.
 - **No faint:** clip 1 was first written with her fainting. The owner dropped it, so she just stops, eyes wide, hand over her mouth.
 - **Matching clothes:** use the same sleeves and nails in clip 2 as on the cast still, so the clips cut together.
-- **Silent output** by default (see Step 5).
+- **Sound effects, no music** by default (see Step 5).
 
 ## Honesty rules
 

@@ -67,4 +67,4 @@ Every site must look one-of-a-kind. Nobody should be able to tell an AI built it
 
 
 ## Makeup brush at store skill (`.claude/skills/makeup-brush-at-store/`)
-- The owner's reusable three-clip AI video ad series (store reaction "Don't show your girlfriend or wife this...", POV gift unwrap, use demo with a clean result). Swap the product, cast and backgrounds and keep the beats. First run: `softreset/content/` (Blush & Bloom brush spinner). Output is silent; the owner adds a trending sound in the app.
+- The owner's reusable three-clip AI video ad series (store reaction "Don't show your girlfriend or wife this...", POV gift unwrap, use demo with a clean result). Swap the product, cast and backgrounds and keep the beats. First run: `softreset/content/` (Blush & Bloom brush spinner). Output has generated sound effects and no music (silent copies kept).
