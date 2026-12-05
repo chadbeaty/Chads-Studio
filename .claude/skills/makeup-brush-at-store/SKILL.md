@@ -80,6 +80,10 @@ Pull frames with ffmpeg (for example 1 frame per second into a contact sheet) an
 - **No faint:** clip 1 was first written with her fainting. The owner dropped it, so she just stops, eyes wide, hand over her mouth.
 - **Matching clothes:** use the same sleeves and nails in clip 2 as on the cast still, so the clips cut together.
 - **Sound effects, no music** by default (see Step 5).
+- **Product-in-hand still for clip 3 (run 3 lesson):** before clip 3, make a still of her holding the product assembled for use (for the brush: the spinner with one dirty brush already clicked into the collar) with the clean-water jar on the counter, and use it as the first reference. Without it the model invented a different device and added a second brush. Say "only ONE brush, attached the whole time".
+- **The old way stays dirty:** if there's a "before" clip with a home remedy, it has to fail on camera. For the brush, end on a fingertip wiped across the bristles with makeup on it.
+- **Happy, not scared:** for the store reaction ask for a delighted squeal, big smile and hands on cheeks, or the model gives a shocked, fearful face.
+- **Captions (owner's style):** no box behind the text. White text, about 34px, with a soft dark outline and shadow, placed low over her clothes and never on a face. Check it on frames from every beat before burning it in.
 
 ## Honesty rules
 
