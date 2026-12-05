@@ -13,3 +13,7 @@ Same three-clip series as `softreset/content/`, with a new cast, new backgrounds
 - Clip 2, POV unwrap (8s, 56 credits, 28 back): job `b17f515d-a3d3-44ef-83fd-5a20adfaf627`. `clip2-unwrap-silent.mp4`.
 - Clip 3, cleaning (12s, 84 credits, 42 back): job `134d9d3b-2841-4aa1-a56b-b66bd9ca77f3`. `clip3-clean-silent.mp4`. Known misses: the spin-dry happens just above the jar rim instead of inside the jar, and the brush is bigger than the small one asked for.
 - Raw downloads in `raw/`. Prompts: the skill's templates (`.claude/skills/makeup-brush-at-store/references/prompts.md`) with the new cast, rooms and angles above.
+
+## Sound effects, no music (2026-12-05)
+
+The `*-sfx.mp4` files carry foley generated to match each clip (Higgsfield `seed_audio_1_5`, mode `generate`, with the video job as `video_references` and a "foley only, NO music" prompt). The audio is loudness-normalized to -16 LUFS. Audio jobs: store `2ac8170c-0328-4b4a-b87f-9b69d1b1651e`, unwrap `06f715c0-aac0-4d2b-aa21-4f1697d6c936`, clean `25ddd987-63c0-4ddb-a0b2-f2b92ecd2987`.
