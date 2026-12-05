@@ -25,3 +25,7 @@ Owner's notes on v1: in clip 1 the brush looked clean after the paper towel (it 
 - Clip 3 v2 (12s): job `3aab759d-296b-43cb-b96c-cc44a2e671f1`, refs: hold still, in-use photo, kit photo. One brush, attached the whole time: shows it dirty, into clean water, spins, water turns beige, out clean, big smile, close-up of the clean brush on the device. Sound effects: `efaa9482-7646-4f03-9cd3-ca9eb805a91c`.
 - Post `clip1-oldway-v2-sfx.mp4`, `clip2-store-v2-captioned-sfx.mp4`, `clip3-clean-v2-sfx.mp4`. Cover: `covers/cover-coffee-v2-captioned.jpg` (5.2s frame, caption with no box at y=900).
 - Credits: 4 for the stills, 196 for the videos (98 back), about 13 for sound effects.
+
+## Clip 2 v3: no talking (owner, 2026-12-05)
+
+In v2 she said something after the coffee drop. Owner wants only a gasp and an excited surprised face, no talking or mouth moving like talking. v3 (job `da235c22-70a2-42c5-8514-31b4ce252b2b`) drops every quoted line from the prompt and asks for a gasp with the mouth frozen in an "O", then a frozen grin. Sound effects are gasp-only (audio job `bf7f7ef1-6bc0-4ccb-8993-180b1fbd3bca`). Post `clip2-store-v3-captioned-sfx.mp4`; cover `covers/cover-coffee-v3-captioned.jpg` (4.6s frame). 56 credits, 28 back.
