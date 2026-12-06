@@ -33,3 +33,4 @@ In v2 she said something after the coffee drop. Owner wants only a gasp and an e
 ## Clip 2 v4: directions (owner, 2026-12-06)
 
 Owner: her eyes and her point went different ways. In v3 she notices to screen-right, gasps looking right, and the camera whips right to the product, but while she points right her eyes flick left (about 5.08-5.6s). No credits for a re-render (about 10 left), so v4 cuts that half-second: gasp with eyes right, then straight into the whip pan right. Everything now faces the same way, but she doesn't point. `clip2-store-v4-captioned-sfx.mp4` (7.4s, sound cut the same way). A proper re-render with the point is 56 credits.
+- v5 (owner: she still looked the other way while walking): the walking part (0-2.75s) is mirrored, so her head turns right when she notices, the same way as the gasp and the pan. Same cuts and sound as v4. Post `clip2-store-v5-captioned-sfx.mp4`.
