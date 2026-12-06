@@ -29,3 +29,7 @@ Owner's notes on v1: in clip 1 the brush looked clean after the paper towel (it 
 ## Clip 2 v3: no talking (owner, 2026-12-05)
 
 In v2 she said something after the coffee drop. Owner wants only a gasp and an excited surprised face, no talking or mouth moving like talking. v3 (job `da235c22-70a2-42c5-8514-31b4ce252b2b`) drops every quoted line from the prompt and asks for a gasp with the mouth frozen in an "O", then a frozen grin. Sound effects are gasp-only (audio job `bf7f7ef1-6bc0-4ccb-8993-180b1fbd3bca`). Post `clip2-store-v3-captioned-sfx.mp4`; cover `covers/cover-coffee-v3-captioned.jpg` (4.6s frame). 56 credits, 28 back.
+
+## Clip 2 v4: directions (owner, 2026-12-06)
+
+Owner: her eyes and her point went different ways. In v3 she notices to screen-right, gasps looking right, and the camera whips right to the product, but while she points right her eyes flick left (about 5.08-5.6s). No credits for a re-render (about 10 left), so v4 cuts that half-second: gasp with eyes right, then straight into the whip pan right. Everything now faces the same way, but she doesn't point. `clip2-store-v4-captioned-sfx.mp4` (7.4s, sound cut the same way). A proper re-render with the point is 56 credits.
