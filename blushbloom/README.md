@@ -9,6 +9,10 @@ Dropshipping store for an electric makeup brush cleaner, sold as the **Bloom Bru
 - The product page opens on bundle 2 (2 Spinners) by default: `default_deal` on `bb-product` (owner, 2026-12-08).
 - Supplier: AliExpress item 3256807188479654 (https://www.aliexpress.us/item/3256807188479654.html), color **"1500mAh pink1"** (the version with the pink collar stand), Choice item, about 22 sold as of 2026-12-10. Fulfilled through DSers (free plan; AliExpress account linked; shipping method AliExpress Selection to the US). Not a match: listings marked "No battery included" or without the collar stand. Map 2 and 3 Spinners with DSers bundle mapping (same item, quantity 2 or 3).
 
+## Social
+- Instagram: @theblushandbloom.beauty (new account made 2026-12-10, separate from the owner's personal accounts). Linked from the store footer (social-links block in `sections/footer-group.json`). Profile pictures: `logo/instagram-*.png` (rendered by `logo/render-instagram.cjs`); option 1 (blush) recommended.
+- Brand email: hello@blushandbloom.beauty and chadbeaty@blushandbloom.beauty forward to the owner's Gmail (Namecheap Redirect Email).
+
 ## Images (`images/`)
 Generated with Nano Banana 2.1 (Higgsfield) from the three product reference photos in `../softreset/content/product-refs/`. Full-size originals live in Shopify Files as `bb-0X-*.png`.
 
