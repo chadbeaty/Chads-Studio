@@ -22,7 +22,7 @@ Theme code: custom `bb-*` sections (`bb-product`, `bb-countdown`, `bb-image-text
 
 ## Honesty rules (kept on purpose)
 - No made-up review counts, star ratings or "people viewing" counters. A star-rating block exists but is off until there are real reviews.
-- Countdown runs to a real end date (setting on the bar; Dec 24, 2026 by default) and hides after it.
+- Countdown runs to a real end date (setting on the bar) and hides after it. Set to Friday Dec 11, 2026, 11:59 pm Central, text "ends this Friday" (owner, 2026-12-10): change the text when the date passes.
 - AI images and videos are product visuals, not customer photos or testimonials.
 - 30-day money-back guarantee confirmed by the owner (2026-12-05). Refund and shipping policies still need to be pasted in by the owner (Settings > Policies): this connection lacks permission to write them. Text below.
 
