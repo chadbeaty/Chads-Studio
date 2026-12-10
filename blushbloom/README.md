@@ -5,7 +5,7 @@ Dropshipping store for an electric makeup brush cleaner, sold as the **Bloom Bru
 ## Product
 - Shopify product `gid://shopify/Product/15477767602466`, handle `bloom-brush-spinner`.
 - Bundle variants (owner, 2026-12-05): 1 Spinner $39.99 (compare-at $59.99, save 33%), 2 Spinners $69.99 ($119.98, save 41%), 3 Spinners $89.99 in Shopify as of 2026-12-08 ($179.97, save 50%). Each deal card shows its own discount. Unit cost $16.74.
-- Shipping (owner, 2026-12-08): free on every US order, one rate only ("Free Standard Shipping", 7 to 12 business days). The $8 rate, the free-over-$70 rule and $15 Express were removed.
+- Shipping (owner, 2026-12-08; times updated 2026-12-10): free on every US order, one rate only ("Free Standard Shipping", 8 to 15 business days, based on DSers showing AliExpress Selection to the US at about 13 days and $1.72 per order). The shop uses **market-driven shipping**: checkout rates live on the United States market (`marketUpdate` → `delivery.shipping`), not the delivery profile. Edits to the delivery profile save but do nothing at checkout.
 - The product page opens on bundle 2 (2 Spinners) by default: `default_deal` on `bb-product` (owner, 2026-12-08).
 - Supplier: AliExpress item 3256807188479654, fulfilled through DSers (free plan). Map 2 and 3 Spinners with DSers bundle mapping (same item, quantity 2 or 3).
 
@@ -32,4 +32,4 @@ Theme code: custom `bb-*` sections (`bb-product`, `bb-countdown`, `bb-image-text
 > 30-day money-back guarantee. If you're not happy with your Bloom Brush Spinner, email us within 30 days of delivery with your order number, and we'll make it right with a refund. Once your refund is approved, it goes back to your original payment method. Your bank or card company may take a few business days to show it. If your order arrives damaged or isn't what you ordered, email us a photo and we'll sort it out.
 
 **Shipping policy**
-> Free shipping on every order to the United States. Delivery takes 7 to 12 business days. You'll get a tracking link by email as soon as your order ships. Questions? Email us with your order number and we'll help.
+> Free shipping on every order to the United States. Delivery takes 8 to 15 business days. You'll get a tracking link by email as soon as your order ships. Questions? Email us with your order number and we'll help.
