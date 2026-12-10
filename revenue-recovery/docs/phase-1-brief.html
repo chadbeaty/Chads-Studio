@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Holdwater phase 1 brief</title>
+<meta name="claude:search" content="A dark, editorial planning brief for a revenue recovery business launching in Omaha. It shows the proposed brand look, a leaking-vessel hero drawing, a homepage wireframe for desktop and phone, an industry ranking, prices, costs, competitors and the decisions waiting on the owner. Reads like a studio's design and strategy presentation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a studio presenting a brand and a plan to its client, confident and exact
+   IDEA an engineer's cross-section of a leaking vessel; the brief is drawn on the proposed brand itself
+   PICTURE the hero vessel with six labelled leaks, then a desktop + phone wireframe of the homepage
+   COLOUR slate ground #121514, limestone ink, leak orange-red for leaks and actions, patina for held
+   TYPE Familjen Grotesk display + Golos Text
+   LAYOUT laptop: title band, full-width vessel, then decision list beside findings; phone: stacked */
+:root{color-scheme:dark;--bg:#121514;--bg2:#1A1E1D;--line:#2B302E;--ink:#ECE9E2;--mute:#9AA19E;--leak:#FF4B2B;--held:#8FB3A8;--paper:#ECE9E2;--pink:#121514}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--ink);text-decoration-color:var(--leak);text-underline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(36px,5vw,80px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:"Familjen Grotesk",sans-serif;letter-spacing:-.03em;line-height:1;margin:0;text-wrap:balance}
+h1{font-size:clamp(44px,8vw,112px);font-weight:700}
+h2{font-size:clamp(32px,4.4vw,56px);font-weight:700;margin-bottom:18px}
+h3{font-size:22px;font-weight:600;letter-spacing:-.015em;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+nav.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);border-bottom:1px solid var(--line);display:flex;gap:18px;align-items:center;padding:12px max(5vw,16px);overflow-x:auto;white-space:nowrap}
+nav.top b{flex:none;font-family:"Familjen Grotesk";font-size:19px;margin-right:auto;display:flex;gap:8px;align-items:center}
+nav.top a{flex:none;font-size:14px;color:var(--mute);text-decoration:none}
+nav.top a:hover,nav.top a:focus-visible{color:var(--ink)}
+.hero{display:grid;gap:22px}
+.lede{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:end}
+.meter{border:1px solid var(--line);background:var(--bg2);padding:18px 20px;position:relative}
+.meter .n{font-family:"Familjen Grotesk";font-size:clamp(40px,5vw,64px);font-weight:700;color:var(--leak);font-variant-numeric:tabular-nums;line-height:1}
+.flange{position:relative}
+.flange::before,.flange::after{content:"";position:absolute;width:7px;height:7px;border:1.5px solid var(--mute);border-radius:50%;top:7px;left:7px}
+.flange::after{left:auto;right:7px}
+.fig{position:relative;height:clamp(300px,40vw,470px);border-block:1px solid var(--line)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.stream{stroke:var(--leak);stroke-width:3;stroke-dasharray:2 10;stroke-linecap:round;animation:drip 1.1s linear infinite}
+@keyframes drip{to{stroke-dashoffset:-24}}
+@media(prefers-reduced-motion:reduce){.stream{animation:none}}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px;background:var(--leak);color:#140806;font-weight:600;text-decoration:none;border:0}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+ol.ask{list-style:none;margin:0;padding:0;counter-reset:a}
+ol.ask li{border-top:1px solid var(--line);padding:14px 0 14px 46px;position:relative}
+ol.ask li::before{counter-increment:a;content:counter(a);position:absolute;left:0;top:12px;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--leak);color:var(--leak);display:grid;place-items:center;font-weight:600;font-size:14px}
+.find{border-top:1px solid var(--line);padding:14px 0}
+.find b{display:block;font-family:"Familjen Grotesk";font-size:20px;letter-spacing:-.01em;margin-bottom:4px}
+.light{background:var(--paper);color:#121514}
+.light .mute{color:#5C625F}
+.light a{color:#121514}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0 28px}
+.sw div{border:1px solid #C9C5BC;min-height:132px;display:flex;flex-direction:column;justify-content:flex-end;padding:12px;font-size:14px}
+.sw b{font-family:"Familjen Grotesk";font-size:17px}
+.spec{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px;border-top:1px solid #C9C5BC;padding-top:22px}
+.spec .big{font-family:"Familjen Grotesk";font-weight:700;font-size:clamp(48px,7vw,96px);letter-spacing:-.035em;line-height:.95}
+.sig{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:0;border-top:1px solid #C9C5BC;margin-top:28px}
+.sig div{padding:16px 16px 16px 0;border-bottom:1px solid #C9C5BC}
+.wf{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.screen{border:1px solid var(--line);background:#0E1110}
+.screen .bar{height:28px;border-bottom:1px solid var(--line);display:flex;gap:6px;align-items:center;padding:0 10px}
+.screen .bar i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.sec{border-bottom:1px solid var(--line);padding:14px 16px;display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:start}
+.sec:last-child{border-bottom:0}
+.sec .tag{font-size:13px;color:var(--leak);font-weight:600;padding-top:2px}
+.sec h4{margin:0 0 4px;font:600 16px/1.3 "Familjen Grotesk"}
+.sec p{font-size:14px;color:var(--mute);margin:0}
+.sec.lite{background:var(--paper)}
+.sec.lite h4{color:#121514}.sec.lite p{color:#5C625F}
+.mini{height:46px;margin-top:8px;display:flex;gap:6px}
+.mini span{flex:1;border:1px dashed var(--line)}
+.mini .o{border-color:var(--leak)}
+.mini .h{border-color:var(--held)}
+.phone{border:1px solid var(--line);border-radius:28px;padding:14px 10px;background:#0E1110;position:sticky;top:80px}
+.phone .sec{grid-template-columns:1fr;padding:10px 8px;gap:4px}
+.phone .sec .tag{font-size:12px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 10px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--leak);margin-right:6px}
+.dot.h{background:var(--held)}.dot.m{background:var(--line)}
+.road{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:2px solid var(--leak);margin-top:8px}
+.road div{padding:14px 12px 0 0;position:relative}
+.road div::before{content:"";position:absolute;top:-7px;left:0;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--leak)}
+.road b{display:block;font-family:"Familjen Grotesk";font-size:18px}
+.foot{border-top:1px solid var(--line)}
+.word{font-family:"Familjen Grotesk";font-weight:700;font-size:clamp(64px,17vw,250px);letter-spacing:-.05em;line-height:.8;margin-top:24px;white-space:nowrap;overflow:hidden}
+@media(max-width:900px){.wf{grid-template-columns:1fr}.phone{position:static;max-width:380px}}
+@media(max-width:760px){.lede,.grid2,.spec{grid-template-columns:1fr}.road{grid-template-columns:1fr;border-top:0;border-left:2px solid var(--leak);margin-left:6px}.road div{padding:0 0 18px 20px}.road div::before{top:4px;left:-8px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute)}.sec{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Sections">
+  <b><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v12a8 4 0 0 0 16 0V4" fill="none" stroke="#ECE9E2" stroke-width="2"/><circle cx="16" cy="12" r="2.6" fill="none" stroke="#FF4B2B" stroke-width="2"/></svg>Holdwater</b>
+  <a href="#decide">Decisions</a><a href="#design">Design</a><a href="#wireframe">Homepage</a><a href="#market">Omaha</a><a href="#money">Prices and costs</a><a href="#rivals">Competitors</a><a href="#road">Roadmap</a>
+</nav>
+
+<header class="band"><div class="wrap hero">
+  <p class="mute small">Phase 1 brief · 10 December 2026 · brand name is a placeholder until you pick one</p>
+  <h1>Stop losing customers. Plug your revenue leaks.</h1>
+  <div class="lede">
+    <div>
+      <p>This is the proposed look, drawn on the brand itself. The plan: launch in the Omaha metro with plumbing, HVAC and roofing businesses, sell done-for-you "plugs" at $297–$597 a month, open every conversation with a free leak audit, and run the engine on GoHighLevel behind our own site.</p>
+      <p><a class="btn" href="#decide">Six decisions I need from you</a></p>
+    </div>
+    <div class="meter flange" aria-label="Example leak meter">
+      <div class="small mute">Leaking per month, example business</div>
+      <div class="n" id="meter">$18,400</div>
+      <div class="small mute">Sample figure to show the hero meter. The real one comes from the visitor's own numbers in the calculator.</div>
+    </div>
+  </div>
+</div></header>
+
+<div class="fig" role="img" aria-label="Hero drawing: a business drawn as a vessel in cross-section, leaking from six labelled holes"><svg id="vessel"></svg></div>
+
+<section class="band" id="decide"><div class="wrap grid2">
+  <div>
+    <h2>Decisions waiting on you</h2>
+    <ol class="ask">
+      <li><b>Brand.</b> Holdwater (getholdwater.com free), Gasket (usegasket.com) or Tightline (tightlinehq.com)? No trademark search yet.</li>
+      <li><b>Where you're based.</b> Can you meet Omaha clients in person? It decides the Google Business Profile and how local we can honestly sound.</li>
+      <li><b>Database slot.</b> Supabase's two free projects are taken by Gapper and TwoFold. Pause one, or a $25/month Pro org just for this?</li>
+      <li><b>Lead industries.</b> Plumbing + HVAC independents and roofing, instead of roofing alone?</li>
+      <li><b>Prices.</b> Test $297 / $597 / $1,197 with founding-client terms?</li>
+      <li><b>Who sells.</b> Will you make the calls and visits? The admin tools get built around that.</li>
+    </ol>
+  </div>
+  <div>
+    <h2>What the research changed</h2>
+    <div class="find"><b>"AI" sells nothing here.</b><p class="mute">A dozen AI receptionist vendors already have Omaha pages, from $49 to $2,997 a month. The audit, the install and real local results are the pitch.</p></div>
+    <div class="find"><b>Roofing has a local rival.</b><p class="mute">Omaha Voice AI is founder-led, roofing-first, $797–$2,997 a month plus setup, and already offers 3 roofers a waived setup.</p></div>
+    <div class="find"><b>Plumbing and HVAC first.</b><p class="mute">Year-round demand, emergencies where a missed call is a lost job, and franchises (not our buyers) dominate search, so independents are open.</p></div>
+    <div class="find"><b>The budget holds until client one.</b><p class="mute">Vercel's free plan bans commercial use ($20 Pro). GoHighLevel starts at $97 once a client signs.</p></div>
+    <div class="find"><b>GoHighLevel has gaps.</b><p class="mute">No API to build workflows or send review requests. Plugs run as a template, switched on by tags from our app. Its webhook key rotates on 21 December.</p></div>
+  </div>
+</div></section>
+
+<section class="band light" id="design"><div class="wrap">
+  <h2>Design system</h2>
+  <p class="mute">Xirex's language (dark, editorial, giant type, orange-red, framed panels, dotted line art, one light section, giant footer) rebuilt around one idea: the business is a vessel, every lost customer a leak. Orange means leaking. Patina means held.</p>
+  <div class="sw">
+    <div style="background:#121514;color:#ECE9E2;border-color:#121514"><b>Slate</b>#121514 · ground</div>
+    <div style="background:#1A1E1D;color:#ECE9E2;border-color:#1A1E1D"><b>Slate 2</b>#1A1E1D · panels</div>
+    <div style="background:#ECE9E2"><b>Limestone</b>#ECE9E2 · text, light section</div>
+    <div style="background:#FF4B2B;color:#140806;border-color:#FF4B2B"><b>Leak</b>#FF4B2B · leaks, actions</div>
+    <div style="background:#8FB3A8;color:#121514;border-color:#8FB3A8"><b>Held</b>#8FB3A8 · recovered only</div>
+  </div>
+  <div class="spec">
+    <div><div class="big">Every call answered.</div><p class="mute small">Familjen Grotesk 700 · display, sentence case, tight</p></div>
+    <div><p>Golos Text for reading and interface. Clean at 14px in tables, warm at 17px in paragraphs, with tabular figures for money: $1,197 · $297 · 0:42.</p><p class="mute small">Two families, four sizes per screen, no monospace.</p></div>
+  </div>
+  <div class="sig">
+    <div><h3>The vessel</h3><p class="mute small">Cross-section with six labelled leaks. Hero and story spine.</p></div>
+    <div><h3>Flanged panels</h3><p class="mute small">Bolt circles at panel corners, our answer to Xirex's corner ticks.</p></div>
+    <div><h3>Leak meter</h3><p class="mute small">Big counting figure, always captioned as an estimate.</p></div>
+    <div><h3>The plug</h3><p class="mute small">A ring that snaps over a hole. Logo, cards, scroll animation.</p></div>
+    <div><h3>Five verbs, no numbers</h3><p class="mute small">Leak, Find, Plug, Connect, Hold replace Xirex's ".01." labels.</p></div>
+    <div><h3>Giant wordmark footer</h3><p class="mute small">Mark plus name set edge to edge.</p></div>
+  </div>
+  <p class="small mute" style="margin-top:22px">Checked against the repo's design rules: no banned fonts, no monospace labels, no section numbers. One overlap to know: dark + orange is close to the Fantastic Lettering "Press run" concept, so the ground is green-black slate, the light colour is limestone, and the type and motifs are different.</p>
+</div></section>
+
+<section class="band" id="wireframe"><div class="wrap">
+  <h2>Homepage, top to bottom</h2>
+  <p class="mute">The five-part story you asked for runs in order: the problem, the discovery, the plugs, the connected system, the result.</p>
+  <div class="wf">
+    <div class="screen" id="desk"><div class="bar"><i></i><i></i><i></i></div></div>
+    <div class="phone" id="mob"></div>
+  </div>
+</div></section>
+
+<section class="band" id="market" style="background:var(--bg2)"><div class="wrap">
+  <h2>Omaha: where to start</h2>
+  <p class="mute">Employer businesses in the Omaha–Council Bluffs metro, 2024 (BLS QCEW). Scores are my judgment from the research; the audit engine's first job is to scan about 300 real local businesses and test them.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Industry</th><th class="r">Businesses</th><th>Ticket</th><th>Missed-call cost</th><th>Year-round</th><th>Verdict</th></tr></thead>
+    <tbody id="ind"></tbody>
+  </table></div>
+</div></section>
+
+<section class="band" id="money"><div class="wrap grid2">
+  <div>
+    <h2>Proposed prices</h2>
+    <table class="stack"><thead><tr><th>Package</th><th class="r">Monthly</th><th class="r">Setup</th></tr></thead><tbody id="price"></tbody></table>
+    <p class="small mute" style="margin-top:12px">Single plugs $99–$299 a month. Month-to-month. Founding clients: setup waived, month two free if the system shows no recovered leads, named case study.</p>
+  </div>
+  <div>
+    <h2>Running costs before client one</h2>
+    <table class="stack"><thead><tr><th>Item</th><th class="r">Monthly</th></tr></thead><tbody id="cost"></tbody></table>
+    <p class="small mute" style="margin-top:12px">At client one: GoHighLevel $97 (or $297 if Starter can't use the API, to test in the free trial) plus about $15–170 of usage per client, mostly passed through.</p>
+  </div>
+</div></section>
+
+<section class="band" id="rivals" style="background:var(--bg2)"><div class="wrap">
+  <h2>Who else sells this in Omaha</h2>
+  <p class="mute">Published prices only, read 10 December 2026. Full table of 20 with links is in the plan.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Company</th><th>Base</th><th>Sells</th><th class="r">Price</th><th>Gap we can use</th></tr></thead><tbody id="riv"></tbody></table></div>
+</div></section>
+
+<section class="band" id="road"><div class="wrap">
+  <h2>Roadmap to three paying clients</h2>
+  <div class="road" id="steps"></div>
+  <p class="mute" style="margin-top:26px">First clients come from audits sent to specific businesses, calls, visits and referrals. SEO is the long game. Target: three paying Omaha clients by the end of March 2027, a goal rather than a forecast.</p>
+  <p><a href="https://github.com/chadbeaty/Chads-Studio/blob/claude/zen-rubin-xs3m8p/revenue-recovery/docs/PHASE-1-PLAN.md">Full Phase 1 plan with sources</a> · <a href="https://github.com/chadbeaty/Chads-Studio/blob/claude/zen-rubin-xs3m8p/revenue-recovery/docs/DESIGN-PLAN.md">Design plan</a></p>
+</div></section>
+
+<footer class="band foot"><div class="wrap">
+  <p class="small mute">Now serving the Omaha metro: Omaha · Council Bluffs · Bellevue · Papillion · La Vista · Gretna · Elkhorn</p>
+  <div class="word" aria-hidden="true">holdwater</div>
+</div></footer>
+
+<script>
+{
+const leaks=[["Missed calls",.16],["Slow replies",.31],["Estimates never chased",.47],["No-shows",.62],["One-and-done customers",.77],["Reviews never asked",.9]];
+const svg=document.getElementById('vessel');
+const draw=()=>{
+  const W=svg.clientWidth,H=svg.clientHeight,narrow=W<620;
+  const x0=W*.06,x1=W*.94,top=H*.08,bot=H*(narrow?.42:.5),water=top+(bot-top)*.32;
+  let s=`<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#2B302E" stroke-width="2"/></pattern></defs>`;
+  s+=`<rect x="${x0}" y="${water}" width="${x1-x0}" height="${bot-water}" fill="url(#hatch)"/>`;
+  s+=`<line x1="${x0}" y1="${water}" x2="${x1}" y2="${water}" stroke="#8FB3A8" stroke-width="1.5" stroke-dasharray="6 6"/>`;
+  s+=`<path d="M${x0} ${top} V${bot} H${x1} V${top}" fill="none" stroke="#ECE9E2" stroke-width="2.5"/>`;
+  s+=`<path d="M${x0-14} ${top} H${x0+14} M${x1-14} ${top} H${x1+14}" stroke="#ECE9E2" stroke-width="2.5"/>`;
+  [x0,x1].forEach(x=>{s+=`<circle cx="${x}" cy="${top+10}" r="3.5" fill="none" stroke="#9AA19E" stroke-width="1.5"/>`});
+  if(!narrow)s+=`<text x="${x0+16}" y="${top+26}" fill="#9AA19E" font-size="14" font-family="Golos Text">Your business, in cross-section</text>`;
+  leaks.forEach(([name,f],i)=>{
+    const x=x0+(x1-x0)*f,end=H*(narrow?.62+((i%2)*.18):.78+((i%2)*.1));
+    s+=`<circle cx="${x}" cy="${bot}" r="7" fill="#121514" stroke="#FF4B2B" stroke-width="2.5"/>`;
+    s+=`<line class="stream" x1="${x}" y1="${bot+9}" x2="${x}" y2="${end}"/>`;
+    const label=narrow?name.split(' ')[0]:name;
+    const anchor=f<.2?'start':f>.85?'end':'middle';
+    s+=`<text x="${x}" y="${end+20}" fill="#ECE9E2" font-size="${narrow?13:15}" font-family="Golos Text" text-anchor="${anchor}" style="paint-order:stroke;stroke:#121514;stroke-width:4px">${label}</text>`;
+  });
+  svg.innerHTML=s;
+};
+const vesselObs=new ResizeObserver(draw);vesselObs.observe(svg);
+
+const secs=[
+ ["Nav","Mark, links, audit button","Mark + name, four links, orange 'Free leak audit' button","",0],
+ ["Hero","Headline over the leaking vessel","Full-width headline, short line, two buttons and the leak meter; the vessel leaking from six labelled holes underneath","ooooo",0],
+ ["Leak","Where the customers go","Sticky title left, six leak rows right; each stream stops as you scroll past it","oooooo",0],
+ ["Find","The audit finds them","Light limestone band: a sample audit sheet with Verified / Potential / Couldn't check tags, and a website field","mmm",1],
+ ["Plug","One plug per leak","One large card and five small, each a dotted drawing of the leak sealed; hover shows before and after","hmmmmm",0],
+ ["Connect","Connected, they hold","One pipe route from first call to next job; a token travels it on scroll","hhhhhhh",0],
+ ["Hold","The vessel holds","Water line rises; monthly report preview beside three founding-client spots (no fake results)","hh",0],
+ ["Industries","Giant type list","Plumbing, HVAC, Roofing, Landscaping, Cleaning, Remodeling; tap shows each trade's biggest leak","",0],
+ ["Pricing","Three rows, not cards","Starter, Growth, Complete with prices, single plugs, month-to-month","",0],
+ ["Close","Find your leaks.","Website field and Run the audit button","",0],
+ ["Footer","Giant wordmark","Links, contact, Omaha service areas, wordmark edge to edge","",0]];
+const mini=c=>c?`<div class="mini">${[...c].map(k=>`<span class="${k==='o'?'o':k==='h'?'h':''}"></span>`).join('')}</div>`:'';
+const row=([t,h,d,c,l],phone)=>`<div class="sec${l?' lite':''}"><div class="tag">${t}</div><div><h4>${h}</h4>${phone?'':`<p>${d}</p>`}${mini(c)}</div></div>`;
+document.getElementById('desk').insertAdjacentHTML('beforeend',secs.map(x=>row(x,false)).join(''));
+document.getElementById('mob').innerHTML=`<p class="small mute" style="margin:0 8px 8px">Phone, 390px: same order, every section stacks title, picture, content; the pipe route turns vertical.</p>`+secs.map(x=>row(x,true)).join('');
+
+const ind=[["Plumbing + HVAC (independents)",394,"$$$","High: emergencies go to the next number","Yes","Start here"],["Roofing",164,"$$$$","High: storm-day call floods","No, winter is quiet","Start here, Jan–Mar"],["Remodelers + builders",618,"$$$$","Medium: estimate follow-up is the leak","Mostly","Later"],["Landscaping",476,"$$","Medium","No","Later"],["Cleaning (incl. commercial)",288,"$","Medium","Yes","Last"]];
+document.getElementById('ind').innerHTML=ind.map(r=>`<tr><td data-l="Industry">${r[0]}</td><td class="r" data-l="Businesses">${r[1]}</td><td data-l="Ticket">${r[2]}</td><td data-l="Missed-call cost">${r[3]}</td><td data-l="Year-round">${r[4]}</td><td data-l="Verdict"><span class="dot${r[5].startsWith('Start')?'':' m'}"></span>${r[5]}</td></tr>`).join('');
+
+const price=[["Starter: missed-call text-back, instant web-lead reply, basic follow-up","$297","$497"],["Growth: Starter + AI receptionist, pipeline, reminders, review requests","$597","$997"],["Complete: Growth + website and landing pages, win-back, deeper reporting","$1,197","$2,500"]];
+document.getElementById('price').innerHTML=price.map(r=>`<tr><td data-l="Package">${r[0]}</td><td class="r" data-l="Monthly">${r[1]}</td><td class="r" data-l="Setup">${r[2]}</td></tr>`).join('');
+
+const cost=[["Vercel Pro (commercial use)","$20"],["Supabase (pause a project, or Pro org)","$0–25"],["Resend email (free tier)","$0"],["Domain","$1–2"],["Google PageSpeed + Places (free caps)","$0"],["GoHighLevel (not until a client signs)","$0"],["Total","$21–47"]];
+document.getElementById('cost').innerHTML=cost.map(r=>`<tr><td data-l="Item">${r[0]}</td><td class="r" data-l="Monthly">${r[1]}</td></tr>`).join('');
+
+const riv=[["Omaha Voice AI","Omaha","AI receptionist, roofing-first","$797–2,997 + setup","Price, phone-only, 3-month minimum"],["Heartland AI","Omaha","General small-business AI","from $500","No trade focus, no proof"],["Up North Media","Omaha","Web, SEO, AI consulting","Quote","Automation is a side line"],["Lithium Marketing","Portland, OR","Managed AI receptionist","$179","Phone only, not local"],["AutomateNexus","Seattle","Custom automation builds","from $7,500 once","Project, not ongoing service"],["Rosie / Goodcall","National","DIY AI answering","$49–299","Do-it-yourself, no follow-up system"],["Smith.ai","National","Human answering","$300–2,100","Per-call costs add up"],["Podium","National","Reviews, texting, AI","Sales-gated","Cancellation complaints"]];
+document.getElementById('riv').innerHTML=riv.map(r=>`<tr><td data-l="Company"><b>${r[0]}</b></td><td data-l="Base">${r[1]}</td><td data-l="Sells">${r[2]}</td><td class="r" data-l="Price">${r[3]}</td><td data-l="Gap">${r[4]}</td></tr>`).join('');
+
+const steps=[["Phase 1","This plan, your decisions"],["Phase 2","Brand, design system, marketing site"],["Phase 3","Audit + bulk audit, calculator, admin, demos, Omaha pages; outreach from mid-January"],["Phase 4","GoHighLevel and Stripe when client one says yes"],["Phase 5","Security, tests, SEO, your operating guide"]];
+document.getElementById('steps').innerHTML=steps.map(s=>`<div><b>${s[0]}</b><span class="mute small">${s[1]}</span></div>`).join('');
+
+const m=document.getElementById('meter');
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){let v=18400;setInterval(()=>{v+=Math.round(Math.random()*9+3);m.textContent='$'+v.toLocaleString('en-US')},1600)}
+}
+</script>
+</body>
+</html>
