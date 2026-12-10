@@ -38,3 +38,7 @@ Owner: her eyes and her point went different ways. In v3 she notices to screen-r
 ## Hook on every clip (owner, 2026-12-06)
 
 The hook "The perfect gift for a girl doesn't exi.... 🙏🏼😍😃" goes on all three clips, not just the store one. Same caption (`gen/caption-hook-clean.png`, no box, y=930): `clip1-oldway-v2-captioned-sfx.mp4` and `clip3-clean-v2-captioned-sfx.mp4`. The set to post is now clip1-oldway-v2-captioned-sfx, clip2-store-v5-captioned-sfx, clip3-clean-v2-captioned-sfx.
+
+## Owner's combined edit with sound effects (2026-12-10)
+
+The owner cut clip 2 and clip 3 together into one 13.4s video (store walk, coffee drop, gasp, whip pan to the spinner, bathroom disgust, spin clean, excited reveal, "Comment BRUSH / Link in bio!"). Its own audio was replaced with a sound-effects-only track, no music, no talking: `combo-store-clean-sfx.mp4`. Sounds come from the Epidemic Sound library through Higgsfield (no credits used): mall ambience 0-6.9s, coffee splash 2.8s, gasp 3.65s, whoosh 4.8s on the whip pan, "ew" groan 6.95s, quiet room tone in the bathroom, motor whir and water swirl 8.2-11.1s, a second gasp 11.05s and a sparkle 11.2s on the clean reveal. Mixed to -16 LUFS.
