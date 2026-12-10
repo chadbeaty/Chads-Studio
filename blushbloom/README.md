@@ -4,10 +4,10 @@ Dropshipping store for an electric makeup brush cleaner, sold as the **Bloom Bru
 
 ## Product
 - Shopify product `gid://shopify/Product/15477767602466`, handle `bloom-brush-spinner`.
-- Bundle variants (owner, 2026-12-05): 1 Spinner $39.99 (compare-at $59.99, save 33%), 2 Spinners $69.99 ($119.98, save 41%), 3 Spinners $89.99 in Shopify as of 2026-12-08 ($179.97, save 50%). Each deal card shows its own discount. Unit cost $16.74.
+- Bundle variants (owner, 2026-12-05): 1 Spinner $39.99 (compare-at $59.99, save 33%), 2 Spinners $69.99 ($119.98, save 41%), 3 Spinners $89.99 in Shopify as of 2026-12-08 ($179.97, save 50%). Each deal card shows its own discount. Unit cost $14.69 with free Choice shipping (seen 2026-12-10; earlier $16.74).
 - Shipping (owner, 2026-12-08; times updated 2026-12-10): free on every US order, one rate only ("Free Standard Shipping", 8 to 15 business days, based on DSers showing AliExpress Selection to the US at about 13 days and $1.72 per order). The shop uses **market-driven shipping**: checkout rates live on the United States market (`marketUpdate` → `delivery.shipping`), not the delivery profile. Edits to the delivery profile save but do nothing at checkout.
 - The product page opens on bundle 2 (2 Spinners) by default: `default_deal` on `bb-product` (owner, 2026-12-08).
-- Supplier: AliExpress item 3256807188479654, fulfilled through DSers (free plan). Map 2 and 3 Spinners with DSers bundle mapping (same item, quantity 2 or 3).
+- Supplier: AliExpress item 3256807188479654 (https://www.aliexpress.us/item/3256807188479654.html), color **"1500mAh pink1"** (the version with the pink collar stand), Choice item, about 22 sold as of 2026-12-10. Fulfilled through DSers (free plan; AliExpress account linked; shipping method AliExpress Selection to the US). Not a match: listings marked "No battery included" or without the collar stand. Map 2 and 3 Spinners with DSers bundle mapping (same item, quantity 2 or 3).
 
 ## Images (`images/`)
 Generated with Nano Banana 2.1 (Higgsfield) from the three product reference photos in `../softreset/content/product-refs/`. Full-size originals live in Shopify Files as `bb-0X-*.png`.
