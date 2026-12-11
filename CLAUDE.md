@@ -68,3 +68,10 @@ Every site must look one-of-a-kind. Nobody should be able to tell an AI built it
 
 ## Makeup brush at store skill (`.claude/skills/makeup-brush-at-store/`)
 - The owner's reusable three-clip AI video ad series (store reaction "Don't show your girlfriend or wife this...", POV gift unwrap, use demo with a clean result). Swap the product, cast and backgrounds and keep the beats. First run: `softreset/content/` (Blush & Bloom brush spinner). Output has generated sound effects and no music (silent copies kept).
+- The owner also calls this one "store boyfriend" (the couple version, no coffee drop).
+
+## Coffee drop store skill (`.claude/skills/coffee-drop-store/`)
+- One woman, no talking: the old way failing at home, the department-store coffee drop with a frozen gasp and a whip pan to the product, and the clean demo; plus the owner's favorite combined edit (store straight into demo) and no-text rebuilds from the raw clips. First run: `blushbloom/content/brush-spinner-run3/`. Sound effects come free from the Epidemic Sound library through Higgsfield.
+
+## Problem vs. solution skill (`.claude/skills/problem-vs-solution/`)
+- Split screen: the old way on the left, the product on the right, "Done ✓" before "Still dirty…". Free when an old-way clip and a demo clip already exist. First run: `blushbloom/content/brush-spinner-run3/splitscreen-handwash-vs-spinner.mp4`.
