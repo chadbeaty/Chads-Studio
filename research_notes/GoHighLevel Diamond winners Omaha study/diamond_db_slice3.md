@@ -306,3 +306,83 @@ Quick index (type / industry / GHL evidence):
 
 ### 28. Propane
 - Unknown. No GHL-linked entity found. Tried: web search (standard + extended) for "Propane" with GoHighLevel/SaaS/CRM/award; App Store; domains propane.io, getpropane.com, app.propane.io (resolve, empty), propane.so (expired), propanecrm.com (none), propanemarketing.com (for sale), getpropane.io (redirects to usepropane.ai, "Customer Intelligence for Product Teams", no GHL fingerprints), propane.agency (a brand/digital agency, no GHL fingerprints), propanesoftware.com (Suburban Software, propane-dealer ERP, WordPress, not GHL), propane.co / propane.marketing (blank). None qualify. Do not infer "propane dealers" from the name.
+
+### Gaps for the database as a whole
+- KI CRM Assistent, Portal and Propane could not be identified; Phantom has two unconfirmed candidates. A direct question to GoHighLevel, or the Meta Ad Library team searching these exact page names, may resolve them.
+- Exact prices were not public (or not captured) for HL Accelerator, Ikonic Marketer, IUL Insiders, Ivorey (amounts hidden behind a sale button), Kourse, Lead Lynx, Leadfather, Level Up Pipeline (form-gated), Mashore, Mastermind.com (except the $1 test drive), Mightypreneur membership, Monetize Marketing tiers, OLSP (only a third-party $199/mo report), Product Camps.
+- No company in this slice publishes its number of paying SaaS subscribers. The closest figures are IUL.org's "1,020+ Customers" and Leadfather's "+850" users; others publish members, reviews or platform activity, which are not the same thing.
+- Founders were not confirmed for IUL.org, Leads For Life, Level Up Pipeline, Progreda, Lead Lynx, Leadfather, Ikonic Marketer (first name "Bryan" only), Mightypreneur.
+
+## Which companies are vertical vs horizontal, and which verticals recur?
+
+### Takeaway
+Slice 3 leans toward "info/education businesses that bundle GHL" and two strong vertical clusters: life insurance (3 companies, all IUL/final-expense agents) and real estate (3, plus notaries next to it). Truly horizontal "all-in-one for any small business" resellers are a minority (4-5), and several of them look like stock GHL resale.
+
+### Cited Findings
+- Insurance cluster: IUL Insiders ("IUL Training for Financial Professionals") — [iulinsiders.com](https://iulinsiders.com); IUL.org ("Fresh, exclusive IUL leads. It's all we do.", "1,020+ Customers") — [iul.org](https://iul.org); Leads For Life ("FOR LICENSED LIFE & HEALTH INSURANCE AGENTS", final expense, IUL, mortgage protection, Spanish) — [leadsforlife.com](https://leadsforlife.com).
+- Real estate cluster: Mashore Method (App Store: "all-in-one CRM software... powerhouse real estate agency") — [App Store](https://apps.apple.com/us/app/the-mashore-method/id1573634047); New Home University (new-construction buyer events and "NHU Grant") — [newhomeuniversity.com](https://newhomeuniversity.com); iCash X (wholesaling AI, probable match) — [Whop](https://whop.com/icashx/software-x/).
+- Adjacent to real estate: Notary Success Marketing Software, "BUILT EXCLUSIVELY FOR NOTARIES", $97/month or $997/year — [learn.loansigningsystem.com/software](https://learn.loansigningsystem.com/software).
+- Other single verticals: makers/crafts (Makers Marketing Hub, "From Just $20/month") — [makersmarketinghub.com](https://makersmarketinghub.com); microgreens farms (Micro Farm Sites, free with a Freedom Farmers course) — [microfarmsites.com](https://microfarmsites.com); independent pharmacies as one of thinkrr's three segments — [thinkrr.ai](https://thinkrr.ai).
+- Creator/coach/make-money-online cluster (biggest by count): Kourse (Skool creators) — [kourse.com](https://kourse.com); Ivorey (women experts) — [ivorey.io](https://ivorey.io); Leadfather (Italian creators/coaches, "+850") — [leadfather.io](https://leadfather.io); Mightypreneur ("10,000+ members") — [mightypreneur.com](https://mightypreneur.com); Monetize Marketing — [monetizemarketing.com](https://monetizemarketing.com); Mastermind.com — [mastermind.com](https://mastermind.com); OLSP (affiliate marketing, per reviews) — [Trustpilot](https://www.trustpilot.com/review/olspsystem.com?page=2); Product Camps (AI skills) — [productcamps.com](http://productcamps.com); HL Accelerator (GHL skills for Filipino VAs) — [hlaccelerator.com](https://www.hlaccelerator.com).
+- Horizontal small-business resellers: Level Up Pipeline — [leveluppipeline.com](https://leveluppipeline.com); Progreda ($197/$397/$697) — [progreda.com/pricing](https://progreda.com/pricing); Lead Lynx ("for Local Businesses") — [leadlynx.ai](https://leadlynx.ai); Lead Game (Spanish, $97/$147/$197) — [leadgame.co](https://leadgame.co).
+
+### Inferences
+- In this slice the most common route to 1,000+ sub-accounts is giving every student, member, or lead buyer a sub-account (IUL.org, Leads For Life, Micro Farm Sites, Mightypreneur, HL Accelerator, Notary Success, Mashore), not selling standalone SaaS to businesses. This matches the warning that the Diamond threshold does not equal 1,000 paying customers.
+- Insurance recurs because agents are commission-paid, buy leads constantly, and are recruited in large teams (uplines), so one sale can bring many sub-accounts.
+
+### Gaps
+- How many of each company's sub-accounts are paid is not public for any of them.
+
+## Which look like home-services, local-service-business, or other niches that could translate to Omaha, Nebraska?
+
+### Takeaway
+Few winners in this slice target home services directly. The ones that carry over to a local market are: notaries/loan signing agents, insurance agents, local-service owners (Mashore's newer "Local Service Business" track, Lead Lynx, GetPhantom if it is the winner), independent pharmacies (thinkrr voice AI), real estate agents/new-home buyers, and small local food producers (microgreens).
+
+### Cited Findings
+- Mashore now targets "Local Service Business Or Provider: Plumbers, HVAC, cleaners, auto shops, and other local service businesses" alongside real estate — [kristamashore.com](https://kristamashore.com).
+- Lead Lynx's offer is the standard local-business GHL bundle (missed-call text-back, reviews, text-to-pay, tap-to-pay, database reactivation) — [leadlynx.ai](https://leadlynx.ai).
+- GetPhantom (Phantom candidate B) sells a single-operator "marketing manager" to owner-led service businesses, with a garage-door company among its reviews, at $2,500/month + optional $990 launch — [getphantom.io](https://getphantom.io).
+- thinkrr sells voice AI to "agencies, businesses, and pharmacies"; Business plan $99/month — [thinkrr.ai/pricing](https://thinkrr.ai/pricing).
+- Notary Success: CRM, Google Business Profile optimizer, review automation, booking and invoicing for notaries at $97/month — [learn.loansigningsystem.com/software](https://learn.loansigningsystem.com/software).
+- Insurance lead+CRM bundles price leads at $0.50 (IUL.org starter, 200 for $100) to $20+ (Leads For Life fresh) and $2-$3 aged — [iul.org](https://iul.org), [leadsforlife.com](https://leadsforlife.com).
+
+### Inferences
+- The notary and insurance models are national, not local, but a local operator could copy the playbook for one Omaha trade (one product, leads + CRM + scripts), using local search and Google Business Profile instead of national Meta ads.
+- Pharmacies (thinkrr's niche) and loan signing agents are small, countable local markets where a done-for-you voice/booking/review system is easy to explain.
+- Omaha-specific demand (how many notaries, insurance agents, pharmacies, contractors) was not researched in this slice and must come from the local-market team.
+
+### Gaps
+- No winner in this slice is a pure home-services (HVAC, roofing, plumbing) vertical SaaS; those may appear in other slices.
+
+## Which models look replicable by a small operator with a lean budget?
+
+### Takeaway
+The leanest replicable models here are (1) a vertical "software + training" bundle sold to one trade at about $97/month, (2) a leads-plus-CRM bundle for one product, (3) a single-operator managed service on GHL, (4) a cheap niche CRM attached to an existing community, and (5) a voice-AI component resold on GHL. Celebrity/education funnels (Mastermind.com, Mashore, Kourse) and MLM-style affiliate systems (OLSP) need audiences or ad budgets a lean operator does not have.
+
+### Cited Findings
+- Vertical SaaS + training: Notary Success at "$97/Month (Normally $147) $0 Onboarding Fee" or "$997/Year", sold after a free webinar and certification course — [learn.loansigningsystem.com/software](https://learn.loansigningsystem.com/software); [go.loansigningsystem.com via notarysuccesspath.com](https://notarysuccesspath.com).
+- Leads + CRM: IUL.org "$100 for 200 exclusive IUL leads... A year of CRM and the IUL phone script included", CRM usage rebilled per action — [iul.org](https://iul.org), [iul.org/usage](https://iul.org/usage); Leads For Life memberships $197-$697/month with $697-$797 setup and 2-3 month commitments — [leadsforlife.com/pricing](https://leadsforlife.com/pricing).
+- Single-operator managed service: GetPhantom $2,500/month, $990 launch, month to month, client keeps admin control of accounts — [getphantom.io](https://getphantom.io).
+- Low-price niche CRM inside a community: Makers Marketing Hub "From Just $20/month", with a white-label iOS app — [makersmarketinghub.com](https://makersmarketinghub.com), [App Store](https://apps.apple.com/us/app/makers-marketing-hub/id6723894344).
+- Software given free with a course: Micro Farm Sites "Currently available for FREE as part of The Freedom Farmers... course package"; Freedom Farmers Pro $59.99/month — [microfarmsites.com](https://microfarmsites.com), [freedomfarmers.com](https://freedomfarmers.com).
+- Voice-AI component on GHL: thinkrr Kickstart $32/month (annual) to Unlimited $416/month, 7-day trial, affiliate program — [thinkrr.ai/pricing](https://thinkrr.ai/pricing).
+- Software-first with a done-for-you ladder: Progreda $197/$397/$697 plus $997 white-glove setup — [progreda.com/pricing](https://progreda.com/pricing).
+
+### Inferences
+- Most interesting for a lean local operator (ranked):
+  1. Notary Success pattern: one trade, ~$97/month, the software sold as "the tools from the training". Locally: pick one Omaha trade, teach a free workshop or checklist, then sell the configured GHL account.
+  2. IUL.org / Leads For Life pattern: own the leads, give the CRM. Locally: generate leads for one trade and include the CRM, which makes the software sticky and the price easy to justify.
+  3. GetPhantom pattern: one person, one monthly price ($2,500) covering ads, Google Business Profile, CRM and reporting for owner-led service businesses. Needs no audience, just a handful of clients.
+  4. Makers Marketing Hub / Micro Farm Sites pattern: partner with an existing local association or community and bundle a cheap niche CRM.
+  5. thinkrr pattern (as a reseller, not a builder): add AI phone answering for one local niche (e.g. independent pharmacies) on top of GHL.
+- Less replicable on a lean budget: celebrity/event funnels (Mastermind.com, Mashore), YouTube-audience education (Kourse, Product Camps, Freedom Farmers), MLM-style affiliate systems (OLSP, Mightypreneur's $17 tripwire funnel), Italian fiscal structuring (Leadfather).
+
+### Gaps
+- No revenue, churn or cost data was found for any of these companies, so profitability cannot be compared.
+
+## Slice summary
+
+- Identified: 24 of 28. Direct GHL white-label evidence: 21. Unknown: 4 (KI CRM Assistent, Phantom, Portal, Propane).
+- Counts by type (28): education business with bundled software, incl. course + software bundles and affiliate systems: 11 (HL Accelerator, iCash X*, IUL Insiders, Kourse*, Mashore Method, Mastermind.com, Micro Farm Sites, Mightypreneur, Monetize Marketing, OLSP, Product Camps); general SaaS white-label / SaaS product: 7 (Ivorey, Lead Game, Lead Lynx*, Level Up Pipeline, Progreda, thinkrr, Ikonic Marketer); vertical SaaS: 2 (Makers Marketing Hub, Notary Success, the latter sold by an education company); hybrid (leads/services + CRM): 3 (IUL.org, Leads For Life, Leadfather); other (B2C real estate education/leads): 1 (New Home University); unknown: 4. (*probable identification)
+- Counts by industry (28): creators/coaches/make-money-online/skills education 9 (Kourse, Ivorey, Leadfather, Mightypreneur, Monetize Marketing, Mastermind.com, OLSP, Product Camps, HL Accelerator); horizontal local/SMB 4 (Lead Lynx, Level Up Pipeline, Progreda, Lead Game); life insurance 3 (IUL Insiders, IUL.org, Leads For Life); real estate 3 (Mashore Method, New Home University, iCash X); notaries 1; makers/crafts 1; microgreens farms 1; voice AI for agencies/pharmacies 1 (thinkrr); unknown niche 5 (Ikonic Marketer, KI CRM Assistent, Phantom, Portal, Propane).
+- 3-5 most interesting models for a lean local operator: (1) Notary Success: one-trade software + training at $97/month; (2) IUL.org / Leads For Life: leads + bundled CRM for one product; (3) GetPhantom: solo managed marketing on GHL at $2,500/month; (4) Makers Marketing Hub / Micro Farm Sites: cheap niche CRM bundled into a community or course; (5) thinkrr: resell voice AI to one local niche.
