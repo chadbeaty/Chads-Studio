@@ -66,3 +66,11 @@ Method: fetched candidate domains (curl + headless Chromium), read the title, he
 | 53 | Zeepo | https://www.zeepo.io | facebook.com/zeepocrm | All-in-one sales platform for insurance agents | P |
 | 54 | Zip360 | not found (zip360.com for sale) | — | — | U |
 | 55 | Zolutium™ | https://zolutium.com | facebook.com/zolutium | Spanish-language AI CRM "Zolu", free webinars | V |
+
+## Interim results (saved 2026-12-11 ~02:00 UTC, superseded by the per-company section below once complete)
+- Data the Ad Library gives back, in order of completeness: (a) full ad cards (`collated_results`: Library ID, Page, start date, format, text, link, CTA); (b) the filter-facet call (`AdLibraryFilterContextProviderQuery`), which lists matching Pages with Page IDs and active-ad counts but no ad text; (c) the server-rendered "~N results" count only. Any of the three can be rate-limited independently.
+- Exact-phrase keyword search is fuzzy (e.g. "Mastermind.com" returns "Wedding Business Mastermind" ads), so results are attributed only by Page name/Page ID and link domain matching the company's site.
+- IUL.org CRM: Page "IUL.org" (ID 550247468166139, facebook.com/61571443265652), 14 active ads, verified.
+- iCash X: Page "Cashflowkey" (ID 233732959831705), 3 active ads to geticashx.com, verified.
+- Ivorey: Page "Ivorey" (ID 226172340578725) has 10 active ads matching "Ivorey" (facet count only, ad text not yet retrieved).
+- Mashore Method: exact-phrase query returned no languages/pages in the facet call (a real zero for that phrase on 2026-12-11), but the company itself is unidentified.
