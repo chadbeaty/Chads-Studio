@@ -1,6 +1,6 @@
 # GoHighLevel 2026 Diamond SaaSPRENEUR winners, slice 4 (27 companies): evidence-based company database
 
-Status: IN PROGRESS (draft saved incrementally). Pages seen 2026-12-10 unless noted.
+Status: complete for all 27 names (25 identified, 2 unknown). Pages seen 2026-12-10 unless noted; written 2026-12-11.
 
 Method: the award page (https://levelup.gohighlevel.com/awards) lists Diamond names as plain text inside `.list--diamond`, with no links (checked with Playwright, 2026-12-10), so every website below was identified by search or by testing likely domains. Each site was rendered with Playwright; the HTML was scanned for GoHighLevel asset hosts (`leadconnectorhq.com`, `msgsndr.com`, `filesafe.space`), and the login subdomain's DNS was resolved (via dns.google). A login host that CNAMEs to `app.msgsndr.com` or `whitelabel.ludicrous.cloud` is GoHighLevel's documented white-label app-domain target, and those login pages load `appcdn.leadconnectorhq.com` / `static.leadconnectorhq.com`; that is treated as **verified** GHL white-label evidence.
 
@@ -10,7 +10,10 @@ Reminder for every entry: being a Diamond winner means 1,000+ qualified sub-acco
 
 ## Key Question 1: Database entries (one per company)
 
-(Entries are being added below.)
+### Takeaway
+25 of 27 names were matched to a specific company with verified evidence; 20 of those have a login domain that resolves to GoHighLevel's white-label targets (app.msgsndr.com or whitelabel.ludicrous.cloud), 3 more (Automatic Appointment Funnel, The LO Portal, Van-X Funnels) run GHL-built sites without a branded login domain found, and 2 (RECODemand, StreetTeam) showed no GHL trace on their current public sites. Wealthery and White Cloud LLC could not be identified. Entry numbers are IDs, not alphabetical (RoasFunnels is #17).
+
+### Cited Findings (one entry per company)
 
 ### 1. Propernetics
 - Website: https://propernetics.com (verified; login link to https://app.propernetics.com).
@@ -256,3 +259,230 @@ Reminder for every entry: being a Diamond winner means 1,000+ qualified sub-acco
 - GHL white-label evidence (verified): app.unik360.com CNAMEs to `app.msgsndr.com`; site built on GHL.
 - Facebook page: https://facebook.com/unik360ppc (verified link).
 - How it differs: serves affiliate lead sellers (the people who generate calls for local businesses), not the local businesses themselves.
+
+### 17. RoasFunnels (Roas Funnels)
+- Website: https://roasfunnels.com/home (verified; roasfunnels.com root returns 404, the site lives at /home; login https://app.roasfunnels.com; affiliates https://afiliados.roasfunnels.com).
+- Country: Spain (probable: euro pricing, Spanish copy; a third-party review says it was created by two brothers from Santander, Spain, with Meta Ads experience — [formacionconresultados.com](https://formacionconresultados.com/roas-funnels-opiniones/), unverified). Founders: names not found.
+- Industry served: horizontal — Spanish-speaking business owners, agencies and creators (verified: "PARA DUEÑOS DE NEGOCIO, AGENCIAS O CREADORES").
+- Ideal customer: Spanish-language marketers and small agencies; YouTube content targets would-be "funnel experts" getting first clients (probable, [YouTube](https://www.youtube.com/watch?v=OWx2Bc6p3UM)).
+- Type: horizontal SaaS + training (hybrid) (verified: "landing pages, CRM, automatizaciones, correos, WhatsApp, embudos y formación").
+- Core product: Spanish-language GHL: funnels/landing pages, email marketing, booking, forms/quizzes, WhatsApp marketing, CRM, reviews, step-by-step training (verified, homepage).
+- Problems it solves: turning ad traffic into customers automatically; Spanish-language support "con nombre y apellidos" (verified).
+- Pricing (verified, [homepage](https://roasfunnels.com/home), seen 2026-12-10): **€87/month** or **€870/year** (saves €174); 14-day free trial; email sending $0.675 per 1,000.
+- Acquisition: free trial, YouTube channel ("Roas Funnels - Software de Marketing Digital"), Instagram (@roasfunnels), affiliate program "up to 25% commission" per referred client (per search snippet), WhatsApp support (verified/probable as noted).
+- Published numbers: none found.
+- GHL white-label evidence (verified): app.roasfunnels.com CNAMEs to `app.msgsndr.com`; site built on GHL (232 `leadconnectorhq` refs); Wappalyzer even lists "Roas Funnels" as a marketing-automation technology ([Wappalyzer](https://www.wappalyzer.com/technologies/marketing-automation/roas-funnels/)).
+- Facebook page: none linked on the page read.
+- How it differs: Spanish-language market localisation, run by media buyers; sells to agencies/freelancers as much as to end businesses.
+
+### 18. Van-X Funnels (Van X Funnels by Van Studios)
+- Website: https://vanstudios.co.za/van-x-funnels-software (verified; title "VAN X Funnels Software"; other pages: /van-x-lite-info-page, /affiliate-sign-up, /van-x-funnels-30-day-trial).
+- Company / country: Van Studios, South Africa (verified: .co.za domain, rand pricing; Facebook "vanstudios.sa"). Founder: unknown.
+- Industry served: horizontal — South African small-business owners, coaches and lead-gen/high-ticket sellers (verified: "Small business owners wanting structure and automation"; "Entrepreneurs running high-ticket offers or lead generation campaigns").
+- Ideal customer: first-time funnel builders ("Lite is made for first-time funnel builders") and resellers/affiliates (verified).
+- Type: horizontal SaaS + community + affiliate model (hybrid) (verified).
+- Core product: funnels/website builder (100+ templates), payments, forms, automations, unified inbox, reputation, analytics; higher tiers add "Van X Funnel Junkies Club" access and AI-driven outbound calls with scripts and transcripts (verified, software page).
+- Problems it solves: duct-taping several tools; missed leads (verified, testimonials).
+- Pricing (verified, [software page](https://vanstudios.co.za/van-x-funnels-software), seen 2026-12-10): four tiers listed at **R297, R950, R2,750 and R4,997 per month** (tier-to-price mapping not fully legible in rendered text; Lite and Pro are named). Search snippets also cite Lite at $49/month and a third-party post cites R950/month for "Funnel Junkies" (not verified on official pages). A 30-day trial page exists.
+- Acquisition: affiliate/referral program pitched as passive income, "Funnel Junkies" community, WhatsApp support, 30-day trial, YouTube (@VanStudios_HQ), LinkedIn (verified links).
+- Published numbers: none found.
+- GHL white-label evidence: site built on GHL (340 `leadconnectorhq`, 47 `msgsndr` references) (verified); no branded app login domain found (app.vanstudios.co.za not a GHL CNAME). White-label status is **probable** (Diamond winner + GHL site), login domain unknown.
+- Facebook page: https://www.facebook.com/vanstudios.sa (verified link).
+- How it differs: emerging-market localisation (rand pricing) with an affiliate "earn by referring" engine; an AI outbound-calling tier on top.
+
+### 19. Vidlead Studio
+- Website: https://www.vidlead.com (verified; title "Vidlead Studio: CRM for Video Professionals"; login via studio.vidlead.com).
+- Country: USA (probable: Trustpilot profile lists a Washington, US address — [Trustpilot](https://ch.trustpilot.com/review/vidlead.com)). Founder: unknown.
+- Industry served: videographers, wedding filmmakers and video production companies (verified).
+- Ideal customer: freelance videographers and small production companies; Vidlead also runs a marketplace ("Hire Video Pros", "Find Work") (verified, homepage nav).
+- Type: vertical SaaS + marketplace (hybrid) (verified).
+- Core product: website/funnel builder, CRM, invoices/contracts/estimates, booking, email/SMS, automations, project pipeline, video hosting and client review ("Replaces Frame.io, Vimeo, Dropbox") (verified, [homepage](https://www.vidlead.com)).
+- Problems it solves: subscription sprawl for video businesses (claims "$270+/mo" saved) and winning video clients (verified).
+- Pricing (verified, homepage, seen 2026-12-10): **$97/month or $970/year** (save $200); 14-day free trial; no contracts; includes 1-on-1 onboarding (DNS, domain email, account setup) and a "14-day bootcamp".
+- Acquisition: free trial with done-for-you onboarding, bootcamp, a lead marketplace for video pros (attracts the audience), YouTube (@vidlead), Facebook (verified links).
+- Published numbers: "Rated 4.9 out of 5 on Trustpilot" (verified homepage claim). No customer count found.
+- GHL white-label evidence (verified): studio.vidlead.com CNAMEs to `whitelabel.ludicrous.cloud`; homepage loads `filesafe.space`/`msgsndr` assets.
+- Facebook page: https://www.facebook.com/VIDLEADOFFICIAL/ (verified link).
+- How it differs: owns a marketplace where clients look for videographers, then sells the CRM to the creatives; strong niche fit (video review module).
+
+### 20. Wealthery
+- Website: **unknown**. Tried: wealthery.com (returns an essentially empty page, 23 characters of text, on AWS), wealthery.io / .ai / .app (no response), wealthery.co (redirects to an unrelated "Get Gold & Silver - Keith Troup" page on getmoneysmart.app), web searches for "Wealthery" with CRM/HighLevel/coaching/agents.
+- Only same-name entity found: a Google Play app "Wealthery" (package com.honeycommb.wealthery) described as a social media app for like-minded high achievers with weekly coaching (per search snippet of [Google Play](https://play.google.com/store/apps/details?id=com.honeycommb.wealthery)). It is built on Honeycommb (a community-app builder), not GoHighLevel, so it is **not confirmed** as the Diamond winner.
+- All fields (industry, customer, type, product, pricing, acquisition, numbers, GHL evidence, founder, country): unknown.
+- Inference only: the name suggests a wealth/finance-education audience; do not classify on that basis.
+
+### 21. Wealthy CRM (Wealthy Investor, Ryan Pineda)
+- Website: https://wealthycrm.com redirects to https://wealthyinvestor.com (verified); CRM login https://app.wealthycrm.com.
+- Founder: Ryan Pineda (verified: bio on [wealthyinvestor.com](https://wealthyinvestor.com): "in the real estate industry since 2010", "invested in over $100,000,000 of real estate", "over 1 billion views on social media"; lives in Las Vegas, NV). Country: USA.
+- Industry served: real estate investors and wholesalers (verified: "Motivated Seller Leads, Software, Coaching, and Capital - All in One Platform").
+- Ideal customer: beginner and intermediate real estate investors who follow Ryan Pineda's content (the lead form asks how many deals you have closed and how much capital you have) (verified).
+- Type: education business + vertical SaaS + leads (hybrid) (verified).
+- Core product: Wealthy CRM ("a complete command center to manage leads, track deals, automate follow-ups") plus "Wealthy Deals" AI deal finder, motivated-seller leads, coaching (live calls, 1-on-1, in-person workshops) and capital (verified).
+- Problems it solves: finding motivated sellers and running follow-up without cold calling (verified).
+- Pricing: **not public** (application/lead form, phone sales) — seen 2026-12-10.
+- Acquisition: founder's social media audience ("over 1 billion views"), application form with qualifying questions, phone/text sales team, coaching upsell (verified).
+- Published numbers: "Since 2018, Wealthy Investor has trained thousands of students" (verified, homepage).
+- GHL white-label evidence (verified): app.wealthycrm.com CNAMEs to `whitelabel.ludicrous.cloud`; wealthyinvestor.com built on GHL (633 `leadconnectorhq` refs).
+- Facebook page: none linked.
+- How it differs: CRM is a retention tool inside a creator-led coaching business; acquisition is the influencer's content, not ads for software.
+
+### 22. WeSales CRM
+- Website: https://www.wesalescrm.com (verified; login https://app.wesalescrm.com).
+- Country: Brazil (verified: Portuguese site, R$ pricing, "Donos de negócio brasileiros"). Legal entity/founder: not found on page ("© 2026 WeSales CRM").
+- Industry served: horizontal — Brazilian SMBs that sell over WhatsApp; testimonials include an agency owner and a clinic owner (verified, homepage).
+- Ideal customer: "Para quem vende no WhatsApp e precisa parar de perder lead hoje" (verified, Essencial plan text).
+- Type: horizontal SaaS (with onboarding meeting and course) (verified).
+- Core product: CRM with unlimited users/contacts, WhatsApp via QR code (no per-message cost), Instagram DM/comment automation, AI message and call agents, multichannel inbox (WhatsApp, Instagram, Messenger, TikTok), email/SMS, pipelines, social scheduling, mobile app, 50+ lesson course; claims "Parceiro Oficial Meta" (verified, homepage).
+- Problems it solves: lost WhatsApp leads; paying per seat (comparison table: separate tools "Mais de R$ 2.700/mês" vs "A partir de R$ 147/mês") (verified).
+- Pricing (verified, [homepage #planos](https://www.wesalescrm.com/#planos), seen 2026-12-10): Essencial **R$147/mo** (listed "De R$197", 25% off); Avançado **R$197/mo** ("De R$297", 35% off); Profissional **R$297/mo** ("De R$497"); annual option with "2 Meses Grátis"; 7-day guarantee; no lock-in.
+- Acquisition: discount-led self-serve checkout with UTM-tagged signup links (indicates paid traffic), welcome onboarding call, video testimonials, course (verified/probable).
+- Published numbers: none found.
+- GHL white-label evidence (verified): app.wesalescrm.com CNAMEs to `whitelabel.ludicrous.cloud`.
+- Facebook page: none linked from the rendered homepage.
+- How it differs: WhatsApp-first Brazilian localisation with unlimited seats, priced in reais well below US GHL resellers.
+
+### 23. White Cloud LLC
+- Website: **unknown**. Tried: whitecloudllc.com ("Coming Soon" page), whitecloud.ai and whitecloud.io (parked/registrar pages), thewhitecloud.com (for sale), whitecloudcrm.com (no response), and web searches combining "White Cloud LLC" with HighLevel/CRM/software.
+- All fields: unknown. No GHL evidence found. Possibly an agency trading under a different brand name; cannot be identified reliably.
+
+### 24. XLeads
+- Website: https://xleads.com (verified; login https://login.xleads.com).
+- Company: "© 2026 XLeads." (verified). app.xleads.com CNAMEs to `awesome.realeflow.com` (Realeflow, an established real-estate-investor software company), suggesting a link to Realeflow (probable, not stated on the page). Founder: unknown. Country: USA (probable; US county data, USD).
+- Industry served: real estate wholesalers and land investors (verified: "The all-in-one wholesaling software").
+- Ideal customer: wholesalers who need lists, skip tracing, dialing, underwriting and dispositions in one login (verified).
+- Type: vertical SaaS (verified).
+- Core product: list pulling and skip tracing, triple-line dialer ("$1 per connected hour"), texting, CRM, OfferX AI underwriting (comps, repairs, offer), BuyBox cash-buyer matching, LandX (beta) lot data, and an official connector so Claude/ChatGPT/Grok can act in the CRM (verified, [homepage](https://xleads.com)).
+- Problems it solves: paying for separate list, dialer, CRM and comping tools ("Most dialers add $150/mo. Ours is included") (verified).
+- Pricing (verified, homepage, seen 2026-12-10): **Basic $97/mo or $972/yr; XPlan $249/mo or $1,999/yr** (OfferX and LandX on XPlan); dialer usage ~$1 per connected hour; "No free trial · No refunds · Cancel by email anytime".
+- Acquisition: free YouTube walkthroughs ("Every screen, step by step, free on YouTube", @xleads), interactive demo on site (verified).
+- Published numbers: "Trusted by over 14,000 wholesalers" (verified homepage claim; not a paying-customer count).
+- GHL white-label evidence (verified): login.xleads.com CNAMEs to `whitelabel.ludicrous.cloud`; terms state "CRM functionality is provisioned through an XLeads-owned or XLeads-managed agency account" ([terms](https://xleads.com/terms-of-service)) — i.e. each customer gets a sub-account under XLeads' agency.
+- Facebook page: none linked.
+- How it differs: GHL is only the CRM layer inside a data-heavy proprietary product (property data, AI underwriting); value is the data, not the automation.
+
+### 25. Zeepo
+- Website: https://www.zeepo.io (verified; login https://app.zeepo.io). zeepo.com does not resolve.
+- Founder / country: unknown from pages read; USA (probable, US carriers and USD).
+- Industry served: life-insurance agents/producers (verified: "BUILT FOR INSURANCE PRODUCERS"; IUL, Final Expense, Mortgage Protection, Annuities, Trucker GL).
+- Ideal customer: independent life-insurance agents, including new agents who dial leads (verified).
+- Type: vertical SaaS (verified).
+- Core product: "Verified Producer" website on verifiedproducer.com subdomains, carrier portal quick links (Aetna, Americo, AIG, John Hancock, Mutual of Omaha, TransAmerica), dynamic call scripts, product-specific AI drip campaigns with AI appointment setting, dialer with power-dialer integration, ringless voicemail, digital financial inventory sheet (verified, [homepage](https://www.zeepo.io)).
+- Problems it solves: slow follow-up, script anxiety for new agents, paper fact-finders (verified).
+- Pricing (verified, [pricing breakdown](https://www.zeepo.io/pricingbreakdown), seen 2026-12-10): **Agent $97/month; Top Producer $197/month**; month-to-month; 5-day free trial with a card pre-authorisation; $5/month usage credit, numbers $1.05/month, SMS ~$0.0079 per segment.
+- Acquisition: demo booking, free trial, testimonials, Facebook and YouTube (verified links); likely distributed through insurance agency hierarchies (inference, not confirmed).
+- Published numbers: homepage counters (appointments booked, active producers, premiums written) rendered as "0+" in the captured text (JS counters), so the numbers could not be read.
+- GHL white-label evidence (verified): app.zeepo.io CNAMEs to `app.msgsndr.com` and its login page loads `appcdn.leadconnectorhq.com`; a competitor (Agent CRM) also states Zeepo is built on GoHighLevel ([Agent CRM blog](https://blog.agent-crm.com/agent-crm-vs-zeepo/), competitor source).
+- Facebook page: https://www.facebook.com/zeepocrm (verified link).
+- How it differs: deep insurance-specific workflow (carrier links, scripts, fact-finder) rather than generic automation.
+
+### 26. Zip360
+- Website: https://zip360.co.za, which now redirects to https://uk.zip360.co.uk (verified; login https://app.zip360.co.za). zip360.com is a parked domain for sale.
+- Company / founders: "a UK-registered, owner-run business"; "first launched in South Africa"; founders/owners Cindy (platform and operations) and Tienie (member support), both "Based in South Africa" (verified, [about](https://uk.zip360.co.uk/about)). Country: South Africa origin, UK-registered.
+- Industry served: aspiring web designers / side-hustlers who build websites for small businesses (verified: "Build Websites with AI & Earn Monthly"; "Join 200+ members already building their business").
+- Ideal customer: people seeking extra or replacement income (testimonial: "I struggled to find employment and now this is my full-time job. 46 websites so far") (verified).
+- Type: education business + reseller SaaS (hybrid; "website business in a box") (verified).
+- Core product: website builder with templates and AI Studio (prompt-based sites), "Website Pro" client-project system, finding-clients training, learning area, community; also builds sites for businesses directly (verified).
+- Problems it solves: lack of income/employment; not knowing how to find web-design clients (verified).
+- Pricing: **not public** ("Get Starter/Pro/AI Pro Pricing" buttons; plans Starter, Pro, AI Pro) — seen 2026-12-10.
+- Acquisition: free course, WhatsApp community, Facebook, LinkedIn, member income testimonials with an earnings disclaimer (verified).
+- Published numbers: "200+ members" (verified homepage claim). That is far below 1,000; the Diamond sub-account count likely includes members' client sites (inference).
+- GHL white-label evidence (verified): app.zip360.co.za CNAMEs to `whitelabel.ludicrous.cloud`; site built on GHL.
+- Facebook page: https://facebook.com/share/1G5RChLhQm/ (share link on homepage, verified).
+- How it differs: sells a website-reseller side hustle; each member creates many client sub-accounts, which is a fast way to pile up sub-accounts without many paying end customers.
+
+### 27. Zolutium™
+- Website: https://zolutium.com (redirects to /es) (verified; login https://app.zolutium.com).
+- Country: Ecuador (verified via press quotes on homepage: "Zolutium se corona #1 en Startup World Cup Ecuador" citing Forbes Ecuador; "Startup ecuatoriana Zolutium competirá por USD 1 millón en Silicon Valley tras ganar Startup World Cup Ecuador 2026"). Founder: unknown from pages read.
+- Industry served: horizontal — Latin American SMBs selling over WhatsApp/social (verified: "La App de IA #1 para Vender, Atender y Agendar Clientes 24/7 por WhatsApp, Redes Sociales y Llamadas"; testimonials from Mexico and Colombia).
+- Ideal customer: small businesses in LATAM (and Spanish speakers in the US/Europe) that need 24/7 WhatsApp response and booking (verified).
+- Type: horizontal SaaS, AI-agent-first (verified).
+- Core product: "Zolu" AI agent that answers customers, books appointments and takes payments across WhatsApp, social and voice calls; conversational business management ("Habla con Zolu"); social planner; LATAM payments (verified, homepage).
+- Problems it solves: slow responses losing sales; reactivating past customers (verified).
+- Pricing: **not captured** (the "precios" link redirected to a comparison page without a price list; seen 2026-12-10) — treat as not public.
+- Acquisition: free webinars, WhatsApp sales contact, WhatsApp community, YouTube (@zolutium), startup competition PR (Forbes Ecuador, Revista Ekos) (verified).
+- Published numbers: "40.000 clientes felices en 25 países" / "+40.000 clientes" (verified homepage claim; not independently verified; not a paying-customer audit).
+- GHL white-label evidence (verified): app.zolutium.com CNAMEs to `app.msgsndr.com`.
+- Facebook page: https://www.facebook.com/zolutium (verified link).
+- How it differs: rebranded as an AI salesperson ("Zolu") rather than as a CRM; heavy PR/startup-competition positioning in a Spanish-speaking market.
+
+### Inferences
+- The dominant pattern in this slice is "GoHighLevel rebranded for one audience", where the audience is defined either by profession (property investors, loan officers, insurance agents, tutors, videographers, gyms, musicians) or by country/language (Netherlands, Italy, India, Australia, Spain, South Africa, Brazil, Ecuador).
+- $97/month is the modal entry price (SalesProcess, Squadd PRO €97, Tekmatix Starter US$97, UNIK360, Vidlead, XLeads Basic, Zeepo Agent, Automatic Appointment Funnel, StreetTeam software), almost always with usage (SMS/email/AI) billed on top.
+- Two GHL white-labels are leaving or hiding GHL (The LO Portal moving to its own "Viato"; StreetTeam no longer shows GHL on its site), and one closed to new customers (RainmakerAI). Scale on GHL can push operators to own their stack.
+
+### Gaps
+- Wealthery and White Cloud LLC: no reliable identification (see entries 20 and 23 for what was tried).
+- Prices not public for Propernetics, RECODemand (quoted per engagement), RainmakerAI (closed), ScaleTutor (checkout only), Wealthy CRM (application), Zip360 (gated), Zolutium (not found); Synamate monthly price and one Squadd tier not captured.
+- Founders not found for Propernetics, RainmakerAI, REI Reply, SalesFlow BV, Squadd, The LO Portal, UNIK360, Vidlead, WeSales, XLeads, Zeepo, Zolutium, Van-X, RoasFunnels (third-party claim only). LinkedIn was not searched (login wall).
+- Customer counts are all self-reported marketing claims; none was independently audited. No Trustpilot/G2 deep-dive was done beyond search snippets.
+
+## Key Question 2: Which companies are vertical vs horizontal, and which verticals recur?
+
+### Takeaway
+Of 27: 14 vertical (single audience), 10 horizontal, 3 unknown. Real estate and mortgage is by far the biggest recurring vertical (6 companies: Propernetics, REI Reply, Wealthy CRM, XLeads for investors/wholesalers; RECODemand for agents and loan officers; The LO Portal for loan officers). Every other vertical appears once: gyms (PushPress Grow), life insurance (Zeepo), tutors (ScaleTutor), videographers (Vidlead), musicians (StreetTeam), pay-per-call affiliates (UNIK360), marketing agencies (Automatic Appointment Funnel), website-reseller side hustlers (Zip360).
+
+### Cited Findings
+- Real estate investors/wholesalers: Propernetics ("doing deals", property websites — [site](https://propernetics.com)); REI Reply ("Built for Investors", $99/mo — [site](https://reireply.com)); Wealthy CRM ("Motivated Seller Leads, Software, Coaching, and Capital" — [site](https://wealthyinvestor.com)); XLeads ("The all-in-one wholesaling software", "over 14,000 wholesalers" — [site](https://xleads.com)).
+- Agents and mortgage: RECODemand ("client-acquisition systems for real estate and mortgage professionals" — [about](https://www.recodemand.com/about-us)); The LO Portal ("Mortgage CRM", free — [site](https://theloportal.com)).
+- Gyms: PushPress Grow ($329/mo add-on to gym software — [Grow](https://www.pushpress.com/products/grow)).
+- Life insurance: Zeepo ("BUILT FOR INSURANCE PRODUCERS", $97/$197 — [site](https://www.zeepo.io), [pricing](https://www.zeepo.io/pricingbreakdown)).
+- Tutors: ScaleTutor ([site](https://www.scaletutor.com)); videographers: Vidlead Studio ([site](https://www.vidlead.com)); musicians: StreetTeam ([site](https://streetteam.fm)); pay-per-call affiliates: UNIK360 ([site](https://unik360.com)); agencies: Automatic Appointment Funnel ([offer](https://automaticappointmentfunnel.com/offer)); web-design side hustle: Zip360 ([site](https://uk.zip360.co.uk)).
+- Horizontal, mostly country-localised: SalesFlow BV (NL, [pricing](https://salesflow.nl/pricing)), Squadd (Italy, [prezzi](https://squaddcrm.com/prezzi-e-prova-gratuita)), Synamate (India, [pricing](https://synamate.com/pricing)), Tekmatix (Australia, [pricing](https://tekmatix.com/pricing)), RoasFunnels (Spain, [site](https://roasfunnels.com/home)), Van-X Funnels (South Africa, [site](https://vanstudios.co.za/van-x-funnels-software)), WeSales (Brazil, [site](https://www.wesalescrm.com)), Zolutium (Ecuador/LATAM, [site](https://zolutium.com/es)); plus audience-led horizontals SalesProcess (Peng Joon — [plan](https://salesprocess.com/plan)) and Springboard (Perry Belcher — [pricing](https://springboardcrm.com/pricingspecial90day)).
+
+### Inferences
+- In this slice, "vertical" mostly means professions with a standard, repeatable sales motion (investor seller-lead follow-up, insurance dialing, loan-officer nurture, gym trial-to-member), where a pre-built snapshot can be sold at $97–$329/month.
+- "Horizontal" winners win by geography/language rather than by industry: the same generic GHL feature set, translated and priced in local currency, with local support (WhatsApp, local hours).
+
+### Gaps
+- No home-services vertical (roofing, HVAC, plumbing, cleaning) appears in this slice as a dedicated white-label. Tekmatix markets to "Service & Trade Businesses" and "Local 'Bricks-and-Mortar' Businesses" as one of several segments ([site](https://tekmatix.com)), and UNIK360's pay-per-call customers often sell calls in home-service verticals (not stated on its site; inference).
+
+## Key Question 3: Which look like home-services, local-service-business or other niches that could translate to a local market such as Omaha?
+
+### Takeaway
+Directly local-service models that could be run city-by-city: gyms/studios (PushPress Grow pattern), real estate agents and loan officers (RECODemand webinar method, The LO Portal CRM), life-insurance agents (Zeepo), tutors (ScaleTutor), videographers/wedding filmmakers (Vidlead) and general local SMBs with a human consultant (Squadd, Tekmatix). Real estate investor tools (REI Reply, XLeads, Propernetics) are national software plays, less local.
+
+### Cited Findings
+- Gyms/studios: CRM add-on priced at $329/mo; vendor claims "48% more leads per month" for Core+Grow gyms ([PushPress Grow](https://www.pushpress.com/products/grow)).
+- Real estate agents and loan officers: webinar funnels quoted per engagement, one-time setup intensive or 12-month managed programs ([RECODemand pricing](https://www.recodemand.com/pricing)).
+- Life-insurance agents: insurance-specific scripts, fact-finder and carrier links including Mutual of Omaha ([Zeepo](https://www.zeepo.io)).
+- Local SMBs with a person attached: Squadd sells "un consulente dedicato" at €97–€197/month with setup included ([Squadd](https://squaddcrm.com)); Tekmatix sells Tekspert hours and verified-partner set-up ([partners](https://tekmatix.com/partners)).
+- Local creatives: Vidlead combines a hire-a-video-pro marketplace with a $97/month CRM ([Vidlead](https://www.vidlead.com)).
+- Tutors: tutor-specific funnels plus a 14-day challenge ([ScaleTutor](https://www.scaletutor.com)).
+
+### Inferences
+- Omaha fit (inference, not researched here): Omaha is home to Mutual of Omaha and a large insurance workforce, so a Zeepo-style insurance-agent CRM/automation offer has a natural local audience; gyms, real estate teams, loan officers and tutors exist in every metro. The other research notes in this folder (omaha_industry_size_demand.md) should be used to size them.
+- The country-localisation pattern (Squadd, WeSales, Synamate) translates to a city as "local, in-person support": the product is commodity GHL; the differentiator is a named local human.
+
+### Gaps
+- No company in this slice publishes local-market (city-level) results, so whether these models work in a single mid-size US metro is not evidenced here.
+
+## Key Question 4: Which models look replicable by a small operator with a lean budget?
+
+### Takeaway
+The cheapest-to-copy models are (1) a vertical snapshot SaaS for one profession at about $97/month, (2) "software + a dedicated local consultant" for local SMBs, and (3) a done-for-you, method-led vertical service (one acquisition method, one profession). Influencer-led bundles (SalesProcess, Springboard, Wealthy CRM, StreetTeam) and data-heavy products (XLeads, REI Reply) depend on assets a new operator lacks (audience, proprietary data).
+
+### Cited Findings
+- Vertical snapshot SaaS at $97–$197: Zeepo ([pricing](https://www.zeepo.io/pricingbreakdown)), Vidlead ($97/mo, [site](https://www.vidlead.com)), UNIK360 ($97/mo, [site](https://unik360.com)), REI Reply ($99/mo, [site](https://reireply.com)).
+- Software + consultant: Squadd PRO €97/mo, MAX €197/mo, "Setup incluso", 900+ businesses claimed ([prezzi](https://squaddcrm.com/prezzi-e-prova-gratuita), [site](https://squaddcrm.com)); Tekmatix US$50–$349/mo with paid Tekspert hours and a referral-fee partner network ([pricing](https://tekmatix.com/pricing), [partners](https://tekmatix.com/partners)).
+- Method-led vertical service: RECODemand (webinars for agents/lenders, quoted per engagement, "1,000+ Webinars launched" — [site](https://www.recodemand.com)).
+- Embedded distribution: PushPress Grow sold to an existing gym-software customer base ([Grow](https://www.pushpress.com/products/grow)).
+- Affiliate/reseller engines: Van-X affiliate program ([site](https://vanstudios.co.za/van-x-funnels-software)); RoasFunnels affiliates ([afiliados](https://afiliados.roasfunnels.com/)); SalesProcess "50% Recurring Commissions for LIFE" on annual ([plan](https://salesprocess.com/plan)); Synamate and Tekmatix affiliate portals.
+- Sub-account inflation warning: Zip360 claims "200+ members" ([site](https://uk.zip360.co.uk)) yet is Diamond (1,000+ sub-accounts), consistent with members creating client sub-accounts; Automatic Appointment Funnel sells to agencies who in turn create client accounts ([offer](https://automaticappointmentfunnel.com/offer)).
+
+### Inferences
+- A lean operator can launch a vertical snapshot (one profession, pre-built pipelines, scripts, automations) on GHL's SaaS mode and price at $97–$197/month like Zeepo/Vidlead, with usage billed on top; the main cost is building the vertical templates and getting distribution.
+- Diamond status is reachable through reseller/agency customers (Zip360, Automatic Appointment Funnel) without a large number of paying end businesses, so award tier is a weak proxy for revenue.
+
+### Gaps
+- No revenue, churn or paying-customer data was published by any company in this slice.
+
+### Slice summary (27 companies)
+- **By type (primary):** vertical SaaS product 8 (Propernetics, PushPress Grow, REI Reply, The LO Portal, UNIK360, Vidlead Studio, XLeads, Zeepo); horizontal SaaS 8 (SalesFlow BV, Squadd, Synamate, Tekmatix, RoasFunnels, Van-X Funnels, WeSales CRM, Zolutium); hybrid education/coaching + SaaS 7 (SalesProcess, Springboard, ScaleTutor, StreetTeam, Wealthy CRM, The Automatic Appointment Funnel, Zip360); vertical-specific agency 1 (RECODemand); SaaS with niche unknown 1 (RainmakerAI, closed to new customers); unknown 2 (Wealthery, White Cloud LLC). General agency: 0.
+- **By industry:** real estate investors/wholesalers 4; real estate agents + mortgage 2; life insurance 1; gyms/fitness 1; tutors/education 1; videographers 1; musicians 1; pay-per-call affiliates 1; marketing agencies 1; web-design side hustle 1; horizontal SMB (by country/language) 8; horizontal online coaches/marketers (influencer-led) 2; unknown 3.
+- **Countries:** USA 12 (several only probable), UK 2 (Propernetics, ScaleTutor), plus one each for Netherlands, Italy, India, Australia, Spain (probable), South Africa (Van-X), South Africa/UK (Zip360), Brazil, Ecuador; 4 unknown (SalesProcess, The Automatic Appointment Funnel, Wealthery, White Cloud LLC).
+- **Most interesting models for a lean local operator:**
+  1. **Zeepo pattern, vertical CRM for one profession at $97/$197** (insurance agents; carrier links, scripts, AI drips). Omaha has a large insurance workforce (inference).
+  2. **Squadd pattern, "software at software price + a dedicated consultant"** (€97–€197 with setup included, 900+ businesses claimed): replace "Italian-language support" with "a named Omaha person".
+  3. **RECODemand pattern, one proven acquisition method for one profession, done for you** (webinar funnels for agents and loan officers, quoted per engagement).
+  4. **PushPress Grow pattern, embed in an existing vertical channel** (partner with a local gym network, franchise or association and sell the CRM as their add-on).
+  5. **Vidlead pattern, marketplace/directory first, CRM second** (attract customers looking for a local provider, then sell the providers the software).
