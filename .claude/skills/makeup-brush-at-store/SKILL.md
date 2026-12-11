@@ -1,6 +1,6 @@
 ---
 name: makeup-brush-at-store
-description: Make the three-clip AI video ad series for a dropshipping product, first built for the Blush & Bloom makeup brush spinner. Clip 1 is a store reaction ("Don't show your girlfriend or wife this..."), where a couple spots the product on a shelf. Clip 2 is a first-person Christmas (or any occasion) unwrap that reveals it. Clip 3 is the same woman using it at home, showing the problem first and a clean result last. Swap the product, the people and the backgrounds, and keep the script and beats. Use when the owner says "makeup brush at store", asks for the store reaction / unwrap / demo videos for a new product, or wants the same video series with a different product. Uses Higgsfield (image and video generation) and ffmpeg.
+description: Make the three-clip AI video ad series for a dropshipping product, first built for the Blush & Bloom makeup brush spinner. Clip 1 is a store reaction ("Don't show your girlfriend or wife this..."), where a couple spots the product on a shelf. Clip 2 is a first-person Christmas (or any occasion) unwrap that reveals it. Clip 3 is the same woman using it at home, showing the problem first and a clean result last. Swap the product, the people and the backgrounds, and keep the script and beats. Use when the owner says "makeup brush at store", "store boyfriend", "coffee not dropping store boyfriend" or "the couple at the store", asks for the store reaction / unwrap / demo videos for a new product, or wants the same video series with a different product. Uses Higgsfield (image and video generation) and ffmpeg.
 ---
 
 # Makeup brush at store
@@ -13,6 +13,8 @@ A three-clip series for Reels and TikTok, all 9:16. The beats stay the same ever
 - **Occasion:** Christmas by default. Could be a birthday, Valentine's Day or Mother's Day.
 
 The first run is in `softreset/content/` (ad-01-faint, ad-02-unwrap, ad-03-clean). Look at it when unsure how something should look.
+
+Related skills: `coffee-drop-store` (one woman, she drops her coffee when she sees it, no partner) and `problem-vs-solution` (split screen, old way vs. the product).
 
 ## Step 0: Get the inputs
 
