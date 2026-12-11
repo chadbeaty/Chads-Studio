@@ -105,7 +105,7 @@ The trades (HVAC, plumbing) and the appointment businesses (dental, med spa, gym
 ## Q3. How good are local businesses' own websites and response handling? (sample of ~10–12 per industry, six industries, 69 sites)
 
 ### Takeaway
-Nearly every sampled site works on a phone (65 of 67 that loaded; failures were Wix sites and two dental sites). The gaps are **instant response**, not web design: real online self-booking appears on only 1 of 12 roofers, 1 of 11 landscapers and 3 of 12 HVAC sites, and a live chat/text widget (confirmed by network calls) on only about a third of sites overall. Med spas are the most automated (5 of 10 with a real booking tool, 6 with a chat/text widget, mostly Podium or GoHighLevel). Landscaping and roofing are the least. Few sites outside HVAC/plumbing claim after-hours answering. Note the sample is biased **upward**: it was drawn from "top-rated" directory lists, so typical Omaha firms are likely weaker.
+Nearly every sampled site works on a phone (62 of 67 that loaded passed clearly; 2 dental sites failed — Emergency Dental Omaha and Midlands Dental Group render wider than the phone screen — and 3 Wix sites were unclear). The gaps are **instant response**, not web design: real online self-booking appears on only 1 of 12 roofers, 1 of 11 landscapers and 3 of 12 HVAC sites, and a live chat/text widget (confirmed by network calls) on only about a third of sites overall. Med spas are the most automated (5 of 10 with a real booking tool, 5 with a confirmed chat/text widget — Podium, GoHighLevel or Advice Media — plus one probable Facebook chat). Landscaping and roofing are the least. Few sites outside HVAC/plumbing claim after-hours answering. Note the sample is biased **upward**: it was drawn from "top-rated" directory lists, so typical Omaha firms are likely weaker.
 
 ### Cited Findings
 - **How the sample was chosen.** Trades and landscaping: the businesses ServiceAgent ranks for Omaha (it shows Google rating and review counts taken from Google Business Profiles) — [roofing](https://serviceagent.ai/directory/nebraska/omaha/roofing/), [HVAC](https://serviceagent.ai/directory/nebraska/omaha/hvac/), [plumbing](https://serviceagent.ai/directory/nebraska/omaha/plumbing/), [landscaping](https://serviceagent.ai/directory/nebraska/omaha/landscaping/). Dental and med spa: Birdeye's Omaha lists (Birdeye's own aggregated rating, marked "BE") — [dentists](https://reviews.birdeye.com/d/dentists/omaha-ne/), [medical spas](https://reviews.birdeye.com/d/medical-spas/omaha-ne/). Website addresses came from those listings. Ratings were **not** re-checked on Google itself.
@@ -117,10 +117,10 @@ Nearly every sampled site works on a phone (65 of 67 that loaded; failures were 
 |---|---|---|---|---|---|---|
 | Roofing | 12 | 1 | 4 | 3 (2 GHL, 1 Podium) | 12 | 3 |
 | HVAC | 12 | 3 | 8 | 1 (Podium) | 12 | 6 |
-| Plumbing | 11 (PlumbRite blocked bots) | 5 | 8 | 1 (GHL + LiveChat) | 11 | 6 |
-| Dental | 11 (one domain dead) | 3 | 8 | 1 (Podium) | 8 | 1 |
-| Med spa | 10 | 5 | 9 | 6 (3 GHL, 2 Podium, 1 Advice Media; +1 probable Facebook chat) | 9 | 0 |
-| Landscaping | 11 | 1 | 4 | 1 confirmed (ApexChat) + 2 Thryv sites | 10 | 0 |
+| Plumbing | 11 (PlumbRite blocked bots) | 4 (+1 probable) | 8 | 1 (GHL + LiveChat) | 11 | 6 |
+| Dental | 11 (one domain dead) | 3 | 8 | 1 (Podium) | 8 (2 fail, 1 Wix site unclear) | 1 |
+| Med spa | 10 | 5 | 9 | 5 (2 GHL, 2 Podium, 1 Advice Media; +1 probable Facebook chat) | 9 (1 Wix site unclear) | 0 |
+| Landscaping | 11 | 1 | 4 | 1 confirmed (ApexChat) + 2 Thryv sites | 10 (1 Wix site unclear) | 0 |
 
 **Per-business results**
 
@@ -180,15 +180,15 @@ Nearly every sampled site works on a phone (65 of 67 that loaded; failures were 
 | Business | Site | Online booking (tool) | Chat/text widget (verified) | Mobile OK | 24/7 / after-hours claim on homepage | Rating / reviews |
 |---|---|---|---|---|---|---|
 | Smith & Hascall Family Dentistry | https://smithhascalldental.com/ | Button/form only ("Schedule Your Appointment") | None found | Yes | None | 5.0 / 407 (BE) |
-| Emergency Dental Omaha | https://emergencydentalomahane.com/ | No | None found | No (page 980px wide on a 390px phone) | None | 4.6 / 4,473 (BE) |
+| Emergency Dental Omaha | https://emergencydentalomahane.com/ | No | None found | No (page renders 980 px wide on a 390 px phone) | None | 4.6 / 4,473 (BE) |
 | The Dentists at Hillsborough | https://www.thedentistsomaha.com/the-dentists-at-hillsborough/ | Button/form only ("schedule your appointment") | None found | Yes | None | 4.9 / 2,775 (BE) |
 | Premier Dental | https://www.premiersmile.com/ | Yes: NexHealth | Podium webchat | Yes | None | 4.8 / 2,497 (BE) |
 | Today's Dental | https://omahadentists.net/ | Button/form only ("Schedule An Appointment") | None found | Yes | None | 4.9 / 1,889 (BE, Tranquility Park office) |
 | Quality Dental Care | https://qualitydentalcare.org/ | Yes: Modento | None found | Yes | None | 4.9 / 2,199 (BE) |
 | Pacific Hills Dental | https://pacifichillsdental.com/ | No | None found | Yes | None | not checked |
-| Timber Ridge / Midlands Dental Group | https://midlandsdentalgroup.com/ | Button/form only ("Schedule an Appointment") | None found | No (page 445px wide on a 390px phone) | Emergency Service | 4.8 / 1,834 (BE) |
+| Timber Ridge / Midlands Dental Group | https://midlandsdentalgroup.com/ | Button/form only ("Schedule an Appointment") | None found | No (page renders 445 px wide on a 390 px phone) | Emergency Service | 4.8 / 1,834 (BE) |
 | Millard Family Dentistry | http://www.gjmillerdental.com | not audited (domain does not resolve) | | | | 5.0 / 1,693 (BE) |
-| Sanders Family Dental | https://www.sandersfamilydent.com/ | Yes: Modento | None found | No (page 320px wide on a 390px phone) | None | 5.0 / 977 (BE) |
+| Sanders Family Dental | https://www.sandersfamilydent.com/ | Yes: Modento | None found | Unclear (Wix site; no standard viewport tag detected) | None | 5.0 / 977 (BE) |
 | Got Smile Dental Group | https://www.gotsmileomaha.com/ | Button/form only ("SCHEDULE NOW") | None found | Yes | None | 5.0 / 952 (BE) |
 | MiBoca Dentistry | https://mibocadentistry.com/ | No | None found | Yes | None | 4.9 / 109 (Google, per search snippet) |
 
@@ -204,7 +204,7 @@ Nearly every sampled site works on a phone (65 of 67 that loaded; failures were 
 | Le Vibrance MedSpa | https://www.levibrancemedspa.com/ | Yes: Acuity | None found | Yes | None | not checked |
 | Ageless Skin Co | https://www.agelessskinco.com/ | Button/form only ("BOOK NOW") | GoHighLevel (LeadConnector) | Yes | None | not checked |
 | Allure Health & Med Spa | https://allurehealthmed.com/ | Yes: Boulevard | Facebook chat plugin (probable) | Yes | None | 4.9 / 164 (BE) |
-| Finesse Advanced Medical Aesthetics | https://www.finesseomaha.com/ | No | None found | No (page 320px wide on a 390px phone) | None | 4.9 / 64 (BE) |
+| Finesse Advanced Medical Aesthetics | https://www.finesseomaha.com/ | No | None found | Unclear (Wix site; no standard viewport tag detected) | None | 4.9 / 64 (BE) |
 | Harmony Med Spa | https://harmonymedspa.net/ | Button/form only ("Schedule an Appointment") | None found | Yes | None | 4.8 / 45 (BE) |
 
 **LANDSCAPING**
@@ -219,7 +219,7 @@ Nearly every sampled site works on a phone (65 of 67 that loaded; failures were 
 | Clear Creek Landscapes | https://clearcreeklandscapes.com/ | Button/form only ("Online Booking") | None found | Yes | None | 4.7 / 47 |
 | Juan's Yard & Landscaping | https://www.juanslandscapingomaha.com/ | Button/form only ("Schedule Now") | Thryv site/widgets (chat not confirmed) | Yes | None | 4.7 / 16 |
 | Patera Landscaping | https://pateralandscaping.com/ | No | ApexChat live chat | Yes | None | 4.5 / 196 |
-| Lawn Land and Beyond | https://www.lawnlandandbeyond.com/ | No | None found | No (page 320px wide on a 390px phone) | None | 4.4 / 62 |
+| Lawn Land and Beyond | https://www.lawnlandandbeyond.com/ | No | None found | Unclear (Wix site; no standard viewport tag detected) | None | 4.4 / 62 |
 | Robert's Nursery Landscapes & Lawns | https://www.robertslln.com/ | No | None found | Yes | None | 4.4 / 147 |
 | Jay Moore Landscaping | https://jaymoorelandscaping.com/ | No | None found | Yes | None | not shown |
 
