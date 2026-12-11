@@ -10,3 +10,8 @@ Remake of the "Don't show your girlfriend or wife this... 😳😤" store video 
 
 - Paying for it: the video uses the Seedance 2.5 cashback balance (pays only for a whole 1080p or 480p video, never 720p; expires Jan 1). Plan: one 8s clip at 1080p (quoted 128). The cast still can't use cashback (regular credits are at 0.86), so the owner makes it free with Nano Banana on higgsfield.ai (unlimited on the website with Plus) and sends it in, or picks couple A-D.
 - Owner (2026-12-11): **no text on these videos.** Deliver the clip clean (no caption burned in); he adds text in the app if he wants it. Cast: the owner's own blonde couple photo in a brick-wall boutique with a framed US flag (made outside the MCP).
+
+## Clips (2026-12-11)
+- Store reaction in a beauty and home boutique (owner: not a clothing store), owner's blonde couple photo (`gen/couple-owner-boutique.jpg`, media `f9dc3bb9-092d-499d-8537-53b62ff1f284`) plus product refs `ref-3-kit` / `ref-1-stand`. seedance_2_5 omni_reference, 480p, 8s, job `2bfc4999-d5a8-4957-822c-4b607b5c8974`, paid with 24 cashback. She smiles, points LEFT at the shelf, camera whips LEFT to the product. `raw/store-boutique-480p-raw.mp4`; finished `store-boutique-sfx.mp4` (no text; Epidemic ambience, gasp 1.45s, whoosh 4.75s, sparkle 5.6s, -16 LUFS).
+- Cleaning clip with the blonde (job `66ab3314-25fa-46c0-9b7f-1a82d1573daf`) was blocked by the content filter (low neckline in the reference), cashback refunded. Owner then asked for his redhead avatar for the other clips; crop references to head and shoulders and describe a modest top to avoid the filter.
+- Cashback balance after the store clip: 515 (much more than the 160 shown on the owner's screen), so 1080p is affordable.
