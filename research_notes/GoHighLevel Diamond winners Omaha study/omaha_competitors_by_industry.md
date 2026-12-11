@@ -233,3 +233,64 @@ Nearly every sampled site works on a phone (62 of 67 that loaded passed clearly;
 ### Gaps
 - No mystery-shopper calls were placed, so "answers after hours" is based only on website wording. Real answer rates are unknown.
 - Google ratings for dental/med spa were not pulled from Google itself; real-estate agents were not sampled (individual agents mostly use brokerage-provided sites).
+
+## Q4. Do Omaha reviews and complaints mention slow response, missed calls, no callbacks or full voicemail?
+
+### Takeaway
+There is **some** documented evidence, but it is thin and mostly from home services: an Omaha HVAC/plumbing customer who called five times without a callback, a roofing customer who "never heard another word", and a run of local TV stories about contractors who stopped returning calls. I found **no** documented dental or med spa complaints about unanswered phones. Reddit could not be searched (blocked to my tools), and Google/Yelp reviews could not be read at scale, so this is a gap rather than proof of absence. Do not use any of this as a statistic in sales copy.
+
+### Cited Findings
+- **Aksarben / ARS Heating, Air Conditioning & Plumbing (7070 S 108th St, Omaha)** — review dated Oct 30, 2025: "I have call 5 times today and passed around and no tech and no one from Aksarben calls." — [ComplaintsBoard](https://www.complaintsboard.com/aksarben-ars-heating-air-conditioning-plumbing-frustation-is-through-the-roof-c2000451) (verified; the reviewer's own location isn't stated). The same company holds 4.6 stars from 201 Angi reviews per a search summary — [Angi](https://angi.com/companylist/us/ne/omaha/aksarben-ars-reviews-1.htm) (probable).
+- **Royalty Roofing and Siding (Omaha)** — BBB complaint dated 02/11/2025: "I never heard another word from him about that" (a sales rep not following up); 2 complaints in 3 years, 0 in the last 12 months — [BBB](https://www.bbb.org/us/ne/omaha/profile/roofing-contractors/royalty-roofing-and-siding-0714-300063070/complaints) (verified).
+- **A Quick Fix Heating and Air (Omaha)** — 2022 review: "Contacted A Quick Fix as nobody else would call us back, he called me within 10 mins" (this shows the opposite: answering fast wins the job) — [Angi listing](https://match.angi.com/rated.HomeAQuickFixHeatingand.110809158.html?page=6) (probable; quote came from a search summary, page number uncertain).
+- **Local TV pattern (WOWT, Omaha)**: "Dream homes turn into nightmares after Omaha-area contractor stops communicating" (Jul 2025) — [WOWT](https://www.wowt.com/2025/07/16/dream-homes-turn-into-nightmares-after-omaha-area-contractor-stops-communicating/?outputType=amp); "Omaha couple stood up by siding contractor after paying thousands" (Apr 2025) — [WOWT](https://www.wowt.com/2025/04/08/omaha-couple-stood-up-by-siding-contractor-after-paying-thousands/?outputType=amp); "Glenwood couple ghosted by contractor" (Oct 2025) — [WOWT](https://www.wowt.com/2025/10/07/glenwood-couple-ghosted-by-contractor/?outputType=amp) (probable — titles from search results; these are mostly deposit/abandonment stories, not missed sales calls).
+- **Discarded on checking**: a search summary attributed "No one ever returns my calls" to DHI Roofing's Omaha location; the BBB page is for DHI's Lee's Summit, MO office and mentions neither Omaha nor Nebraska — [BBB DHI](https://www.bbb.org/us/mo/lees-summit/profile/roofing-contractors/dhi-roofing-0714-1000002743/complaints). Shamrock Roofing (has an Omaha office at 8310 S 137th Cir) — the BBB review page I could open showed no callback complaints in the 10 reviews displayed — [BBB Shamrock](https://www.bbb.org/us/ks/overland-park/profile/roofing-contractors/shamrock-roofing-and-construction-0714-1000012010/customer-reviews).
+- **Dental**: a search for Omaha dental reviews mentioning "no one answers" or "voicemail is full" returned nothing specific; the closest was a review calling phone staff "in a hurry to end the call" — [Experience.com, Dr. David J. Millea](https://www.experience.com/reviews/david-j-millea-4418317) (probable).
+- **Local proof that missed-call follow-up sells here**: Scorpion's case study of PlumbRite (Omaha) for its "Convert" missed-call product — [Scorpion](https://www.scorpion.co/home-services/insights/blog/topics/lead-management/how-scorpion-convert-helped-a-nebraska-plumbing-/) (probable).
+
+### Inferences
+- Callback complaints exist mainly in home services, where crews are on roofs and in crawlspaces. That supports leading with trades, and with "first to answer wins" (the A Quick Fix review) rather than with fear statistics.
+- The strongest proof will be the owner's own missed-call audits of real Omaha businesses, not public reviews.
+
+### Gaps
+- r/Omaha could not be searched (reddit.com is blocked to these tools, and Reddit's JSON endpoint refused the request). Google and Yelp review text could not be scraped. Nebraska Attorney General complaint data was not checked.
+
+## Q5. Where is local competition weakest (many firms, few specialised local automation sellers)?
+
+### Takeaway
+The weakest local competition is in **HVAC/plumbing that are not on ServiceTitan, landscaping/lawn care, residential remodelers/general contractors, and insurance agencies**: each has hundreds of metro establishments, no Omaha seller with a productised answer-and-follow-up offer, and (for landscaping, remodelers, insurance) no strong native phone AI in their dominant software. Roofing has real demand but one direct, well-built local competitor. Dental, med spa, gyms, legal, mortgage and real-estate investing are better served by national vertical vendors than by any local agency, so a newcomer would be fighting software, not local agencies.
+
+### Cited Findings
+Metro establishment counts (private sector, 2024 annual average, Omaha–Council Bluffs MSA C3654) — [BLS QCEW 2024 area file](https://data.bls.gov/cew/data/api/2024/a/area/C3654.csv) (verified from the downloaded file): plumbing/HVAC/electrical contractors (NAICS 2382) 740; foundation/structure/exterior incl. roofing (2381) 598 (roofing alone suppressed); real-estate agents & brokers offices (531210) 658 (counts offices, not individual agents); insurance agencies (524210) 621; landscaping services (561730) 476; lawyers (541110) 436; residential remodelers (236118) 416; dentists (621210) 367; janitorial services (561720) 288; general auto repair (811111) 235; new single-family builders (236115) 202; chiropractors (621310) 195; fitness centers (713940) 160; other personal care incl. many med spas (812199) 112; new car dealers (441110) 58; mortgage brokers (522310) 38.
+
+| Customer industry | Metro firms (BLS) | Local specialised automation sellers | Native AI in dominant software | Website gap seen (Q3) | Competition verdict |
+|---|---|---|---|---|---|
+| Roofing | part of 598 | **1 strong** (Omaha Voice AI, $797–$2,997/mo + setup) | JobNimbus yes, AccuLynx no | Large (1/12 real booking) | Contested; enter only with a cheaper or broader offer |
+| HVAC | part of 740 | 0 | ServiceTitan / Housecall Pro (add-ons) | Medium (3/12 booking, 1/12 chat) | **Weak locally** for small/mid shops not on ServiceTitan |
+| Plumbing | part of 740 | 0 | ServiceTitan heavy among leaders | Medium (4–5/11 booking) | Weak locally, but top shops already on ServiceTitan; target the next tier |
+| Landscaping / lawn | 476 | 0 | Jobber $29 add-on (few use it) | **Largest** (1/11 booking, 1 confirmed chat) | **Weakest** — but seasonal and lower ticket |
+| Cleaning (janitorial/residential) | 288 | 0 | Jobber/ZenMaid (no native voice AI found for ZenMaid) | not sampled | Weak; lower ticket |
+| Remodelers / GCs | 416 + 202 | 0 | Buildertrend (Omaha) building AI, none shipped | not sampled | **Weak today**; watch Buildertrend |
+| Gyms / fitness | 160 | 0 | PushPress Grow (GHL-based) $329/mo, Mindbody AI | not sampled | Software-dominated |
+| Dental | 367 | 0 | Weave/NexHealth/Podium; ODA-endorsed marketing agency | Medium (3/11 booking, 1/11 chat) | Software- and specialist-agency-dominated |
+| Med spa | ~112 | 0 | Boulevard/Zenoti/Mindbody; Podium/GHL already on 5/10 sites | Smallest | Already served |
+| Chiropractors | 195 | 0 | ChiroTouch Scale tier | not sampled | Medium room |
+| Real estate agents | 658 offices | 0 | FUB/Lofty/brokerage CRMs | not sampled | Software- and brokerage-dominated |
+| Real-estate investors | unknown (not a BLS category) | 0 | REsimpli/REI Reply (national) | — | National SaaS dominates |
+| Insurance agents | 621 | 0 | AgencyZoom has no native voice AI | not sampled | **Weak locally**, phone-heavy |
+| Mortgage LOs | 38 brokers + 44 RE-credit lenders | 0 | Total Expert/Jungo | — | Small, compliance-heavy |
+| Law firms | 436 | 0 (national MileMark, Hexxen pages) | Clio Grow AI (Aug 2026) | not sampled | Medium; Clio now bundles intake AI |
+| Notaries / loan signing | unknown (sole proprietors) | 0 | $15–$97/mo notary tools | — | Not worth targeting (tiny budgets) |
+| Auto repair | 235 | 0 | Tekmetric/Shopmonkey lack native voice AI | not sampled | **Weak locally**, phone-heavy |
+| Auto dealers | 58 | 0 | Enterprise BDC/DMS tools | — | Not an SMB-agency market |
+
+### Inferences
+- **Best openings (many firms, no local specialist, weak native AI):** (1) HVAC and plumbing shops below the ServiceTitan tier; (2) residential remodelers and specialty contractors; (3) landscaping/lawn care (biggest visible website gap, but seasonal and cheaper); (4) independent insurance agencies and (5) auto repair shops (phone-heavy, no native voice AI, no local seller). Roofing remains attractive for demand but now means going head-to-head with Omaha Voice AI.
+- **Avoid as a first market:** dental, med spa, gyms, real-estate investors, mortgage and notaries — their national vertical software already bundles AI or GHL-based growth tools, and the local "competitor" is a well-funded SaaS, not an agency.
+- Nobody local was found selling the **whole journey** (answer → text back → book → remind → review) packaged for a single trade other than roofing. That end-to-end, one-trade offer is the clearest gap.
+- Price room: below Omaha Voice AI ($797+ plus $1,500 setup) and above self-serve tools ($49–$199) there is open space for a managed local service.
+
+### Gaps
+- Agency counts rely on Clutch, BrightLocal and search results, not Google Maps; a few small local GHL resellers may exist unseen (GHL code on five sampled local sites proves someone is selling it).
+- Residential cleaning, remodelers, insurance and auto repair websites were not sampled; their "weak competition" verdict rests on software and seller research only.
+- BLS counts include firms with employees only; sole proprietors (many agents, cleaners, notaries) are not counted.
