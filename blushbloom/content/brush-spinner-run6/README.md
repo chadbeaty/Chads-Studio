@@ -40,3 +40,9 @@ Owner feedback on v1: no fake sounds (drop the "ugh"/voice reactions; keep real-
 - New bathroom clip `raw/red-clean-v2-480p-raw.mp4` (job `d59010dc`, 12s, 480p, 36 cashback; cashback balance 299 after). The first 0.7s is trimmed because the brush jumps from the spinner to her hand there. Known differences: her dress has short sleeves here (sleeveless in the store), and the spin-dry above the water is brief (about 8.4–8.9s of the raw clip).
 - Sound fix: footsteps are now single steps placed on her strides (0.28, 0.83, 1.38, 1.90 and a soft settle at 2.26s) instead of a running loop. The bag sounds are trimmed so they hit when the bags land (3.43s and 3.48s, checked frame by frame) with no early rustle. The adapter click (9.04s), the button click (10.84s), the motor and the swirl follow the new clip.
 - Output: `video2-redhead-v2-sfx.mp4` (19.38s). All sounds were downloaded fresh.
+
+### Video 1 v4 (owner: the blonde's bathroom scenes had no silicone adapter)
+- New bathroom clip `raw/clean-v3-adapter-480p-raw.mp4` (job `148379d4`, 12s, 480p, 36 cashback; cashback balance 263 after). Same refs and adapter wording as the redhead v2, with the blonde face crop `2a0a160e`, a cream cable-knit sweater and a marble bathroom. The pink silicone adapter shows in every shot and the lid stays on the jar.
+- Glitch: a second spinner lies on the counter for the first 3.58s (before the cut to the close-up). That stretch is punched in (crop 360x640 at x=60, y=0) so the extra spinner is out of frame.
+- Sounds (fresh downloads, real only): boutique room tone; ice crack at 2.65s and candy scatter from 2.72s, put on the lollipop's floor hit (2.68s, checked frame by frame); button click 12.14s; motor and swirl until the cut at 17.0s; bathroom room tone. The whoosh on the camera pan from v3 is gone (owner's no-fake-sounds rule).
+- Output: `video1-blonde-v4-sfx.mp4` (20.08s).
