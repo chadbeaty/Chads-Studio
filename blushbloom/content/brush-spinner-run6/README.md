@@ -19,3 +19,9 @@ Remake of the "Don't show your girlfriend or wife this... 😳😤" store video 
 - Cleaning, blonde in a cream sweater (face-crop reference `gen/blonde-face.jpg`, media `2a0a160e-9847-49e4-b1d6-a674c982d04c`, passed the filter): job `6e13a7d4-7228-4d5b-a4e7-c9ef1b9ead7e`, 480p 12s, 36 cashback. `raw/clean-sweater-480p-raw.mp4`. A fitted-bodycon-dress retake (`aa6153df-...`) was blocked by the filter and refunded.
 - **Video 1 finished:** `video1-blonde-lollipop-clean-sfx.mp4` (20s, scaled to 720x1280, no text). Fresh Epidemic downloads for this video: boutique roomtone, gasp 2.4s, lollipop clatter 3.33s, whoosh 4.8s, sparkle 5.35s, "ew" 8.15s, click 10.3s, motor 12.4-15.3s, water swirl 12.45-15.45s, gasp 17.4s, sparkle 18.2s; -16 LUFS.
 - Cashback balance after these: 455.
+
+## Video 1 v2 (owner's fixes, 2026-12-11)
+Owner feedback on v1: no fake sounds (drop the "ugh"/voice reactions; keep real-world sounds only), smaller lollipop that breaks on the floor, product didn't match ours (blue light in the handle came from the old supplier photo `ref-2-in-use.jpg`), and no sniffing the brush.
+- Product refs switched to the store's own photos `blushbloom/images/01-hero-counter.jpg` (media `c78c1517-...`), `02-whats-in-the-box.jpg` (`eba84cbc-...`), `06-before-after.jpg` (`91b9d660-...`), with "no lights, no LEDs, no glow" in the prompt. Don't use `ref-2-in-use.jpg` for this brand.
+- Store v2: job `7e9e2696-c081-4874-ad25-de3dec8f44ca` (small quarter-size lollipop shatters into shards). Cleaning v2: job `e966847b-03de-4e24-b612-ee9b7d16fe23`; its first second still held the brush near her face, so it's trimmed off (starts at 1.0s). 60 cashback; balance 395.
+- `video1-blonde-v2-sfx.mp4` (19.1s, 720x1280, no text). Sounds (fresh Epidemic downloads): boutique roomtone, candy shatter 2.7s, whoosh 4.85s, click 8.64s, motor and water 11.0-15.6s, quiet room tone in the bathroom. No voices, no sparkles.
