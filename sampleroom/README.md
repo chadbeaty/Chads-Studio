@@ -2,6 +2,8 @@
 
 The operating system for organic, multi-niche dropshipping.
 
+Live: https://sample-room-ai-toolbox2.vercel.app (Vercel project `sample-room`, team AI Toolbox).
+
 **The method:** take one product that already sells → cut it into versions for niches nobody serves → source each
 version at a minimum you can afford → give each its own brand and accounts → post 5–10 videos a day per account →
 judge every version on orders and profit → scale winners, stop losers.
