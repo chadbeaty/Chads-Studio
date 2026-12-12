@@ -1,0 +1,32 @@
+name: "Sample Room: checks"
+
+on:
+  push:
+    paths: ["sampleroom/**", ".github/workflows/sampleroom-ci.yml"]
+  pull_request:
+    paths: ["sampleroom/**", ".github/workflows/sampleroom-ci.yml"]
+
+defaults:
+  run:
+    working-directory: sampleroom
+
+jobs:
+  checks:
+    name: Lint, types, engine tests, build, browser tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: sampleroom/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - name: Engine tests (money, MOQ risk, verdicts, concepts, negotiation, import)
+        run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Browser tests (full loop on a phone, every page on desktop)
+        run: npm run test:e2e
