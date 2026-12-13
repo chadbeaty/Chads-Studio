@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "title": "Basketball hoop hamper: 3 niche versions",
+  "note": "From a hoopbin.us reel (6.5K likes, 3.5K shares, 1.4K saves). The plain hoop hamper is already sold by lots of brands from $20, so never sell the plain one: only these versions. Supplier cost is a guess until you get quotes. No suppliers are included on purpose.",
+  "baselines": [
+    {
+      "id": "hh1213-b-hoop",
+      "name": "Over-the-door basketball hoop hamper",
+      "category": "Kids' rooms / laundry",
+      "whyItSells": "Every parent knows the clothes-on-the-floor fight, and the hoop turns laundry into a game. The hoopbin.us reel has 3,475 shares on 6,535 likes (about 1 share per 2 likes, very high) and 1,385 saves, and Instagram shows a 'Mesh basketball hoop hampers for kids' search under it. But the product is old and crowded, so the opening is in the versions, not the product.",
+      "evidence": [
+        {
+          "url": "https://www.walmart.com/ip/362160286",
+          "note": "Bundaloo hoop hamper, $19.99 at Walmart. The price buyers compare you to.",
+          "seenOn": "2026-12-13"
+        },
+        {
+          "url": "https://www.target.com/p/taylor-toy-basketball-laundry-hamper-over-the-door-hoop-for-kids/-/A-87500024",
+          "note": "Taylor Toy hoop hamper, $29.99 at Target.",
+          "seenOn": "2026-12-13"
+        },
+        {
+          "url": "https://www.pbteen.com/products/basketball-hoop-over-the-door-hamper/",
+          "note": "PBteen sells one as a 'Best Seller': proof of demand, and proof it's crowded.",
+          "seenOn": "2026-12-13"
+        },
+        {
+          "url": "https://www.alibaba.com/product-introduction/Cheap-Price-Basketball-Hoop-Net-Portable_1600197857952.html",
+          "note": "Mini hoop parts from about $2.49 each (1–499 sets); custom logo or packaging from 100 pieces. Not the full hamper: get a real quote.",
+          "seenOn": "2026-12-13"
+        }
+      ],
+      "typicalPrice": 19.99,
+      "estUnitCost": 8,
+      "status": "scouting",
+      "createdAt": "2026-12-13T20:00:00.000Z"
+    }
+  ],
+  "niches": [
+    {
+      "id": "hh1213-n-name",
+      "baselineId": "hh1213-b-hoop",
+      "name": "Personalised name and number backboard",
+      "audience": "parents of kids who play basketball",
+      "pain": "the store-bought hoop hamper looks like every other one, and kids want their own name and jersey number on their stuff",
+      "customization": "custom vinyl backboard decal with the kid's name and number (made to order, no minimum), plus a gift card in the box",
+      "kinds": [
+        "print",
+        "insert"
+      ],
+      "stage": "idea",
+      "price": 39.99,
+      "chosenQuoteId": null,
+      "saturation": {
+        "checkedAt": "2026-12-13",
+        "storesSeen": null,
+        "marketplaceListings": null,
+        "notes": "Crowded product: Bundaloo ($19.99), Taylor Toy ($29.99), a big toy brand ($41.99), PBteen, Dirty Dunk and more already sell hoop hampers. The niche angle here wasn't found in search; video count not checked (vidIQ credits reset Jan 9).",
+        "sourceUrl": "https://www.walmart.com/ip/362160286"
+      },
+      "shopifyMatch": "Name Hoop",
+      "decisions": [
+        {
+          "at": "2026-12-13",
+          "text": "Start with a separate custom decal you apply before shipping, so there's no factory minimum. Move the print to the factory only after it sells. No team logos or league names. Best gift moments: birthdays, end of season, spring tournament season."
+        }
+      ],
+      "createdAt": "2026-12-13T20:00:00.000Z"
+    },
+    {
+      "id": "hh1213-n-chores",
+      "baselineId": "hh1213-b-hoop",
+      "name": "Laundry points chore bundle",
+      "audience": "boy moms and parents fighting the clothes-on-the-floor battle",
+      "pain": "kids leave clothes everywhere and nagging doesn't work",
+      "customization": "hoop hamper plus a dry-erase 'laundry points' scoreboard card for the door and a printed chore-game guide",
+      "kinds": [
+        "bundle",
+        "insert"
+      ],
+      "stage": "idea",
+      "price": 34.99,
+      "chosenQuoteId": null,
+      "saturation": {
+        "checkedAt": "2026-12-13",
+        "storesSeen": null,
+        "marketplaceListings": null,
+        "notes": "Crowded product: Bundaloo ($19.99), Taylor Toy ($29.99), a big toy brand ($41.99), PBteen, Dirty Dunk and more already sell hoop hampers. The niche angle here wasn't found in search; video count not checked (vidIQ credits reset Jan 9).",
+        "sourceUrl": "https://www.walmart.com/ip/362160286"
+      },
+      "shopifyMatch": "Laundry Points",
+      "decisions": [
+        {
+          "at": "2026-12-13",
+          "text": "No factory change needed: it's a bundle and an insert. Hook: 'he hasn't missed a shot in 2 weeks.' Film the real scoreboard filling up over a week."
+        }
+      ],
+      "createdAt": "2026-12-13T20:00:00.000Z"
+    },
+    {
+      "id": "hh1213-n-dorm",
+      "baselineId": "hh1213-b-hoop",
+      "name": "Dorm room hoop hamper",
+      "audience": "college students and young guys in their first place",
+      "pain": "clothes pile up on the dorm floor and carrying an open basket to the laundry room is a pain",
+      "customization": "matte black hoop hamper bundled with a drawstring mesh laundry carry bag and a 'dorm laundry' card",
+      "kinds": [
+        "bundle",
+        "insert"
+      ],
+      "stage": "idea",
+      "price": 32.99,
+      "chosenQuoteId": null,
+      "saturation": {
+        "checkedAt": "2026-12-13",
+        "storesSeen": null,
+        "marketplaceListings": null,
+        "notes": "Crowded product: Bundaloo ($19.99), Taylor Toy ($29.99), a big toy brand ($41.99), PBteen, Dirty Dunk and more already sell hoop hampers. The niche angle here wasn't found in search; video count not checked (vidIQ credits reset Jan 9).",
+        "sourceUrl": "https://www.walmart.com/ip/362160286"
+      },
+      "shopifyMatch": "Dorm Hoop",
+      "decisions": [
+        {
+          "at": "2026-12-13",
+          "text": "Talks to adults, not parents, which almost no hoop hamper seller does. Peak timing: back-to-school (late July to August) and January move-ins. Never use college logos or team names."
+        }
+      ],
+      "createdAt": "2026-12-13T20:00:00.000Z"
+    }
+  ]
+}
