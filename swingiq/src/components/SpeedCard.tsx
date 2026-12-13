@@ -11,10 +11,13 @@ export function SpeedCard({
   metrics,
   source,
   history,
+  tee = false,
 }: {
   metrics: Partial<Record<MetricKey, MetricValue>>;
   source?: "live" | "video";
   history?: { ev: number[]; bat: number[] };
+  /** Hit off a tee: no pitch numbers, and the bat-speed formula needs no pitch speed. */
+  tee?: boolean;
 }) {
   const ev = metrics.exitVelocity;
   const bat = metrics.batSpeed;
@@ -83,14 +86,23 @@ export function SpeedCard({
           <dt className="text-chalk-3">Launch</dt>
           <dd className="num text-[17px] text-chalk">{has(la) ? `${la.value}°` : "—"}</dd>
         </div>
-        <div className="bg-night-2 px-3 py-2">
-          <dt className="text-chalk-3">Pitch</dt>
-          <dd className="num text-[17px] text-chalk">{has(pitch) ? `${Math.round(pitch.value)} mph` : "—"}</dd>
-        </div>
-        <div className="bg-night-2 px-3 py-2">
-          <dt className="text-chalk-3">Pitch drop</dt>
-          <dd className="num text-[17px] text-chalk">{has(descent) ? `${descent.value}°` : "—"}</dd>
-        </div>
+        {tee ? (
+          <div className="col-span-2 bg-night-2 px-3 py-2">
+            <dt className="text-chalk-3">Pitch</dt>
+            <dd className="text-[15px] text-chalk">Off a tee · ball at rest</dd>
+          </div>
+        ) : (
+          <>
+            <div className="bg-night-2 px-3 py-2">
+              <dt className="text-chalk-3">Pitch</dt>
+              <dd className="num text-[17px] text-chalk">{has(pitch) ? `${Math.round(pitch.value)} mph` : "—"}</dd>
+            </div>
+            <div className="bg-night-2 px-3 py-2">
+              <dt className="text-chalk-3">Pitch drop</dt>
+              <dd className="num text-[17px] text-chalk">{has(descent) ? `${descent.value}°` : "—"}</dd>
+            </div>
+          </>
+        )}
         {has(attack) && (
           <div className="col-span-3 bg-night-2 px-3 py-2">
             <dt className="text-chalk-3">Attack angle</dt>
@@ -109,7 +121,9 @@ export function SpeedCard({
       )}
       {has(bat) && bat.method !== "barrel tracking" && (
         <p className="mt-3 text-[12px] leading-relaxed text-chalk-3">
-          The bat wasn&apos;t clear enough to track, so bat speed is worked out from exit velo and pitch speed, assuming a sweet-spot hit. A mishit reads low.
+          {tee
+            ? "The bat wasn't clear enough to track, so bat speed is worked out from exit velo off a still ball, assuming a sweet-spot hit. A mishit reads low."
+            : "The bat wasn't clear enough to track, so bat speed is worked out from exit velo and pitch speed, assuming a sweet-spot hit. A mishit reads low."}
         </p>
       )}
       {!has(ev) && ev?.reason && <p className="mt-3 text-[13px] text-amber">{ev.reason}</p>}

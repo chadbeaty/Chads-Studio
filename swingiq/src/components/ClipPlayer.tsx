@@ -42,6 +42,7 @@ export function ClipPlayer({
   frameSize,
   handPath,
   batPath,
+  tee,
   hand = "R",
   noVideoNote = "Video not saved for this swing. Showing tracking only.",
 }: {
@@ -52,6 +53,8 @@ export function ClipPlayer({
   frameSize: { width: number; height: number };
   handPath: { t: number; x: number; y: number }[];
   batPath?: { t: number; hx: number; hy: number; tx: number; ty: number; sx: number; sy: number }[];
+  /** Off a tee: where the ball sat. */
+  tee?: { x: number; y: number; d: number };
   hand?: Handedness;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -92,8 +95,8 @@ export function ClipPlayer({
     const c = canvasRef.current;
     if (!c || !timeline.length) return;
     fitCanvas(c, frameSize);
-    drawSwingFrame(c, { t: timeline[idx].t, bitmap: bitmaps?.[idx], pose, handPath, hand, showSkeleton, batPath });
-  }, [bitmaps, idx, timeline, pose, handPath, showSkeleton, frameSize, hand, batPath]);
+    drawSwingFrame(c, { t: timeline[idx].t, bitmap: bitmaps?.[idx], pose, handPath, hand, showSkeleton, batPath, tee });
+  }, [bitmaps, idx, timeline, pose, handPath, showSkeleton, frameSize, hand, batPath, tee]);
 
   useEffect(() => {
     draw();

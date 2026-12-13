@@ -69,6 +69,8 @@ export function swingRows(sw: SwingRecord, remoteSessionId: string, remotePlayer
     )
       .filter(([, t]) => t !== null)
       .map(([event, t]) => ({ event, t_ms: rel(t as number)!, source: event === "contact" && a.phases.contactSource === "audio" ? "audio" : "pose" })),
+    // (Contact seen from the ball leaving a tee is camera-based too, so it's filed as "pose" here; the full record
+    // keeps "ball".)
   };
 }
 

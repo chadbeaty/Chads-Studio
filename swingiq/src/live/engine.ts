@@ -1,10 +1,14 @@
 "use client";
 import { analyzeSwing } from "@/engine/analyzer";
+import { SOFTBALL_12 } from "@/engine/ballflight";
 import { SwingDetector, type DetectorState, type DetectorTick, type SwingWindow } from "@/engine/detector";
-import { BONES, L } from "@/engine/geometry";
+import { BONES, L, NOSE_TO_ANKLE_FRACTION, frameHasBody, median, noseToAnkles } from "@/engine/geometry";
+import { MotionTracker } from "@/engine/motion";
+import { teeContactFromFrames } from "@/engine/speeds";
+import { teeSearchFromPose, type TeeContact } from "@/engine/tee";
 import { backgroundShift, evaluateSetup, luminance, personBox, type SetupCheck } from "@/engine/setup";
 import { LandmarkSmoother } from "@/engine/smoothing";
-import type { CameraView, Handedness, Landmark, MetricKey, MetricValue, PoseFrame, SwingAnalysis } from "@/engine/types";
+import type { CameraView, Handedness, Landmark, MetricKey, MetricValue, PoseFrame, SwingAnalysis, SwingMode } from "@/engine/types";
 import { ContactAudio } from "./audio";
 import { encodeFrames, FrameBuffer } from "./framebuffer";
 import { loadPose, toLandmarks, toWorld, type ModelQuality } from "./pose";
@@ -20,6 +24,8 @@ export type LiveOptions = {
   facing: "environment" | "user";
   /** Recent swings' metrics, newest first, for comparison cues. */
   previous: () => Partial<Record<MetricKey, MetricValue>>[];
+  /** "tee": the ball sits on a tee. Contact then comes from the ball leaving it (seen by the camera, mic or not). */
+  mode?: SwingMode;
 };
 
 export type LiveTick = {
@@ -74,6 +80,9 @@ export class LiveEngine {
   private landmarker: Awaited<ReturnType<typeof loadPose>>["landmarker"] | null = null;
   private startedAt = 0;
   private triedCpu = false;
+  /** Tee mode: a small copy of each frame for spotting the ball leaving the tee. */
+  private motion: MotionTracker | null = null;
+  private motionCanvas: HTMLCanvasElement | null = null;
   cameraFps = 0;
   micActive = false;
   /** Field-tuning readout (window.__swingiq): what the detector saw and why it rejected candidates. */
@@ -155,6 +164,55 @@ export class LiveEngine {
     if (p) this.detector?.reset();
   }
 
+  /** Pitched ball or tee. Can change between swings. */
+  setMode(mode: SwingMode) {
+    if (this.opts.mode === mode) return;
+    this.opts.mode = mode;
+    this.motion = null;
+  }
+
+  /**
+   * Tee mode: feeds a small copy of the frame (480 px on the long side) to the motion finder. Cheap next to body
+   * tracking, and enough to see a ball-sized spot go empty.
+   */
+  private watchTee(t: number) {
+    const v = this.opts.video;
+    if (this.opts.mode !== "tee" || !v.videoWidth) return;
+    const k = 480 / Math.max(v.videoWidth, v.videoHeight);
+    const w = Math.round(v.videoWidth * k);
+    const h = Math.round(v.videoHeight * k);
+    if (!this.motion || this.motion.w !== w || this.motion.h !== h) {
+      this.motion = new MotionTracker(w, h, { keepMs: HISTORY_MS, minArea: 3 });
+      this.motionCanvas = document.createElement("canvas");
+      this.motionCanvas.width = w;
+      this.motionCanvas.height = h;
+    }
+    const ctx = this.motionCanvas!.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return;
+    ctx.drawImage(v, 0, 0, w, h);
+    this.motion.push(t, ctx.getImageData(0, 0, w, h).data);
+  }
+
+  /** Tee mode: when the ball left the tee in this swing, from the camera alone. */
+  private teeFor(win: SwingWindow, frames: PoseFrame[]): TeeContact | null {
+    if (this.opts.mode !== "tee" || !this.motion) return null;
+    const v = this.opts.video;
+    const g = { width: v.videoWidth, height: v.videoHeight };
+    const toMotion = this.motion.w / g.width;
+    const hs = frames.filter((f) => frameHasBody(f)).map((f) => noseToAnkles(f.lm!, g));
+    const h = median(hs);
+    const pxPerIn = h > 0 ? (h / (this.opts.heightIn * NOSE_TO_ANKLE_FRACTION)) * toMotion : null;
+    try {
+      return teeContactFromFrames(this.motion.frames(win.clipStart, win.clipEnd), teeSearchFromPose(frames, win, g, toMotion, pxPerIn), {
+        bodyPxPerIn: pxPerIn,
+        ball: SOFTBALL_12,
+        frameHeight: this.motion.h,
+      });
+    } catch {
+      return null;
+    }
+  }
+
   setDetecting(on: boolean) {
     this.detecting = on;
     if (!on) this.detector?.reset();
@@ -199,6 +257,7 @@ export class LiveEngine {
     this.history.push(frame);
     while (this.history.length && t - this.history[0].t > HISTORY_MS) this.history.shift();
     this.buffer.push(t, video);
+    this.watchTee(t);
 
     this.fpsWindow.push(t);
     while (this.fpsWindow.length && t - this.fpsWindow[0] > 1500) this.fpsWindow.shift();
@@ -304,6 +363,7 @@ export class LiveEngine {
     // Contact happens right around peak hand speed. A sound far from that moment is another cage, a machine or a voice.
     const audioT = this.audio?.listener.contactIn(win.launch + 50, win.peak + 150) ?? null;
     const v = this.opts.video;
+    const tee = this.teeFor(win, frames);
     const analysis = analyzeSwing(frames, win, {
       geom: { width: v.videoWidth, height: v.videoHeight },
       hand: this.opts.hand,
@@ -313,6 +373,10 @@ export class LiveEngine {
       audioContactT: audioT,
       micOn: this.micActive,
       previous: this.opts.previous(),
+      mode: this.opts.mode,
+      ball: tee?.contactT != null && tee.contactFrom ? { t: tee.contactT, from: tee.contactFrom } : null,
+      leftTee: tee?.leftTee ?? null,
+      teeSpot: tee?.tee && this.motion ? { x: tee.tee.x / this.motion.w, y: tee.tee.y / this.motion.h, d: tee.tee.d / this.motion.w } : null,
     });
     const canvases = this.buffer.detach(win.clipStart, win.clipEnd);
     this.on.onSwing?.({

@@ -34,6 +34,7 @@ import type {
   PoseFrame,
   QualityReport,
   SwingAnalysis,
+  SwingMode,
   SwingPhases,
 } from "./types";
 
@@ -50,6 +51,17 @@ export type AnalyzeContext = {
   micOn: boolean;
   /** Metrics from this player's recent swings, newest first (for "better than last time" cues). */
   previous?: Partial<Record<MetricKey, MetricValue>>[];
+  /** "tee": hit off a tee. Default "pitch". */
+  mode?: SwingMode;
+  /**
+   * Off a tee: when the ball left it (ms, session clock) and how that was found. "flight" (slow motion, the batted
+   * ball run back to the tee) beats the mic; "tee" (the first frame the tee showed empty, about a frame) doesn't.
+   */
+  ball?: { t: number; from: "flight" | "tee" } | null;
+  /** Off a tee: did the ball leave it? null = couldn't tell. */
+  leftTee?: boolean | null;
+  /** Off a tee: where the ball sat (0–1 image coordinates, width as a share of the image width). */
+  teeSpot?: { x: number; y: number; d: number } | null;
 };
 
 const IN_PER_S_TO_MPH = 3600 / 63360;
@@ -184,7 +196,12 @@ export function analyzeSwing(frames: PoseFrame[], win: SwingWindow, ctx: Analyze
   for (let i = iLaunch0; i < rows.length && rows[i].t <= win.end + 50; i++) if (speed[i] > speed[iPeak]) iPeak = i;
   // Contact sits right around peak hand speed; a sound far from that moment isn't this swing's contact.
   const audioOk = ctx.audioContactT !== null && ctx.audioContactT >= launch + 50 && ctx.audioContactT <= win.peak + 150;
-  const contact = audioOk ? ctx.audioContactT! : rows[iPeak].t;
+  // Off a tee the ball itself says when it was hit. From slow-motion flight it's the best clock there is; from the
+  // empty tee alone it's good to about a frame, so a heard crack wins.
+  const ball = ctx.mode === "tee" && ctx.ball && ctx.ball.t >= launch && ctx.ball.t <= win.peak + 200 ? ctx.ball : null;
+  const ballFirst = !!ball && (ball.from === "flight" || !audioOk);
+  const contact = ballFirst ? ball!.t : audioOk ? ctx.audioContactT! : rows[iPeak].t;
+  const contactSource: SwingPhases["contactSource"] = ballFirst ? "ball" : audioOk ? "audio" : "pose";
   const iContact = at(rows, contact);
 
   // Load: the grip moves back (away from the pitcher) before launch.
@@ -232,7 +249,7 @@ export function analyzeSwing(frames: PoseFrame[], win: SwingWindow, ctx: Analyze
     launch,
     contact,
     finish,
-    contactSource: audioOk ? "audio" : "pose",
+    contactSource,
   };
 
   // ---------- Metrics ----------
@@ -505,8 +522,12 @@ export function analyzeSwing(frames: PoseFrame[], win: SwingWindow, ctx: Analyze
     m.finishHeight = unavailable("finishHeight", "The clip ended before the finish.");
   }
 
-  if (ctx.micOn) {
+  if (ctx.mode === "tee" && ctx.leftTee) {
+    m.contact = { key: "contact", source: "measured", value: 1, confidence: 0.85, text: "Ball left the tee" };
+  } else if (ctx.micOn) {
     m.contact = { key: "contact", source: "measured", value: audioOk ? 1 : 0, confidence: 0.8, text: audioOk ? "Contact" : "No contact heard" };
+  } else if (ctx.mode === "tee") {
+    m.contact = unavailable("contact", "Didn't see the ball leave the tee. Keep the tee in the picture, or turn on “Listen for contact”.");
   } else {
     m.contact = unavailable("contact", "Mic is off. Turn on “Listen for contact” in the session settings.");
   }
@@ -516,14 +537,19 @@ export function analyzeSwing(frames: PoseFrame[], win: SwingWindow, ctx: Analyze
   // grade of the arms alone. Arms swung from the couch with the legs out of the picture land here too. The checks
   // that were measured stay listed.
   const score = quality.feetVisible ? scored : { ...scored, overall: null };
-  const observations = buildCues(m, { view: ctx.view, micOn: ctx.micOn, previous: ctx.previous?.[0], headFwdIn, headDownIn, legIn, lateFoot: lb.lateFoot,
+  const observations = buildCues(m, { view: ctx.view, micOn: ctx.micOn, tee: ctx.mode === "tee", previous: ctx.previous?.[0], headFwdIn, headDownIn, legIn, lateFoot: lb.lateFoot,
     widthRatio: lb.stanceWidthLegs && lb.plantWidthLegs ? lb.plantWidthLegs / lb.stanceWidthLegs : null });
   if (!quality.feetVisible) observations.unshift(NO_LEGS_CUE);
   const handPath = rows
     .filter((r) => r.t >= (loadStart ?? launch - 400) && r.t <= finish)
     .map((r) => ({ t: r.t, x: r.hands.x / g.width, y: r.hands.y / g.height }));
 
-  return { phases, metrics: m, score, cue: observations[0], observations, quality, handPath };
+  const out: SwingAnalysis = { phases, metrics: m, score, cue: observations[0], observations, quality, handPath };
+  if (ctx.mode === "tee") {
+    out.mode = "tee";
+    if (ctx.teeSpot) out.tee = ctx.teeSpot;
+  }
+  return out;
 }
 
 /** The swing's primary note when the legs weren't in the picture (so there's no grade). */
@@ -563,6 +589,7 @@ function emptyAnalysis(win: SwingWindow, ctx: AnalyzeContext, n: number): SwingA
     observations: [],
     quality: { poseFps: n, cameraFps: ctx.cameraFps, visibility: 0, feetVisible: false, calibrated: ctx.heightIn > 0 },
     handPath: [],
+    ...(ctx.mode === "tee" ? { mode: "tee" as const } : {}),
   };
 }
 

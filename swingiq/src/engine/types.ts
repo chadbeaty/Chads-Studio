@@ -18,6 +18,8 @@ export type PoseFrame = {
 
 /** Camera placement. "side" faces the batter's chest; "behind" is the catcher's view; "front" is the pitcher's view. */
 export type CameraView = "side" | "behind" | "front";
+/** How the ball was delivered: pitched (the default) or sitting still on a tee. */
+export type SwingMode = "pitch" | "tee";
 export type Handedness = "R" | "L";
 
 export type FrameGeometry = { width: number; height: number };
@@ -33,8 +35,8 @@ export type SwingPhases = {
   launch: number;
   contact: number;
   finish: number;
-  /** How contact time was found. */
-  contactSource: "audio" | "pose";
+  /** How contact time was found. "ball": off a tee, from the ball leaving it. */
+  contactSource: "audio" | "pose" | "ball";
 };
 
 /**
@@ -150,6 +152,10 @@ export type SwingAnalysis = {
   quality: QualityReport;
   /** Hand path in image coordinates, for overlays. */
   handPath: { t: number; x: number; y: number }[];
+  /** "tee": hit off a tee (no pitch). Missing means a pitched ball (every swing before tee mode existed). */
+  mode?: SwingMode;
+  /** Off a tee: where the ball sat (0–1 image coordinates) and its width (share of the image width), when it was seen leaving. */
+  tee?: { x: number; y: number; d: number };
   /** Tracked bat per frame (0–1 image coordinates): hands, barrel end and sweet spot. High-frame-rate videos only. */
   batPath?: { t: number; hx: number; hy: number; tx: number; ty: number; sx: number; sy: number }[];
 };

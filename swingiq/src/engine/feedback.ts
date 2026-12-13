@@ -5,6 +5,8 @@ type Metrics = Partial<Record<MetricKey, MetricValue>>;
 export type CueContext = {
   view: CameraView;
   micOn: boolean;
+  /** Hit off a tee (no pitch to track). */
+  tee?: boolean;
   /** Previous swing's metrics, for "better than last time". */
   previous?: Metrics;
   /** Head movement toward the pitcher (+) and downward (+), inches, from the analyzer. */
@@ -259,13 +261,23 @@ export function buildCues(m: Metrics, c: CueContext): Cue[] {
 
   const info: Cue[] = [];
   if (c.micOn && m.contact?.value === 0) {
-    info.push({
-      id: "noContact",
-      tone: "info",
-      text: "No contact heard. On a miss, track the ball all the way down the arc into the zone.",
-      spoken: "Track it down.",
-      basedOn: ["contact"],
-    });
+    info.push(
+      c.tee
+        ? {
+            id: "noContact",
+            tone: "info",
+            text: "No contact heard. Off a tee, keep your eyes on the back of the ball until the bat gets there.",
+            spoken: "Eyes on the ball.",
+            basedOn: ["contact"],
+          }
+        : {
+            id: "noContact",
+            tone: "info",
+            text: "No contact heard. On a miss, track the ball all the way down the arc into the zone.",
+            spoken: "Track it down.",
+            basedOn: ["contact"],
+          },
+    );
   }
 
   // One primary cue: a real fault comes first, then an improvement, then praise, then info.

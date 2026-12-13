@@ -1,5 +1,5 @@
 import type { ExternalMeasurement } from "@/engine/external";
-import type { CameraView, Handedness, ManualHitTag, PoseFrame, SwingAnalysis } from "@/engine/types";
+import type { CameraView, Handedness, ManualHitTag, PoseFrame, SwingAnalysis, SwingMode } from "@/engine/types";
 import type { ModelQuality } from "@/live/pose";
 import type { VoiceFrequency } from "@/live/voice";
 
@@ -70,6 +70,8 @@ export type Session = {
   playerId: string;
   /** "live" session or a processed "video". Older sessions have none (live). */
   kind?: "live" | "video";
+  /** "tee": hit off a tee. Missing means pitched (every session before tee mode existed). */
+  mode?: SwingMode;
   view: CameraView;
   startedAt: number;
   endedAt: number | null;
@@ -137,6 +139,8 @@ export type Settings = {
   keepClips: boolean;
   /** Live mode: the camera the hitter picked for each view. Unset means the default for that view. */
   cameraFacing: Partial<Record<CameraView, CameraFacing>>;
+  /** Pitched ball or tee work, remembered between sessions. */
+  swingMode: SwingMode;
 };
 
 export type CameraFacing = "environment" | "user";
@@ -162,6 +166,7 @@ export const DEFAULT_SETTINGS: Settings = {
   scoreboard: true,
   keepClips: true,
   cameraFacing: {},
+  swingMode: "pitch",
 };
 
 /** A swing goal: hit `target` swings between `startAt` and `endAt` (ms). Every recorded swing counts: live or video. */

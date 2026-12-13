@@ -324,7 +324,8 @@ function sumSq(m: number): number {
 
 // ---------------------------------------------------------------- ball tracks
 
-export type BallObs = { t: number; x: number; y: number; d: number; area: number };
+/** `dh`: width straight across (left to right), edge-corrected. A ball at rest sitting in a tee's cup has its bottom hidden, so its height reads short but its width doesn't. */
+export type BallObs = { t: number; x: number; y: number; d: number; area: number; dh?: number };
 export type Track = { obs: BallObs[] };
 
 /** Ball-sized, roughly round blobs (a fast ball smears into a short streak, so some stretch is allowed). */
@@ -337,7 +338,7 @@ export function ballCandidates(f: MotionFrame, dMin: number, dMax: number): Ball
     if (fill < 0.6) continue;
     // Cut off by the edge of the picture: position and size would both be wrong.
     if (b.minX <= 1 || b.minY <= 1 || b.maxX >= f.w - 1 || b.maxY >= f.h - 1) continue;
-    out.push({ t: f.t, x: b.cx, y: b.cy, d: ballWidth(b, f.thr), area: b.area });
+    out.push({ t: f.t, x: b.cx, y: b.cy, d: ballWidth(b, f.thr), area: b.area, dh: acrossWidth(b, f.thr) });
   }
   return out;
 }
@@ -351,6 +352,12 @@ export function ballWidth(b: Blob, thr: number, edgePx = 1.2): number {
   const w = Math.min(b.width, b.minor * 1.2);
   const spill = Math.max(-0.4, Math.min(0.45, 0.5 - thr / Math.max(1, b.peak))) * edgePx;
   return Math.max(1, w - 2 * spill);
+}
+
+/** Left-to-right extent of a blob, with the same edge correction as `ballWidth` (for a ball that isn't moving). */
+export function acrossWidth(b: Blob, thr: number, edgePx = 1.2): number {
+  const spill = Math.max(-0.4, Math.min(0.45, 0.5 - thr / Math.max(1, b.peak))) * edgePx;
+  return Math.max(1, b.maxX - b.minX - 2 * spill);
 }
 
 /**

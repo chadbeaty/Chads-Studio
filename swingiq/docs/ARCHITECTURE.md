@@ -109,6 +109,19 @@ Owner's call: no extra hardware, everything in the app. So speeds come from **sl
 - **Accuracy so far**: 40 random rendered hits (55–110 mph, ±30° spray, spin, blur, noise): median error 1.4%, worst 5.1%, every reading inside 2× its ±. Real batter footage at 240 fps with a known-speed ball drawn in, through the browser: 83–88 mph on an 85 mph truth, launch 18° on 18°, pitch 24.5 on 25. **Not yet validated against a radar on real slo-mo footage**: do that once with a borrowed radar gun before advertising a number.
 - **Sensors** still plug in through `src/engine/external.ts`; a typed-in radar or sensor reading takes priority over the video estimate everywhere.
 
+### Tee mode (owner's ask, 2026-12-13)
+
+A "Live pitching / Off a tee" switch on the Record screen and the live setup screen (remembered in Settings as `swingMode`). Off a tee the ball sits still until contact, so the engine knows where contact happens before the swing starts. `src/engine/tee.ts`:
+
+- **The empty tee.** A ball at rest becomes part of the motion finder's background. When it's knocked off, the spot where it sat suddenly differs from the background: a ball-sized round "tee mark" that doesn't move or change size and lasts a few hundred ms. Candidates must appear between launch and peak hand speed + 250 ms, within the bat's reach of the hands, between the ankles and just above the shoulders, where the picture was quiet 200–60 ms before (rules out flicker at a moving body's edge), and keep their size (rules out a growing body-edge mark). A mark with a batted ball flying away from it beats a mark alone.
+- **Contact time.** Slow motion: the batted ball's first frames run back in a straight line to the tee mark (rendered hits: within 2 ms). Any frame rate: the first frame the tee showed empty, minus half a frame, ± one frame (it shows up zero to two frames after contact because the bat and the leaving ball can still cover it). The analyzer (`ctx.ball`) takes flight time over the mic, the mic over the empty tee, and the empty tee over peak hand speed. `contactSource` is `"ball"`.
+- **Contact without a mic.** The ball leaving the tee counts as measured contact ("Ball left the tee").
+- **Scale.** No pitch, so no gravity ruler; instead the ball at rest is the ruler: its width straight across (the tee's cup hides its bottom, not its width), sharp, no motion blur, seen over many frames. It's blended with the batted ball's size like the pitch-mode rulers.
+- **Speeds.** Exit velo and launch angle as before. No pitch speed or descent. Bat speed's collision fallback needs no pitch guess (bat = EV / (1 + eA)). Barrel tracking is unchanged.
+- **Live mode.** In tee mode the live engine also feeds a 480 px copy of each frame to the motion finder (cheap next to body tracking) and times contact from the empty tee.
+- **Replay** draws a dashed ring where the ball sat. Swings carry `analysis.mode = "tee"` (synced with the record; the normalized `swing_events.source` column files ball contact as `pose`, camera-based).
+- **Tests**: `tests/unit/tee.test.ts` renders hits off a tee (`renderHit({ tee: true })`, stem and cup included) at 240, 60 and 30 fps, plus a whiff. Rendered slo-mo hits: exit velo within 3%, launch angle exact, contact within 2 ms. Not yet checked on real tee footage.
+
 ## 7. Ball tracking extras not built
 
 - Landing spot and carry distance in a cage (the net stops the ball); the spray chart stays manual-tag driven.

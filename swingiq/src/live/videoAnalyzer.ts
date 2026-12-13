@@ -7,8 +7,9 @@ import { ContactListener } from "@/engine/contact";
 import { SwingDetector, type SwingWindow } from "@/engine/detector";
 import { L, NOSE_TO_ANKLE_FRACTION, frameHasBody, median, noseToAnkles } from "@/engine/geometry";
 import { MotionTracker } from "@/engine/motion";
-import { analyzeSpeeds, checkTimeBase, mergeBatSpeed } from "@/engine/speeds";
-import type { CameraView, Handedness, MetricKey, MetricValue, PoseFrame, SwingAnalysis } from "@/engine/types";
+import { analyzeSpeeds, checkTimeBase, mergeBatSpeed, type SpeedResult } from "@/engine/speeds";
+import { teeSearchFromPose, type TeeContact } from "@/engine/tee";
+import type { CameraView, Handedness, MetricKey, MetricValue, PoseFrame, SwingAnalysis, SwingMode } from "@/engine/types";
 import { captureQuality, frameTimeSnapper, type NativeCaptureMeta } from "@/native/capture";
 import { encodeFrames, FrameBuffer } from "./framebuffer";
 import { loadPose, toLandmarks, toWorld, type ModelQuality } from "./pose";
@@ -77,6 +78,8 @@ export type VideoAnalysisOptions = {
    * frame's time comes from the camera's own clock, and the lens intrinsics replace the assumed field of view.
    */
   capture?: NativeCaptureMeta | null;
+  /** "tee": the ball sat on a tee (no pitch). Contact and speeds come from the ball leaving the tee. */
+  mode?: SwingMode;
 };
 
 export const MAX_VIDEO_SECONDS = 90;
@@ -189,13 +192,14 @@ export async function analyzeVideo(o: VideoAnalysisOptions): Promise<VideoAnalys
     let maxSpeed = 0;
     const rejected: string[] = [];
     /** Swings whose ball speeds get a second, ball-only pass (see refineSpeeds). */
-    const speedJobs: { entry: VideoSwing; win: SwingWindow; bodyPxPerIn: number | null; hintT: number | null }[] = [];
+    const speedJobs: { entry: VideoSwing; win: SwingWindow; bodyPxPerIn: number | null; hintT: number | null; fps: number }[] = [];
 
-    const capture = (win: SwingWindow) => {
-      const clipFrames = history.filter((f) => f.t >= win.clipStart && f.t <= win.clipEnd);
+    const tee = o.mode === "tee";
+    const toMotion = tw / geom.width;
+    /** Body analysis for one swing; off a tee, with contact from the ball leaving it. */
+    const analyzeWindow = (win: SwingWindow, clipFrames: PoseFrame[], fpsReal: number, teeHit: TeeContact | null, before = swings) => {
       const audioT = audio?.contactIn(win.launch + 50, win.peak + 150) ?? null;
-      const fpsReal = o.capture?.measuredFps ?? (mediaGaps.length ? 1000 / (srcGap(mediaGaps) / slowMo) : 30);
-      const analysis = analyzeSwing(clipFrames, win, {
+      return analyzeSwing(clipFrames, win, {
         geom,
         hand: o.hand,
         view: o.view,
@@ -203,29 +207,53 @@ export async function analyzeVideo(o: VideoAnalysisOptions): Promise<VideoAnalys
         cameraFps: fpsReal,
         audioContactT: audioT,
         micOn: !!audio,
-        previous: [...swings.map((s) => s.analysis.metrics).reverse(), ...o.previous()],
+        previous: [...before.map((s) => s.analysis.metrics).reverse(), ...o.previous()],
+        mode: o.mode,
+        ball: teeHit?.contactT !== null && teeHit?.contactT !== undefined && teeHit.contactFrom ? { t: teeHit.contactT, from: teeHit.contactFrom } : null,
+        leftTee: teeHit?.leftTee ?? null,
+        teeSpot: teeHit?.tee ? { x: teeHit.tee.x / tw, y: teeHit.tee.y / th, d: teeHit.tee.d / tw } : null,
       });
+    };
+    const speedsFor = (frames: ReturnType<MotionTracker["frames"]>, win: SwingWindow, clipFrames: PoseFrame[], scale: number | null, hintT: number, fps: number): SpeedResult =>
+      analyzeSpeeds(frames, {
+        bodyPxPerIn: scale,
+        ball,
+        cam,
+        certification: o.certification,
+        hintT,
+        fps,
+        frameHeight: th,
+        mode: o.mode,
+        tee: tee ? teeSearchFromPose(clipFrames, win, geom, toMotion, scale, o.batLengthIn ?? 34) : null,
+      });
+
+    const capture = (win: SwingWindow) => {
+      const clipFrames = history.filter((f) => f.t >= win.clipStart && f.t <= win.clipEnd);
+      const fpsReal = o.capture?.measuredFps ?? (mediaGaps.length ? 1000 / (srcGap(mediaGaps) / slowMo) : 30);
+      const scale = bodyPxPerIn(clipFrames);
+      // Off a tee, the ball is found first: it tells the body analysis when contact was.
+      let sp: SpeedResult | null = null;
+      if (tee) {
+        try {
+          sp = speedsFor(motion.frames(win.clipStart, win.clipEnd), win, clipFrames, scale, win.peak, fpsReal);
+        } catch (e) {
+          speedDebug.push({ error: String(e) });
+        }
+      }
+      const analysis = analyzeWindow(win, clipFrames, fpsReal, sp?.tee ?? null);
       // Ball speeds from the same frames (slow motion only; otherwise each says why not).
       try {
-        const sp = analyzeSpeeds(motion.frames(win.clipStart, win.clipEnd), {
-          bodyPxPerIn: bodyPxPerIn(clipFrames),
-          ball,
-          cam,
-          certification: o.certification,
-          hintT: analysis.phases.contact,
-          fps: fpsReal,
-          frameHeight: th,
-        });
+        if (!sp) sp = speedsFor(motion.frames(win.clipStart, win.clipEnd), win, clipFrames, scale, analysis.phases.contact, fpsReal);
         Object.assign(analysis.metrics, sp.metrics);
         if (sp.timeBase !== null) tbVotes.set(sp.timeBase, (tbVotes.get(sp.timeBase) ?? 0) + 2);
-        speedDebug.push({ t: Math.round(win.peak), ...sp.debug, timeBase: sp.timeBase });
+        speedDebug.push({ t: Math.round(win.peak), ...sp.debug, timeBase: sp.timeBase, tee: sp.tee ? { from: sp.tee.contactFrom, left: sp.tee.leftTee } : undefined });
       } catch (e) {
         speedDebug.push({ error: String(e) });
       }
       const canvases = buffer.detach(win.clipStart, win.clipEnd);
       const entry: VideoSwing = { window: win, analysis, pose: clipFrames, frameSize: geom, clip: [] };
       swings.push(entry);
-      speedJobs.push({ entry, win, bodyPxPerIn: bodyPxPerIn(clipFrames), hintT: analysis.phases.contact ?? null });
+      speedJobs.push({ entry, win, bodyPxPerIn: scale, hintT: analysis.phases.contact ?? null, fps: fpsReal });
       pending.push(encodeFrames(canvases).then((c) => void (entry.clip = c)));
     };
 
@@ -477,16 +505,15 @@ export async function analyzeVideo(o: VideoAnalysisOptions): Promise<VideoAnalys
             continue;
           }
           try {
-            const sp = analyzeSpeeds(tracker.frames(job.win.clipStart, job.win.clipEnd), {
-              bodyPxPerIn: job.bodyPxPerIn,
-              ball,
-              cam,
-              certification: o.certification,
-              hintT: hint,
-              fps: fpsRealAll,
-              frameHeight: th,
-            });
+            const sp = speedsFor(tracker.frames(job.win.clipStart, job.win.clipEnd), job.win, job.entry.pose, job.bodyPxPerIn, hint, fpsRealAll);
             if (sp.contactT !== null) contactForBat = sp.contactT;
+            // Off a tee, every-frame tracking can pin contact to the ball's flight: redo the body read around it.
+            if (tee && sp.tee?.contactFrom === "flight" && sp.contactT !== null && Math.abs(sp.contactT - job.entry.analysis.phases.contact) > 1) {
+              const keep = job.entry.analysis.metrics;
+              const redo = analyzeWindow(job.win, job.entry.pose, job.fps, sp.tee, swings.slice(0, swings.indexOf(job.entry)));
+              for (const k of ["exitVelocity", "launchAngle", "batSpeed", "pitchSpeed", "descentAngle", "attackAngle"] as const) if (keep[k]) redo.metrics[k] = keep[k];
+              job.entry.analysis = redo;
+            }
             // Use the full-coverage reading whenever it found the batted ball; otherwise keep the first pass.
             if (sp.debug.battedN >= 5) {
               for (const k of ["exitVelocity", "launchAngle", "batSpeed", "pitchSpeed", "descentAngle"] as const) delete job.entry.analysis.metrics[k];

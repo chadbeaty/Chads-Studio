@@ -21,6 +21,7 @@ import { Softball } from "../Softball";
 import { Button, Panel, Toggle, fmtDuration } from "../ui";
 import { Scoreboard } from "./Scoreboard";
 import { SetupChecklist } from "./SetupChecklist";
+import { ModePicker } from "./ModePicker";
 import { ViewPicker, viewNote } from "./ViewPicker";
 
 type Stage = "prep" | "starting" | "setup" | "live" | "summary" | "error";
@@ -179,6 +180,7 @@ export function LiveSession() {
         quality: settings.modelQuality,
         facing,
         previous: () => swingsRef.current.slice(-5).reverse().map((s) => s.analysis.metrics),
+        mode: settings.swingMode,
       },
       {
         onTick: setTick,
@@ -221,6 +223,7 @@ export function LiveSession() {
       poseFps: 0,
       batId,
       notes: "",
+      ...(settingsRef.current.swingMode === "tee" ? { mode: "tee" as const } : {}),
     };
     sessionRef.current = sess;
     db.saveSession(sess).catch(() => {});
@@ -386,6 +389,10 @@ export function LiveSession() {
               )}
 
               <div className="mt-6">
+                <ModePicker value={settings.swingMode} onChange={(m) => updateSettings({ swingMode: m })} />
+              </div>
+
+              <div className="mt-6">
                 <span className="mb-2 block text-sm text-chalk-2">Where&apos;s the phone?</span>
                 <ViewPicker value={view} onChange={setView} hand={player.hand} />
                 <p className="mt-2 text-[13px] text-chalk-3">{viewNote(view)}</p>
@@ -501,7 +508,10 @@ export function LiveSession() {
                 {swings.length}
                 <span className="ml-1.5 font-sans text-sm font-normal text-chalk-2">{swings.length === 1 ? "swing" : "swings"}</span>
               </div>
-              <div className="mt-1 text-xs text-chalk-2">{fmtDuration(elapsed)}</div>
+              <div className="mt-1 text-xs text-chalk-2">
+                {fmtDuration(elapsed)}
+                {settings.swingMode === "tee" && <span className="ml-2 font-bold text-optic">Off a tee</span>}
+              </div>
             </div>
             <div className="flex flex-col items-center gap-1.5" aria-live="polite">
               <span

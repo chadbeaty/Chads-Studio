@@ -5,11 +5,12 @@ import { CueLine } from "@/components/Metrics";
 import { PlayerForm } from "@/components/PlayerForm";
 import { usePlayers } from "@/components/PlayerProvider";
 import { Button, PageTitle, Panel, SectionTitle, Segmented } from "@/components/ui";
+import { ModePicker } from "@/components/live/ModePicker";
 import { ViewPicker, viewNote } from "@/components/live/ViewPicker";
 import { NativeCapture } from "@/components/NativeCapture";
 import { Strobe } from "@/components/viz/SwingFigures";
 import { SOFTBALL_11, SOFTBALL_12 } from "@/engine/ballflight";
-import type { CameraView } from "@/engine/types";
+import type { CameraView, SwingMode } from "@/engine/types";
 import { analyzeVideo, MAX_VIDEO_SECONDS, VideoFormatError, type VideoAnalysisResult } from "@/live/videoAnalyzer";
 import { sessionSpeech } from "@/native/announce";
 import { nativeCapture, type GapperCapturePlugin, type NativeRecording } from "@/native/capture";
@@ -40,6 +41,7 @@ export default function RecordPage() {
   const { ready, player, settings, savePlayer, updateSettings } = usePlayers();
   const [stage, setStage] = useState<Stage>("choose");
   const [view, setView] = useState<CameraView>(settings.lastView);
+  const [mode, setMode] = useState<SwingMode>(settings.swingMode);
   const [bats, setBats] = useState<Bat[]>([]);
   const [batId, setBatId] = useState<string>("");
   const [slowMo, setSlowMo] = useState<"1" | "4" | "8">("1");
@@ -70,7 +72,7 @@ export default function RecordPage() {
     if (!retried) setNote(null);
     setStage("processing");
     setProgress({ f: 0, stage: "Opening your video…" });
-    await updateSettings({ lastView: view });
+    await updateSettings({ lastView: view, swingMode: mode });
     const ac = new AbortController();
     abortRef.current = ac;
     try {
@@ -90,6 +92,7 @@ export default function RecordPage() {
         certification: bats.find((b) => b.id === batId)?.certification,
         batLengthIn: bats.find((b) => b.id === batId)?.lengthIn ?? null,
         capture: native?.meta ?? null,
+        mode,
       });
       (window as unknown as { __swingiqVideo?: unknown }).__swingiqVideo = {
         ...result.debug,
@@ -123,6 +126,7 @@ export default function RecordPage() {
           cameraFps: Math.round(result.fps),
           poseFps: Math.round(result.fps * result.coverage),
           batId: batId || null,
+          ...(mode === "tee" ? { mode: "tee" as const } : {}),
           notes: native ? `Gapper camera · ${native.meta.format.fps} fps` : f.name ? `Video: ${f.name.slice(0, 80)}` : "",
         };
         await db.saveSession(sess);
@@ -252,7 +256,9 @@ export default function RecordPage() {
           </div>
 
           <SectionTitle>About the clip</SectionTitle>
-          <div>
+          <ModePicker value={mode} onChange={setMode} />
+
+          <div className="mt-6">
             <span className="mb-2 block text-sm text-chalk-2">Where was the camera?</span>
             <ViewPicker value={view} onChange={setView} hand={player.hand} />
             <p className="mt-2 text-[13px] text-chalk-3">{viewNote(view)}</p>
@@ -262,8 +268,10 @@ export default function RecordPage() {
             <span className="mb-2 block text-sm text-chalk-2">Was it filmed in slow motion?</span>
             <Segmented label="Slow motion" value={slowMo} onChange={setSlowMo} options={SLOWMO} />
             <p className="mt-2 text-[13px] text-chalk-3">
-              Slo-mo is what unlocks exit velo and bat speed. iPhone: Settings › Camera › Record Slo-mo shows 120 or 240 fps. If you pick wrong, Gapper notices from how
-              the pitch falls and fixes it.
+              Slo-mo is what unlocks exit velo and bat speed. iPhone: Settings › Camera › Record Slo-mo shows 120 or 240 fps.{" "}
+              {mode === "tee"
+                ? "Off a tee there's usually no pitch to check the setting against, so pick it carefully."
+                : "If you pick wrong, Gapper notices from how the pitch falls and fixes it."}
             </p>
           </div>
 
@@ -313,7 +321,11 @@ export default function RecordPage() {
               <li>Film in the Camera app&apos;s Slo-mo mode, then tap Upload a video here (the Record button above can&apos;t shoot slo-mo).</li>
               <li>Phone on a stand or fence, not in your hand.</li>
               <li>Side view, 10 to 15 feet from the plate, about waist high.</li>
-              <li>Get the pitch coming in and 4 to 6 feet in front of the plate in the shot.</li>
+              {mode === "tee" ? (
+                <li>Get the ball on the tee and 4 to 6 feet in front of it in the shot. Nothing should cover the ball from the camera.</li>
+              ) : (
+                <li>Get the pitch coming in and 4 to 6 feet in front of the plate in the shot.</li>
+              )}
               <li>Daylight or bright lights. Dim light blurs the ball.</li>
             </ul>
             <Link href="/guide#speed" className="mt-2 inline-block text-[14px] text-optic">Full filming guide</Link>

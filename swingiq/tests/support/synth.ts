@@ -28,6 +28,10 @@ export type SynthOpts = {
   contactAtS?: number;
   /** Multiply output timestamps (simulates a wrong slow-motion setting). */
   timeScale?: number;
+  /** The ball sits on a tee at the contact point until contact (no pitch). */
+  tee?: boolean;
+  /** With `tee`: the bat misses and the ball stays on the tee. */
+  whiff?: boolean;
 };
 
 export type SynthClip = {
@@ -157,7 +161,7 @@ export function renderHit(o: SynthOpts): SynthClip {
   const L = (o.launchDeg * Math.PI) / 180;
   const S = (o.sprayDeg * Math.PI) / 180;
   const batted = simulate(C, { x: dir * ev * Math.cos(L) * Math.cos(S), y: -ev * Math.sin(L), z: ev * Math.sin(S) }, dur - tc, step, k, 0);
-  const ballAt = (t: number): V3 => (t < tc ? sampleAt(pitch, t - tc) : sampleAt(batted, t - tc));
+  const ballAt = (t: number): V3 => (o.tee && o.whiff ? C : t < tc ? (o.tee ? C : sampleAt(pitch, t - tc)) : sampleAt(batted, t - tc));
 
   // Static background: soft texture, a fence line, a darker ground.
   const bg = new Uint8ClampedArray(w * h * 4);
@@ -183,6 +187,16 @@ export function renderHit(o: SynthOpts): SynthClip {
   const nFrames = Math.round(dur * fps);
   const proj = (p: V3) => ({ x: cam.cx + (cam.fPx * p.x) / p.z, y: cam.cy + (cam.fPx * p.y) / p.z, r: (cam.fPx * R) / p.z });
   const cProj = proj(C);
+  // Tee: a dark stem from the ball down to the ground, and a cup that hides the bottom of the ball.
+  if (o.tee) {
+    const r = cProj.r;
+    fillRect(bg, w, h, Math.round(cProj.x - r * 0.25), Math.round(cProj.y + r * 0.7), Math.max(2, Math.round(r * 0.5)), h, [40, 40, 44]);
+  }
+  const drawCup = (img: Uint8ClampedArray) => {
+    if (!o.tee) return;
+    const r = cProj.r;
+    fillRect(img, w, h, Math.round(cProj.x - r * 0.45), Math.round(cProj.y + r * 0.65), Math.round(r * 0.9), Math.round(r * 0.5), [30, 30, 34]);
+  };
   for (let fi = 0; fi < nFrames; fi++) {
     const t = fi / fps;
     const img = new Uint8ClampedArray(bg);
@@ -211,6 +225,7 @@ export function renderHit(o: SynthOpts): SynthClip {
       const q = proj(p);
       return { kind: "disk", x0: q.x, y0: q.y, x1: q.x, y1: q.y, r: q.r };
     }, [235, 238, 70]);
+    drawCup(img);
     if (noise > 0) {
       for (let i = 0; i < img.length; i += 4) {
         const n = (rand() + rand() - 1) * noise * 1.7;
@@ -232,7 +247,7 @@ export function renderHit(o: SynthOpts): SynthClip {
     w,
     h,
     contactT: tc * 1000 * (o.timeScale ?? 1),
-    truth: { pitchMph, descentDeg: (Math.atan2(dy, Math.abs(dx)) * 180) / Math.PI, evMph: o.evMph, launchDeg: o.launchDeg },
+    truth: { pitchMph: o.tee ? 0 : pitchMph, descentDeg: (Math.atan2(dy, Math.abs(dx)) * 180) / Math.PI, evMph: o.evMph, launchDeg: o.launchDeg },
   };
 }
 

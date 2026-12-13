@@ -112,6 +112,11 @@ export function SourceBadge({ source }: { source?: "live" | "video" }) {
   );
 }
 
+/** Marks a swing hit off a tee (no pitch). */
+export function TeeBadge() {
+  return <span className="rounded-md border border-line-2 px-1.5 py-0.5 text-[11px] font-semibold text-chalk">Off a tee</span>;
+}
+
 export function CompareLink({ a, b, children }: { a: string; b: string; children: React.ReactNode }) {
   return (
     <Link href={`/compare?a=${a}&b=${b}`} className="press inline-flex min-h-11 items-center gap-2 rounded-xl border border-line-2 px-4 text-[15px] hover:border-chalk-3 hover:bg-night-3">

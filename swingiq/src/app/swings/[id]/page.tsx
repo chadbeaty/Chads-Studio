@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArcScore } from "@/components/ArcScore";
 import { ClipPlayer } from "@/components/ClipPlayer";
 import { CueLine, GroupedMetrics, averageMetrics } from "@/components/Metrics";
-import { CoachCard, CompareLink, ScoreCategories, SourceBadge } from "@/components/ScoreParts";
+import { CoachCard, CompareLink, ScoreCategories, SourceBadge, TeeBadge } from "@/components/ScoreParts";
 import { SpeedCard } from "@/components/SpeedCard";
 import { SwingRead } from "@/components/SwingRead";
 import { speedOf } from "@/lib/insights";
@@ -178,6 +178,7 @@ export default function SwingDetail() {
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <SourceBadge source={swing.source} />
+        {a.mode === "tee" && <TeeBadge />}
         {swing.source === "video" && swing.slowMo && swing.slowMo > 1 && <span className="text-[11px] text-chalk-3">slow motion corrected {swing.slowMo}×</span>}
         <span className="text-[11px] text-chalk-3">{swing.view === "side" ? "Side view" : swing.view === "behind" ? "Behind view" : "Front view"}</span>
         {player && swing.playerId !== player.id && <span className="text-xs text-chalk-3">Another hitter&apos;s swing</span>}
@@ -188,7 +189,7 @@ export default function SwingDetail() {
           {clip === undefined ? (
             <div className="skel rounded-2xl" style={{ aspectRatio: `${swing.frameSize.width} / ${swing.frameSize.height}`, maxHeight: "68dvh" }} />
           ) : (
-            <ClipPlayer key={`${swing.id}-${clip ? "v" : "p"}`} pose={swing.pose} frames={clip?.frames ?? null} phases={a.phases} frameSize={swing.frameSize} handPath={a.handPath} batPath={a.batPath} hand={swing.hand} noVideoNote={swing.fromCloud ? "Synced from another device. The video stays on the phone that recorded it; this is the tracked swing." : undefined} />
+            <ClipPlayer key={`${swing.id}-${clip ? "v" : "p"}`} pose={swing.pose} frames={clip?.frames ?? null} phases={a.phases} frameSize={swing.frameSize} handPath={a.handPath} batPath={a.batPath} tee={a.tee} hand={swing.hand} noVideoNote={swing.fromCloud ? "Synced from another device. The video stays on the phone that recorded it; this is the tracked swing." : undefined} />
           )}
         </div>
         <div>
@@ -213,7 +214,7 @@ export default function SwingDetail() {
             </div>
           </Panel>
           <div className="mt-4">
-            <SpeedCard metrics={a.metrics} source={swing.source} history={hist} />
+            <SpeedCard metrics={a.metrics} source={swing.source} history={hist} tee={a.mode === "tee"} />
           </div>
         </div>
       </div>
@@ -325,7 +326,7 @@ export default function SwingDetail() {
       </div>
       <p className="mt-4 text-xs text-chalk-3">
         Tracking {Math.round(a.quality.poseFps)} fps · camera {Math.round(a.quality.cameraFps)} fps · {a.quality.feetVisible ? "full body" : "feet not visible"} · contact from{" "}
-        {a.phases.contactSource === "audio" ? "sound" : "hand speed"}
+        {a.phases.contactSource === "audio" ? "sound" : a.phases.contactSource === "ball" ? "the ball leaving the tee" : "hand speed"}
       </p>
     </div>
   );

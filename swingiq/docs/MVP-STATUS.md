@@ -60,6 +60,13 @@ make numbers up.
 - Tested on rendered hits (median 1.4% error) and through the browser on real batter footage with a known-speed ball.
   Still to do: one real-world check against a radar gun.
 
+## Tee mode (2026-12-13, owner's ask)
+- Built: "Live pitching / Off a tee" on the Record screen and live setup. Off a tee, the camera watches the ball leave
+  the tee: contact time (to ~2 ms in slo-mo, about a frame at normal speed), contact without the mic, and where the
+  ball sat (drawn on the replay). Slo-mo exit velo uses the ball at rest as its ruler; bat speed's fallback needs no
+  pitch speed. Pitch speed and descent don't apply and aren't shown. Swings are tagged "Off a tee".
+- Not yet: a check on real tee footage (rendered hits only so far).
+
 ## Camera-only speed engine (2026-11-20, owner's brief)
 - Built: Gapper's own 240 fps camera in the iOS app (`native-ios/`), with a setup assistant (frame rate, light and
   shutter, level, steadiness, framing, room for the ball). Records real speed with every frame's true time.

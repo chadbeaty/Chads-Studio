@@ -39,6 +39,8 @@ export function drawSwingFrame(
     showSkeleton: boolean;
     /** Tracked bat (barrel tracking), when the swing was filmed at high speed. */
     batPath?: { t: number; hx: number; hy: number; tx: number; ty: number; sx: number; sy: number }[];
+    /** Off a tee: where the ball sat (0–1 coordinates, width as a share of the frame width). */
+    tee?: { x: number; y: number; d: number };
   },
 ) {
   const ctx = c.getContext("2d")!;
@@ -58,6 +60,17 @@ export function drawSwingFrame(
     ctx.stroke();
   }
   if (o.batPath && o.batPath.length > 1) drawBat(ctx, c, o.batPath, o.t, k);
+  if (o.tee) {
+    // A dashed ring where the ball sat on the tee: that's where contact happened.
+    ctx.save();
+    ctx.strokeStyle = "rgba(196,241,53,0.9)";
+    ctx.lineWidth = 1.5 * k;
+    ctx.setLineDash([3 * k, 3 * k]);
+    ctx.beginPath();
+    ctx.arc(o.tee.x * c.width, o.tee.y * c.height, Math.max(4 * k, (o.tee.d * c.width) / 2 + 3 * k), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
   if (!o.showSkeleton || !o.pose.length) return;
   const pf = o.pose[nearestIndex(o.pose, o.t)];
   if (!pf.lm || Math.abs(pf.t - o.t) >= 60) return;

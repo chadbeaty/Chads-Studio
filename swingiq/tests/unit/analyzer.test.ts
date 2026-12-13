@@ -96,6 +96,34 @@ describe("swing analyzer: measurements against known ground truth", () => {
     expect(elsewhere.phases.contactSource).toBe("pose");
     expect(elsewhere.metrics.contact?.value).toBe(0);
   });
+
+  it("off a tee: contact from the ball leaving it, no mic needed", () => {
+    const { s, w } = run();
+    const frames = s.frames.filter((f) => f.t >= w.clipStart && f.t <= w.clipEnd);
+    const spot = { x: 0.6, y: 0.55, d: 0.02 };
+    // Slow-motion flight beats the mic.
+    const flight = analyzeSwing(frames, w, ctx({ mode: "tee", ball: { t: w.launch + 150, from: "flight" }, leftTee: true, audioContactT: w.launch + 140, micOn: true, teeSpot: spot }));
+    expect(flight.phases.contactSource).toBe("ball");
+    expect(flight.metrics.swingTime?.value).toBeCloseTo(150, 0);
+    expect(flight.metrics.contact?.value).toBe(1);
+    expect(flight.metrics.contact?.text).toBe("Ball left the tee");
+    expect(flight.mode).toBe("tee");
+    expect(flight.tee).toEqual(spot);
+    // The empty tee alone is good to about a frame: a heard crack wins, and without one the tee is used.
+    const heard = analyzeSwing(frames, w, ctx({ mode: "tee", ball: { t: w.launch + 150, from: "tee" }, leftTee: true, audioContactT: w.launch + 140, micOn: true }));
+    expect(heard.phases.contactSource).toBe("audio");
+    const quiet = analyzeSwing(frames, w, ctx({ mode: "tee", ball: { t: w.launch + 150, from: "tee" }, leftTee: true }));
+    expect(quiet.phases.contactSource).toBe("ball");
+    expect(quiet.metrics.contact?.source).toBe("measured");
+    // A ball time far from the swing isn't this swing's contact.
+    const stray = analyzeSwing(frames, w, ctx({ mode: "tee", ball: { t: w.launch - 600, from: "flight" }, leftTee: null }));
+    expect(stray.phases.contactSource).toBe("pose");
+    expect(stray.metrics.contact?.source).toBe("unavailable");
+    // Pitched swings never take a ball time.
+    const pitched = analyzeSwing(frames, w, ctx({ ball: { t: w.launch + 150, from: "flight" }, leftTee: true }));
+    expect(pitched.phases.contactSource).toBe("pose");
+    expect(pitched.mode).toBeUndefined();
+  });
 });
 
 describe("swing analyzer: honesty rules", () => {

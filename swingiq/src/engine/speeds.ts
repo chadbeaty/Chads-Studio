@@ -17,8 +17,9 @@ import {
   type Scale,
   type TrackPoint,
 } from "./ballflight";
-import { buildTracks, findHit, longestSmoothTrack, type BallObs, type MotionFrame } from "./motion";
+import { buildTracks, findHit, longestSmoothTrack, type BallObs, type MotionFrame, type Track } from "./motion";
 import type { BatSpeedResult } from "./batspeed";
+import { frameGapMs, teeContact, type SwingMode, type TeeContact, type TeeSearch } from "./tee";
 import type { MetricKey, MetricValue } from "./types";
 
 export type SpeedContext = {
@@ -33,6 +34,10 @@ export type SpeedContext = {
   /** Real frames per second of the recording. */
   fps: number;
   frameHeight: number;
+  /** "tee": the ball sat on a tee (no pitch). Default "pitch". */
+  mode?: SwingMode;
+  /** Tee mode: where and when to look for the ball leaving the tee. Defaults to around `hintT`. */
+  tee?: TeeSearch | null;
 };
 
 export type SpeedResult = {
@@ -41,6 +46,8 @@ export type SpeedResult = {
   timeBase: number | null;
   /** Contact found from the ball itself (real ms). */
   contactT: number | null;
+  /** Tee mode: the empty tee, the batted ball and contact from them. */
+  tee?: TeeContact;
   debug: {
     tracks: number;
     pitchN: number;
@@ -81,6 +88,7 @@ export function analyzeSpeeds(frames: MotionFrame[], ctx: SpeedContext): SpeedRe
   const vMaxPx = 200 * (dMax / (ctx.ball.diamIn / 12)); // 136 mph at the closest plausible depth
   const tracks = buildTracks(frames, dMin, dMax, vMaxPx);
   debug.tracks = tracks.length;
+  if (ctx.mode === "tee") return analyzeTee(frames, tracks, ctx);
   const hit = findHit(tracks, ctx.hintT);
   debug.pitchN = hit.pitch?.length ?? 0;
   debug.battedN = hit.batted?.length ?? 0;
@@ -217,6 +225,109 @@ export function analyzeSpeeds(frames: MotionFrame[], ctx: SpeedContext): SpeedRe
     reason: "Worked out from exit velo and pitch speed, assuming you hit it on the sweet spot. Reads low on a mishit.",
   };
   return result();
+}
+
+function allUnavailable(m: SpeedResult["metrics"], why: string) {
+  m.exitVelocity = unavailable("exitVelocity", why);
+  m.launchAngle = unavailable("launchAngle", why);
+  m.batSpeed = unavailable("batSpeed", why);
+}
+
+/**
+ * Off a tee. No pitch, so no pitch speed and no gravity ruler; instead the ball standing still on the tee is the
+ * ruler (sharp, no motion blur, seen over many frames once it's gone), contact is where the ball sat, and bat speed
+ * from the collision formula has no pitch speed to guess.
+ */
+function analyzeTee(frames: MotionFrame[], tracks: Track[], ctx: SpeedContext): SpeedResult {
+  const m: SpeedResult["metrics"] = {};
+  const dtMs = frameGapMs(frames.map((f) => f.t));
+  const search: TeeSearch = ctx.tee ?? {
+    from: (ctx.hintT ?? frames[0]?.t ?? 0) - 250,
+    to: (ctx.hintT ?? frames[frames.length - 1]?.t ?? 0) + 200,
+  };
+  const tc = teeContact(tracks, search, dtMs, frames);
+  const debug: SpeedResult["debug"] = { tracks: tracks.length, pitchN: 0, battedN: tc.batted?.length ?? 0 };
+  const result = (): SpeedResult => ({ metrics: m, timeBase: null, contactT: tc.contactT, tee: tc, debug });
+
+  if (ctx.fps < SPEED_MIN_FPS) {
+    allUnavailable(m, "Film in slo-mo to measure this: at normal speed the ball leaves the picture in a frame or two.");
+    return result();
+  }
+  if (!tc.batted) {
+    allUnavailable(
+      m,
+      tc.tee
+        ? "Saw the ball leave the tee but couldn't follow it. Leave a few feet of room in front of the tee in the shot."
+        : "Couldn't find the ball. Use bright light, keep the phone still, and keep the tee and a few feet in front of it in the shot.",
+    );
+    return result();
+  }
+  // Rulers: the ball at rest (the empty tee's width, many sharp frames) and its first frames in flight.
+  const rest = tc.tee && tc.tee.ds.length >= 3 ? ballSizeScale(tc.tee.ds, ctx.ball) : null;
+  const firstDs = tc.batted.slice(0, 4).map((o) => o.d);
+  const flight = ballSizeScale(firstDs, ctx.ball);
+  const scale = combineScales([rest ? { ...rest, source: "ball at rest" } : null, flight]);
+  if (!scale) {
+    allUnavailable(m, "Couldn't size the ball well enough to turn pixels into feet.");
+    return result();
+  }
+  debug.scale = { pxPerFt: scale.pxPerFt, rel: scale.rel, source: scale.source, parts: scale.parts.map((p) => `${p.source} ${p.pxPerFt.toFixed(1)}±${(p.rel * 100).toFixed(1)}%`) };
+  const dRef = tc.tee ? tc.tee.d : median(firstDs);
+  const ev = exitVelocity(toPoints(tc.batted), scale, dRef, ctx.cam, tc.contactT !== null ? tc.contactT / 1000 : undefined, ctx.ball);
+  if (!ev || ev.mph < 10 || ev.mph > 140) {
+    allUnavailable(m, "The ball off the tee wasn't tracked cleanly enough.");
+    return result();
+  }
+  debug.ev = { depthUsed: ev.depthUsed, sprayDeg: Math.round(ev.sprayDeg) };
+  if (ev.n < 5 || ev.pm > 0.15 * ev.mph) {
+    allUnavailable(m, `The ball off the tee was only clear in ${ev.n} frames, too few for a trustworthy speed. Brighter light and a steadier phone help.`);
+    return result();
+  }
+  // Two rulers that agree earn the same trust as the pitch's two rulers.
+  const cap = scale.parts.length >= 2 && scale.agree ? 0.85 : 0.6;
+  const evCap = Math.min(cap, 0.9);
+  const rulerText = rest ? "the ball's size sitting on the tee and in flight" : "the ball's size in flight";
+  m.exitVelocity = {
+    key: "exitVelocity",
+    source: "cv_estimated",
+    value: round1(ev.mph),
+    confidence: confFrom(ev.pm, ev.mph, evCap),
+    plusMinus: round1(Math.max(1, ev.pm)),
+    method: "ball tracking",
+    reason: `Ball speed right off the tee, from ball tracking over ${ev.n} frames. Scale from ${rulerText}.`,
+  };
+  m.launchAngle = {
+    key: "launchAngle",
+    source: "cv_estimated",
+    value: Math.round(ev.launchDeg),
+    confidence: Math.min(evCap, ev.launchPm < 3 ? 0.85 : 0.6),
+    plusMinus: Math.round(Math.max(1, ev.launchPm)),
+    method: "ball tracking",
+    reason: "Angle of the ball off the tee, from the same frames.",
+  };
+  // The ball wasn't moving, so the collision formula needs no pitch speed: bat = exit velo / (1 + eA).
+  const e = collisionEfficiency(ctx.certification);
+  const bat = batSpeedFromCollision(ev.mph, ev.pm, 0, e.eA, e.pm);
+  m.batSpeed = {
+    key: "batSpeed",
+    source: "cv_estimated",
+    value: round1(bat.mph),
+    confidence: Math.min(0.65, confFrom(bat.pm, bat.mph, 0.65)),
+    plusMinus: round1(Math.max(1.5, bat.pm)),
+    method: "from exit velo",
+    reason: "Worked out from exit velo off a still ball, assuming you hit it on the sweet spot. Reads low on a mishit.",
+  };
+  return result();
+}
+
+/**
+ * Off a tee at any frame rate (live mode included): when the ball left the tee, and where it sat. Speeds still need
+ * slow motion; this only needs the tee in the picture.
+ */
+export function teeContactFromFrames(frames: MotionFrame[], search: TeeSearch, ctx: Pick<SpeedContext, "bodyPxPerIn" | "ball" | "frameHeight">): TeeContact {
+  const { dMin, dMax } = ballSizeRange(ctx);
+  const tracks = buildTracks(frames, dMin, dMax, 200 * (dMax / (ctx.ball.diamIn / 12)));
+  return teeContact(tracks, search, frameGapMs(frames.map((f) => f.t)), frames);
 }
 
 /**
