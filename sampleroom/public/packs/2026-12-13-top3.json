@@ -1,0 +1,178 @@
+{
+  "version": 1,
+  "title": "Product hunt, Dec 13: the 3 to test first",
+  "note": "From the December 13 organic product hunt. Supplier prices are estimates: no live AliExpress or Amazon price was seen, so get real quotes before trusting the margins. No suppliers are included on purpose.",
+  "baselines": [
+    {
+      "id": "rp1213-b-radio",
+      "name": "Hand-crank solar emergency radio",
+      "category": "Home / emergency prep",
+      "whyItSells": "US searches for hand-crank radios rose about 650% Sep–Nov 2026 vs 2025 (search snippets, medium confidence). Blackout and grid-down videos are pulling 1M+ views, but only about 6 videos show this exact radio. Winter storms run January to February.",
+      "evidence": [
+        {
+          "url": "https://www.tiktok.com/@prepperpress/video/7697793400283745550",
+          "note": "Biggest exact-product video: 1.3M views. About 6 exact videos since Sep 13 (vidIQ), 5 from real users.",
+          "seenOn": "2026-12-13"
+        },
+        {
+          "url": "https://www.walmart.com/ip/5424882440",
+          "note": "Walmart sells comparable radios at $14.99–$17.89 retail, so a $34.99 kit has to feel like a kit, not a markup.",
+          "seenOn": "2026-12-13"
+        },
+        {
+          "url": "https://github.com/chadbeaty/Chads-Studio/blob/main/product-research/2026-12-13-organic-hunter.md",
+          "note": "Full report: hooks, shot list, margin math and risks.",
+          "seenOn": "2026-12-13"
+        }
+      ],
+      "typicalPrice": 17.89,
+      "estUnitCost": 9.5,
+      "status": "scouting",
+      "createdAt": "2026-12-13T12:00:00.000Z"
+    },
+    {
+      "id": "rp1213-b-speaker",
+      "name": "Ultra-thin under-pillow Bluetooth speaker",
+      "category": "Bedroom / sleep",
+      "whyItSells": "Under-pillow speaker searches rose about 510% Sep–Nov 2026 vs 2025 (search snippets, medium confidence). Only 2 videos of the exact product since Sep 13, and one from a 4.8K-follower account hit 420K views with a mic test, so the demo travels.",
+      "evidence": [
+        {
+          "url": "https://www.tiktok.com/@alan.peters39/video/7695742977607535885",
+          "note": "Small account, 420K views (112x its usual) with a sound test.",
+          "seenOn": "2026-12-13"
+        },
+        {
+          "url": "https://www.globalsources.com/Portable-speaker/Headphone-1235954057p.htm",
+          "note": "Factory price $4.50–$8.90 but only at 1,000 pieces. Single-unit dropship price estimated $8–12 (not checked).",
+          "seenOn": "2026-12-13"
+        },
+        {
+          "url": "https://github.com/chadbeaty/Chads-Studio/blob/main/product-research/2026-12-13-organic-hunter.md",
+          "note": "Full report: hooks, shot list, margin math and risks.",
+          "seenOn": "2026-12-13"
+        }
+      ],
+      "typicalPrice": 12.97,
+      "estUnitCost": 10,
+      "status": "scouting",
+      "createdAt": "2026-12-13T12:00:00.000Z"
+    },
+    {
+      "id": "rp1213-b-deskpad",
+      "name": "Heated desk pad (mouse and keyboard mat)",
+      "category": "Desk / office",
+      "whyItSells": "Office warmers are proven this winter: at least 6 brands have 1M+ view videos since September. But all 20 of those videos heat legs, feet or seats. None show a desk pad for cold hands, so the gap is in content, not supply.",
+      "evidence": [
+        {
+          "url": "https://www.tiktok.com/@jeromy_henson_bfss/video/7706937369005427999",
+          "note": "Office leg warmer, 2.7M views. Proves the demand for office heat.",
+          "seenOn": "2026-12-13"
+        },
+        {
+          "url": "https://www.tiktok.com/@method.deals/video/7700303459022572813",
+          "note": "Heated gloves, 2.6M views: cold hands is a real pain. Don't reuse its health framing.",
+          "seenOn": "2026-12-13"
+        },
+        {
+          "url": "https://github.com/chadbeaty/Chads-Studio/blob/main/product-research/2026-12-13-organic-hunter.md",
+          "note": "Full report: variation play V3.",
+          "seenOn": "2026-12-13"
+        }
+      ],
+      "typicalPrice": null,
+      "estUnitCost": 10,
+      "status": "scouting",
+      "createdAt": "2026-12-13T12:00:00.000Z"
+    }
+  ],
+  "niches": [
+    {
+      "id": "rp1213-n-blackout",
+      "baselineId": "rp1213-b-radio",
+      "name": "Blackout kit for winter storms",
+      "audience": "homeowners and parents in storm areas",
+      "pain": "the power goes out in a storm, the phone is at 4%, and there's no light and no news",
+      "customization": "bundle the radio with a waterproof pouch and a printed blackout checklist card",
+      "kinds": [
+        "bundle",
+        "insert"
+      ],
+      "stage": "idea",
+      "price": 34.99,
+      "chosenQuoteId": null,
+      "saturation": {
+        "checkedAt": "2026-12-13",
+        "storesSeen": null,
+        "marketplaceListings": null,
+        "notes": "About 6 exact-product videos since Sep 13 (vidIQ). Amazon has many established radio brands. Shopify store count not checked.",
+        "sourceUrl": "https://github.com/chadbeaty/Chads-Studio/blob/main/product-research/2026-12-13-organic-hunter.md"
+      },
+      "shopifyMatch": "Blackout Kit",
+      "decisions": [
+        {
+          "at": "2026-12-13",
+          "text": "Picked from the Dec 13 product hunt (score 71). Ask suppliers for the FCC label and the battery's UN38.3 report. Start posting the week of Dec 29."
+        }
+      ],
+      "createdAt": "2026-12-13T12:00:00.000Z"
+    },
+    {
+      "id": "rp1213-n-sleep",
+      "baselineId": "rp1213-b-speaker",
+      "name": "Sleep bundle for couples",
+      "audience": "people who share a bed and fall asleep to podcasts or audiobooks",
+      "pain": "earbuds hurt to sleep in, and a phone speaker keeps the partner awake",
+      "customization": "bundle the speaker with a contoured sleep mask",
+      "kinds": [
+        "bundle"
+      ],
+      "stage": "idea",
+      "price": 32.99,
+      "chosenQuoteId": null,
+      "saturation": {
+        "checkedAt": "2026-12-13",
+        "storesSeen": null,
+        "marketplaceListings": null,
+        "notes": "Only 2 exact-product videos since Sep 13 (vidIQ). Many cheap Walmart listings. Shopify store count not checked.",
+        "sourceUrl": "https://github.com/chadbeaty/Chads-Studio/blob/main/product-research/2026-12-13-organic-hunter.md"
+      },
+      "shopifyMatch": "Sleep Bundle",
+      "decisions": [
+        {
+          "at": "2026-12-13",
+          "text": "Picked from the Dec 13 product hunt (score 70, borderline margin). Only works if a single-unit supplier lands near $12. Needs an FCC ID. Never say it fixes insomnia."
+        }
+      ],
+      "createdAt": "2026-12-13T12:00:00.000Z"
+    },
+    {
+      "id": "rp1213-n-coldhands",
+      "baselineId": "rp1213-b-deskpad",
+      "name": "Cold hands at the desk",
+      "audience": "remote workers, gamers and office workers with cold hands",
+      "pain": "everyone heats their legs, but it's the mouse hand that's frozen",
+      "customization": "sell the heated pad for hands, with a printed card on setting up a warm desk",
+      "kinds": [
+        "insert"
+      ],
+      "stage": "idea",
+      "price": 34.99,
+      "chosenQuoteId": null,
+      "saturation": {
+        "checkedAt": "2026-12-13",
+        "storesSeen": null,
+        "marketplaceListings": null,
+        "notes": "0 of 20 office-warmer outlier videos show a desk pad. TikTok Shop listings already exist, so the gap is content, not supply.",
+        "sourceUrl": "https://github.com/chadbeaty/Chads-Studio/blob/main/product-research/2026-12-13-organic-hunter.md"
+      },
+      "shopifyMatch": "Desk Pad",
+      "decisions": [
+        {
+          "at": "2026-12-13",
+          "text": "Picked from the Dec 13 product hunt (variation play V3, 43/70). Needs a UL or ETL listing and auto shut-off. Season ends around early March; swap for the car microfiber kit if samples land late."
+        }
+      ],
+      "createdAt": "2026-12-13T12:00:00.000Z"
+    }
+  ]
+}

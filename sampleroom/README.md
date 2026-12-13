@@ -34,6 +34,16 @@ judge every version on orders and profit → scale winners, stop losers.
 - **Low cost.** No account, no database, no monthly fee: the workspace lives in the browser. Download a backup in
   Settings to move it between devices. Hosting on Vercel's free plan costs $0.
 
+## Research packs
+
+Product research (the product hunter skill) can hand its picks over as a pack: a workspace file in `public/packs/`.
+Opening `/settings?add=/packs/<file>.json` shows what's in it and an "Add to my workspace" button. It adds to what's
+there without replacing anything, skips anything already added, and clears the example data first. Settings → "Add
+from a file" does the same with a file from the device. Packs carry products and niche versions only: no supplier is
+added unless it's a real one with a real quote.
+
+- `2026-12-13-top3.json`: the 3 to test from the Dec 13 hunt (`product-research/2026-12-13-organic-hunter.md`).
+
 ## Optional AI
 
 Off by default; everything works without it. To switch it on, add these in the Vercel project → Settings →

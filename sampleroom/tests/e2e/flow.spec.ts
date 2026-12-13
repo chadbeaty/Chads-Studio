@@ -74,3 +74,21 @@ test("a product goes from idea to its first verdict", async ({ page }) => {
   await expect(page.getByText("$19.00").first()).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("a research pack link adds its products", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/settings?add=/packs/2026-12-13-top3.json");
+  await expect(page.getByRole("heading", { name: /the 3 to test first/ })).toBeVisible();
+  await page.getByRole("button", { name: "Add to my workspace" }).click();
+  await expect(page.getByText("Added 3 products, 3 niche versions.")).toBeVisible();
+  await page.getByRole("link", { name: "See the products" }).click();
+  await expect(page.getByText("Hand-crank solar emergency radio").first()).toBeVisible();
+  await expect(page.getByText("Ultra-thin under-pillow Bluetooth speaker").first()).toBeVisible();
+  await expect(page.getByText("Heated desk pad (mouse and keyboard mat)").first()).toBeVisible();
+  // adding again does nothing
+  await page.goto("/settings?add=/packs/2026-12-13-top3.json");
+  await page.getByRole("button", { name: "Add to my workspace" }).click();
+  await expect(page.getByText(/nothing new/)).toBeVisible();
+  expect(errors).toEqual([]);
+});
