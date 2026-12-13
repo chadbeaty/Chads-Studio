@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "title": "Bookshelf door cover: 3 niche versions",
+  "note": "From the bookdoor.us reel (Dec 11, 103.9K likes in 2 days). Don't copy their dark-library print: these are 3 prints they don't sell. Supplier cost is a guess until you get a print-on-demand quote. No suppliers are included on purpose.",
+  "baselines": [
+    {
+      "id": "bd1213-b-door",
+      "name": "Bookshelf print stretch door cover",
+      "category": "Home decor / doors",
+      "whyItSells": "bookdoor.us posted a reel on Dec 11 that hit 103.9K likes and 5.3K comments in 2 days, with about 52K shares and 23K saves. That many shares means people are sending it to friends. Instagram shows a 'Bookshelf door covers for home decor' search under it. It's renter-friendly, slips on with no tools, and the reveal is instant. The video looks AI-made, so film the real cover on a real door.",
+      "evidence": [
+        {
+          "url": "https://www.instagram.com/reel/Dg0S46YNJOl/",
+          "note": "bookdoor.us reel, Dec 11: 103.9K likes, 5.3K comments (mostly 'BOOK' to get an auto-DM link), ~52K shares, ~23K saves. Views hidden.",
+          "seenOn": "2026-12-13"
+        },
+        {
+          "url": "https://www.walmart.com/ip/17774121792",
+          "note": "The old version: vinyl bookshelf door stickers, 2-pack about $15. The stretch-fabric version is newer.",
+          "seenOn": "2026-12-13"
+        },
+        {
+          "url": "https://www.printkk.com/product/info/stretch-fabric-door-cover-festive-decor",
+          "note": "Print-on-demand stretch door cover (polyester + spandex, fits doors up to 33.5\" x 82.7\"). No minimum order. Price not published: get a quote.",
+          "seenOn": "2026-12-13"
+        },
+        {
+          "url": "https://www.alibaba.com/product-introduction/Custom-Trade-Show-Sublimation-Printed-Logo_1600917339116.html",
+          "note": "Related printed spandex cover (a table cover, not a door): $32 each under 100, $23 at 100+, $5.20 at 1,000+. Shows how fast the price drops once a version sells.",
+          "seenOn": "2026-12-13"
+        }
+      ],
+      "typicalPrice": 14.99,
+      "estUnitCost": 12,
+      "status": "scouting",
+      "createdAt": "2026-12-13T18:00:00.000Z"
+    }
+  ],
+  "niches": [
+    {
+      "id": "bd1213-n-witchy",
+      "baselineId": "bd1213-b-door",
+      "name": "Witchy apothecary door",
+      "audience": "witchy and cottagecore decor fans",
+      "pain": "a plain white door ruins the moody room they've built",
+      "customization": "apothecary shelf print (potion bottles, jars, dried herbs, candles, a black cat) with made-up labels, plus a printed 'shelf guide' card",
+      "kinds": [
+        "print",
+        "insert"
+      ],
+      "stage": "idea",
+      "price": 34.99,
+      "chosenQuoteId": null,
+      "saturation": {
+        "checkedAt": "2026-12-13",
+        "storesSeen": null,
+        "marketplaceListings": null,
+        "notes": "No seller of this exact print found in web search. Video count not checked (vidIQ credits reset Jan 9).",
+        "sourceUrl": "https://www.instagram.com/reel/Dg0S46YNJOl/"
+      },
+      "shopifyMatch": "Apothecary Door",
+      "decisions": [
+        {
+          "at": "2026-12-13",
+          "text": "Start with print-on-demand (no minimum). Original art only: no real brands, book titles or spell-book names from films or series. Hook: 'my landlord said no paint, so…'"
+        }
+      ],
+      "createdAt": "2026-12-13T18:00:00.000Z"
+    },
+    {
+      "id": "bd1213-n-kids",
+      "baselineId": "bd1213-b-door",
+      "name": "Storybook door for kids' rooms",
+      "audience": "parents decorating a kid's bedroom or playroom",
+      "pain": "the kid's room door is the one boring thing in a room full of colour",
+      "customization": "storybook shelf print (toys, picture books with made-up titles, a little lamp, a sleepy fox) in bright colours, plus a bedtime-story card",
+      "kinds": [
+        "print",
+        "insert"
+      ],
+      "stage": "idea",
+      "price": 34.99,
+      "chosenQuoteId": null,
+      "saturation": {
+        "checkedAt": "2026-12-13",
+        "storesSeen": null,
+        "marketplaceListings": null,
+        "notes": "No seller of this exact print found in web search. Video count not checked (vidIQ credits reset Jan 9).",
+        "sourceUrl": "https://www.instagram.com/reel/Dg0S46YNJOl/"
+      },
+      "shopifyMatch": "Storybook Door",
+      "decisions": [
+        {
+          "at": "2026-12-13",
+          "text": "No cartoon characters or real book covers. Talk to parents, never kids. Good gift angle for birthdays and new rooms."
+        }
+      ],
+      "createdAt": "2026-12-13T18:00:00.000Z"
+    },
+    {
+      "id": "bd1213-n-dorm",
+      "baselineId": "bd1213-b-door",
+      "name": "Dorm door glow-up",
+      "audience": "college students and renters who can't paint or drill",
+      "pain": "dorm and rental doors are ugly and you'll lose the deposit if you change them",
+      "customization": "cozy study-shelf print (stacked notebooks, mugs, plants, fairy lights) sized for standard 30–36\" doors, plus a 'fits your door?' measuring card",
+      "kinds": [
+        "print",
+        "insert"
+      ],
+      "stage": "idea",
+      "price": 34.99,
+      "chosenQuoteId": null,
+      "saturation": {
+        "checkedAt": "2026-12-13",
+        "storesSeen": null,
+        "marketplaceListings": null,
+        "notes": "No seller of this exact print found in web search. Video count not checked (vidIQ credits reset Jan 9).",
+        "sourceUrl": "https://www.instagram.com/reel/Dg0S46YNJOl/"
+      },
+      "shopifyMatch": "Dorm Door",
+      "decisions": [
+        {
+          "at": "2026-12-13",
+          "text": "Best timing is back-to-school (late July to August) and January move-ins. Sell clear sizes: stretched too far, the print warps."
+        }
+      ],
+      "createdAt": "2026-12-13T18:00:00.000Z"
+    }
+  ]
+}
