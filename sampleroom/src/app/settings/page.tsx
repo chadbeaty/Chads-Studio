@@ -4,8 +4,12 @@ import { useEffect, useState } from "react";
 import { setWorkspace, update, useHydrated, useWorkspace, normalize, todayIso } from "@/lib/store";
 import { aiStatus, getPasscode, setPasscode } from "@/lib/ai-client";
 import { sampleWorkspace } from "@/lib/sample";
+import { describeAdded, mergeWorkspace, packPath } from "@/lib/merge";
 import { DEFAULT_SETTINGS, emptyWorkspace, type Settings } from "@/lib/types";
 import { Field, PageHead } from "@/components/ui";
+import Link from "next/link";
+
+type Pack = { path: string; title: string; note: string; data: unknown; products: number; versions: number };
 
 const FIELDS: { key: keyof Settings; label: string; hint?: string; group: "daily" | "money" | "rules" }[] = [
   { key: "conceptsPerDay", label: "Video concepts per account per day", hint: "5–10", group: "daily" },
@@ -31,8 +35,24 @@ export default function SettingsPage() {
   const [ai, setAi] = useState<{ enabled: boolean; model: string | null } | null>(null);
   const [pass, setPass] = useState(() => getPasscode());
   const [msg, setMsg] = useState("");
+  const [pack, setPack] = useState<Pack | null>(null);
+  const [packMsg, setPackMsg] = useState("");
   useEffect(() => { aiStatus().then(setAi); }, []);
+  useEffect(() => {
+    const path = packPath(new URLSearchParams(window.location.search).get("add"));
+    if (!path) return;
+    fetch(path)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error())))
+      .then((data: { title?: string; note?: string; baselines?: unknown[]; niches?: unknown[] }) =>
+        setPack({ path, title: data.title ?? "Research picks", note: data.note ?? "", data, products: data.baselines?.length ?? 0, versions: data.niches?.length ?? 0 }))
+      .catch(() => setPackMsg("That set of products couldn't be found."));
+  }, []);
   if (!hydrated) return null;
+  const addData = (data: unknown): string => {
+    const r = mergeWorkspace(w, data);
+    setWorkspace(r.next);
+    return `Added ${describeAdded(r.added)}.${r.clearedExample ? " The example data was cleared first." : ""}`;
+  };
   const s = w.settings;
   const setS = (k: keyof Settings, v: string) => {
     const n = Number(v);
@@ -51,6 +71,27 @@ export default function SettingsPage() {
   return (
     <>
       <PageHead title="Settings">Fees, the rules behind each verdict, AI, and your backup.</PageHead>
+
+      {(pack || packMsg) && (
+        <div className="sheet" id="add-pack">
+          <h2>{pack ? pack.title : "Add products"}</h2>
+          {pack && !packMsg && (
+            <>
+              <p className="lede">{pack.note}</p>
+              <p className="small muted">{pack.products} products and {pack.versions} niche versions will be added to what&apos;s already here. Nothing gets replaced{w.sample ? ", but the example data is cleared first" : ""}.</p>
+              <div className="btns">
+                <button className="btn" onClick={() => setPackMsg(addData(pack.data))}>Add to my workspace</button>
+              </div>
+            </>
+          )}
+          {packMsg && (
+            <>
+              <div className="note">{packMsg}</div>
+              {pack && <div className="btns" style={{ marginTop: 12 }}><Link className="btn" href="/products">See the products</Link></div>}
+            </>
+          )}
+        </div>
+      )}
 
       <div className="sheet">
         <h2>Daily output</h2>
@@ -107,6 +148,23 @@ export default function SettingsPage() {
           </label>
         </div>
         {msg && <div className="note">{msg}</div>}
+        <h3>Add from a file</h3>
+        <p className="small muted" style={{ marginTop: 0 }}>Adds the products, versions and suppliers in a file to what&apos;s here, without replacing anything. Things already here are skipped.</p>
+        <div className="btns">
+          <label className="btn line" style={{ cursor: "pointer" }}>
+            Add from a file
+            <input type="file" accept="application/json,.json" className="sr-only" onChange={async (e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
+              try {
+                setMsg(addData(JSON.parse(await file.text())));
+              } catch (err) {
+                setMsg((err as Error).message || "That file couldn't be read.");
+              }
+              e.target.value = "";
+            }} />
+          </label>
+        </div>
         <h3>Start over</h3>
         <div className="btns">
           <button className="btn line small" onClick={() => confirm("Replace everything with the example workspace?") && setWorkspace(sampleWorkspace(todayIso()))}>Load example data</button>
