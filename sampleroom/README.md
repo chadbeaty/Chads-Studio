@@ -44,6 +44,7 @@ added unless it's a real one with a real quote.
 
 - `2026-12-13-top3.json`: the 3 to test from the Dec 13 hunt (`product-research/2026-12-13-organic-hunter.md`).
 - `2026-12-13-bookshelf-door.json`: bookshelf stretch door cover with 3 niche prints (witchy, kids, dorm), from the bookdoor.us reel.
+- `2026-12-13-hoop-hamper.json`: over-the-door basketball hoop hamper with 3 niche versions (personalised, chore bundle, dorm), from a hoopbin.us reel.
 
 ## Optional AI
 
