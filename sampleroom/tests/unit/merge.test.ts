@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { guardText } from "@/lib/guard";
 import { describe, expect, it } from "vitest";
 import { describeAdded, mergeWorkspace, packPath } from "@/lib/merge";
 import { sampleWorkspace } from "@/lib/sample";
@@ -44,5 +45,27 @@ describe("adding a file to the workspace", () => {
     expect(packPath("https://evil.example/x.json")).toBeNull();
     expect(packPath("/packs/../secret.json")).toBeNull();
     expect(packPath(null)).toBeNull();
+  });
+});
+
+describe("every research pack in public/packs", () => {
+  const dir = "public/packs";
+  const files = readdirSync(dir).filter((f) => f.endsWith(".json"));
+  it.each(files)("%s loads cleanly", (file) => {
+    expect(packPath(`/packs/${file}`)).toBe(`/packs/${file}`);
+    const p = JSON.parse(readFileSync(`${dir}/${file}`, "utf8"));
+    expect(typeof p.title).toBe("string");
+    const r = mergeWorkspace(emptyWorkspace(), p);
+    expect(r.next.baselines.length).toBeGreaterThan(0);
+    const ids = new Set(r.next.baselines.map((b) => b.id));
+    expect(r.next.niches.every((n) => ids.has(n.baselineId))).toBe(true);
+    for (const n of r.next.niches) expect(guardText(`${n.name} ${n.customization}`)).toEqual([]);
+  });
+  it("never reuses an id across packs", () => {
+    const all = files.flatMap((f) => {
+      const p = JSON.parse(readFileSync(`${dir}/${f}`, "utf8"));
+      return [...(p.baselines ?? []), ...(p.niches ?? [])].map((x: { id: string }) => x.id);
+    });
+    expect(new Set(all).size).toBe(all.length);
   });
 });
