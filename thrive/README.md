@@ -6,6 +6,8 @@ A family child-development app that answers one question every day: **what's the
 - **Roadmap**: what most children are doing at this age (CDC checklists, word for word), what's worth encouraging, optional extras, what's next, the stages to 18.
 - **Progress**: what you practiced this week across eight areas, where there were fewer chances, next week's focus. Never a score.
 
+Live (beta): https://thrive-ai-toolbox2.vercel.app. On iPhone: open it in Safari → Share → Add to Home Screen.
+
 Launch focus is ages 2–5 (102 activities). The roadmap and data model cover birth to 18.
 
 ## Run it

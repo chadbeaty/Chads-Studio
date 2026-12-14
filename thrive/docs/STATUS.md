@@ -21,13 +21,14 @@
 
 **M5 Beta prep**: beta plan and metrics (`docs/BETA.md`), on-device metrics (time to first activity, opens, completions, swaps, practicality answers, would-you-pay answer), legal review questions (`docs/PRIVACY-COPPA.md`).
 
+Live at https://thrive-ai-toolbox2.vercel.app (Vercel project `thrive`, free).
+
 ## Outstanding (needs the owner or an outside expert)
 
 1. **Independent expert review.** No activity carries the seal until a qualified reviewer approves it (`docs/REVIEW.md`). Also a safety review of all 102 activities.
 2. **Supabase project** for family accounts: pause a free project or upgrade (~$25/month). Then apply the migration and set two env vars.
 3. **Legal review** of privacy, COPPA and state laws before public launch; privacy policy and terms.
-4. **Hosting**: a Vercel project (free) so beta families can install it.
-5. **Payments**: Stripe after the beta pricing test; entitlements already gate by plan.
+4. **Payments**: Stripe after the beta pricing test; entitlements already gate by plan.
 
 ## Known limitations and research gaps
 
