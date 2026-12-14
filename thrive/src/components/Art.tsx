@@ -119,6 +119,56 @@ const P: Record<Motif, React.ReactNode> = {
       <path d="M34 19h6v13h-3v4l-5-4h-9v-2" className="accent" />
     </>
   ),
+  paw: (
+    <>
+      <path d="M15 31c0-6 4-10 9-10s9 4 9 10c0 4-3 6-6 6-1.5 0-2-1-3-1s-1.5 1-3 1c-3 0-6-2-6-6z" />
+      <ellipse cx="13" cy="20" rx="3" ry="4" className="accent" />
+      <ellipse cx="20" cy="13" rx="3" ry="4" className="accent" />
+      <ellipse cx="28" cy="13" rx="3" ry="4" className="accent" />
+      <ellipse cx="35" cy="20" rx="3" ry="4" className="accent" />
+    </>
+  ),
+  heart: (
+    <>
+      <path d="M24 38C14 31 9 25 9 19c0-4 3-8 7.5-8 3.5 0 6 2 7.5 5 1.5-3 4-5 7.5-5 4.5 0 7.5 4 7.5 8 0 6-5 12-15 19z" />
+      <path d="M15 19c0-2 1.5-3.5 3-3.5" className="accent" />
+    </>
+  ),
+  balloon: (
+    <>
+      <path d="M24 8c7 0 11 6 11 12 0 8-6 13-11 13s-11-5-11-13c0-6 4-12 11-12z" />
+      <path d="M22.5 33h3l-1.5 3z" />
+      <path d="M24 36c-2 3 2 5 0 8" className="accent" />
+      <path d="M18 17c1-3 3-4 5-4.5" className="accent" />
+    </>
+  ),
+  star: (
+    <>
+      <path d="M24 8l4.7 10 10.8 1.3-8 7.4 2.2 10.7L24 32l-9.7 5.4 2.2-10.7-8-7.4L19.3 18z" />
+      <path d="M38 34l1 2.5 2.5 1-2.5 1L38 41l-1-2.5-2.5-1 2.5-1z" className="accent" />
+    </>
+  ),
+  sun: (
+    <>
+      <circle cx="24" cy="21" r="8" />
+      <path d="M24 6v3M24 33v3M9 21h3M36 21h3M13.4 10.4l2.1 2.1M32.5 29.5l2.1 2.1M13.4 31.6l2.1-2.1M32.5 12.5l2.1-2.1" className="accent" />
+      <path d="M6 41c6-3 12-3 18 0s12 3 18 0" />
+    </>
+  ),
+  box: (
+    <>
+      <path d="M10 19l14-6 14 6v15l-14 6-14-6z" />
+      <path d="M10 19l14 6 14-6M24 25v15" />
+      <path d="M10 19l-3 5 14 6 3-5M38 19l3 5-14 6-3-5" className="accent" />
+    </>
+  ),
+  plant: (
+    <>
+      <path d="M15 30h18l-3 10H18z" />
+      <path d="M24 30V16" />
+      <path d="M24 22c-6 0-9-4-9-9 5 0 9 3 9 9zM24 18c0-6 4-9 9-9 0 5-3 9-9 9z" className="accent" />
+    </>
+  ),
 };
 
 export function Art({ motif, size = 56, className = "" }: { motif: Motif; size?: number; className?: string }) {
@@ -135,5 +185,26 @@ export function Art({ motif, size = 56, className = "" }: { motif: Motif; size?:
       </svg>
       <style>{`.art .accent{stroke:var(--pencil);stroke-width:2.1}.art .dot{fill:var(--color-graphite);stroke:none}.art .accentfill{fill:var(--pencil)}`}</style>
     </span>
+  );
+}
+
+/**
+ * The big picture for an activity: its drawing large on a strip of plaster, with the doorframe's painted trim down
+ * the left edge and a couple of pencil height marks in the child's colour. Used for Today's pick and the activity page.
+ */
+export function ArtPanel({ motif, className = "", height = 176 }: { motif: Motif; className?: string; height?: number }) {
+  const s = Math.round(height * 0.78);
+  return (
+    <div aria-hidden className={`relative flex items-center justify-center overflow-hidden rounded-[14px] border border-rule bg-plaster ${className}`} style={{ height }}>
+      <span className="trim absolute inset-y-0 left-0 w-[9px]" />
+      <span className="absolute left-[9px] h-[2px] w-7 rounded-full bg-pencil opacity-80" style={{ top: "30%" }} />
+      <span className="absolute left-[9px] h-[2px] w-4 rounded-full bg-graphite/35" style={{ top: "58%" }} />
+      <svg viewBox="0 0 48 48" width={s} height={s} fill="none" strokeLinecap="round" strokeLinejoin="round" className="art">
+        <g stroke="var(--color-graphite)" strokeWidth="1.25">
+          {P[motif]}
+        </g>
+      </svg>
+      <style>{`.art .accent{stroke:var(--pencil);stroke-width:1.7}.art .dot{fill:var(--color-graphite);stroke:none}.art .accentfill{fill:var(--pencil)}`}</style>
+    </div>
   );
 }

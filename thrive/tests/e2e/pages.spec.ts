@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-for (const path of ["/welcome", "/research", "/privacy", "/review", "/activity/ef-freeze-dance", "/does-not-exist"]) {
+for (const path of ["/welcome", "/explore", "/research", "/privacy", "/review", "/activity/ef-freeze-dance", "/does-not-exist"]) {
   test(`${path} renders without errors or sideways scroll`, async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));

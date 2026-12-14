@@ -184,7 +184,7 @@ export const SOCIAL = define([
     levels: { easier: "One-step job with you beside them.", harder: "A two-step job they do on their own." },
     interests: ["animals", "nature", "cooking"],
     kind: "milestone",
-    art: "hands",
+    art: "heart",
   },
   {
     id: "soc-kindness-mission",
@@ -215,7 +215,7 @@ export const SOCIAL = define([
     levels: { easier: "You suggest the act.", harder: "They plan it, including who and what." },
     interests: ["art"],
     kind: "enrichment",
-    art: "hands",
+    art: "heart",
   },
   {
     id: "soc-rules-game",

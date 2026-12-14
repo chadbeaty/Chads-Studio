@@ -8,7 +8,7 @@ import { Seal } from "@/components/Evidence";
 import { Sheet } from "@/components/Sheet";
 import { localToday } from "@/lib/age";
 import { hasSeal, sealCheck } from "@/lib/evidence";
-import { activeChildren, isDoneToday, markDone, replaceActivity, undoDone, useStore } from "@/lib/store";
+import { activeChildren, addFeedback, isDoneToday, markDone, replaceActivity, undoDone, useStore } from "@/lib/store";
 
 /** Applies the chosen child's pencil colour around server-rendered content, and renders the sticky action bar. */
 export function ActivityActions(props: { activityId: string; part: "head" | "bar"; children?: React.ReactNode }) {
@@ -28,6 +28,8 @@ function Inner({ activityId, part, children }: { activityId: string; part: "head
   const inPlan = useStore((s) => (child ? s.plans.some((p) => p.childId === child.id && p.date === today && p.ids.includes(activityId)) : false));
   const done = useStore((s) => (child ? isDoneToday(s, child.id, activityId, today) : false));
   const [open, setOpen] = useState(false);
+  const feedback = useStore((s) => (child ? s.events.find((e) => !e.deleted && e.type === "done" && e.childId === child.id && e.activityId === activityId && e.date === today)?.feedback : undefined));
+  const asked = typeof feedback?.enjoyed === "boolean";
 
   if (part === "head") return <div className={child ? `pencil-${child.pencil}` : ""}>{children}</div>;
   if (!child) return null;
@@ -40,27 +42,38 @@ function Inner({ activityId, part, children }: { activityId: string; part: "head
 
   return (
     <div className={`pencil-${child.pencil} fixed inset-x-0 bottom-[calc(58px+max(env(safe-area-inset-bottom),0.5rem))] z-20 border-t border-rule bg-plaster`}>
-      <div className="mx-auto flex max-w-xl items-center gap-3 px-5 py-3">
-        {inPlan && !done && (
-          <button className="btn btn-quiet px-4" onClick={() => setOpen(true)}>
-            Swap
+      {done ? (
+        <div className="mx-auto flex min-h-[72px] max-w-xl items-center gap-3 px-5 py-3" aria-live="polite">
+          {asked ? (
+            <span className="flex-1 font-semibold">Saved. Thanks!</span>
+          ) : (
+            <>
+              <span className="flex-1 font-semibold">Did {child.name} enjoy it?</span>
+              <button className="chip" onClick={() => addFeedback(child.id, activityId, { enjoyed: true }, today)}>
+                Yes
+              </button>
+              <button className="chip" onClick={() => addFeedback(child.id, activityId, { enjoyed: false }, today)}>
+                Not really
+              </button>
+            </>
+          )}
+          <button className="link-quiet tap" onClick={() => undoDone(child.id, activityId, today)} aria-label="Undo, we didn't do it">
+            Undo
           </button>
-        )}
-        <button
-          className={`btn flex-1 ${done ? "btn-quiet" : "btn-pencil"}`}
-          aria-pressed={done}
-          onClick={() => {
-            if (done) undoDone(child.id, activityId, today);
-            else {
-              markDone(child.id, activityId);
-              router.push("/");
-            }
-          }}
-        >
-          {done ? "Done · tap to undo" : `We did it${kids.length > 1 ? ` with ${child.name}` : ""}`}
-        </button>
-      </div>
-      <Sheet open={open} onClose={() => setOpen(false)} title="Swap this one?">
+        </div>
+      ) : (
+        <div className="mx-auto flex max-w-xl items-center gap-3 px-5 py-3">
+          {inPlan && (
+            <button className="btn btn-quiet px-4" onClick={() => setOpen(true)}>
+              Something else
+            </button>
+          )}
+          <button className="btn btn-pencil flex-1" onClick={() => markDone(child.id, activityId)}>
+            We did it{kids.length > 1 ? ` with ${child.name}` : ""}
+          </button>
+        </div>
+      )}
+      <Sheet open={open} onClose={() => setOpen(false)} title="Try something else?">
         <p className="mb-4 text-lead">No problem. Tell us why and we&apos;ll pick something that fits better.</p>
         <div className="space-y-2">
           <button className="sheet w-full p-4 text-left" onClick={() => swap("swap")}>
@@ -73,7 +86,7 @@ function Inner({ activityId, part, children }: { activityId: string; part: "head
           </button>
           <button className="sheet w-full p-4 text-left" onClick={() => swap("hidden")}>
             <span className="block font-semibold">Not for our family</span>
-            <span className="t-meta">Never suggest it again. You can undo this in Family settings.</span>
+            <span className="t-meta">Never suggest it again. You can bring it back by editing your child on My Child.</span>
           </button>
         </div>
         <p className="t-meta mt-4">

@@ -119,7 +119,14 @@ export type Motif =
   | "glass"
   | "puzzle"
   | "moon"
-  | "chat";
+  | "chat"
+  | "paw"
+  | "heart"
+  | "balloon"
+  | "star"
+  | "sun"
+  | "box"
+  | "plant";
 
 /**
  * milestone  – supports skills most children are building at this age (CDC milestone areas).

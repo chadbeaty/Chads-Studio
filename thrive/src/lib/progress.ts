@@ -1,73 +1,23 @@
-import type { Activity, PillarId } from "@/content/types";
-import { PILLARS } from "@/content/types";
+import type { Activity } from "@/content/types";
 import { TIPS, type Tip } from "@/content/tips";
 import { addDays, ageOn, daysBetween } from "./age";
-import { bestForPillar, hash01, type EngineInput } from "./engine";
+import { hash01 } from "./engine";
 import type { ActivityEvent } from "./model";
 
 /*
-  Progress, counted as opportunities, never as ability. We report what you did together and which areas got fewer
-  chances. Nothing here is a score of the child.
+  Light memory of what you've done together, plus the daily tip. There are no weekly reports, streaks or scores:
+  the engine reads history quietly to keep ideas varied, and the parent never has to keep anything up.
 */
 
-export type Week = {
-  from: string;
-  to: string;
-  done: { event: ActivityEvent; activity: Activity }[];
-  minutes: number;
-  /** Opportunities per pillar this week (primary 1, secondary 0.5). */
-  marks: Record<PillarId, number>;
-  practiced: PillarId[];
-  fewer: PillarId[];
-  daysTogether: number;
-};
-
-export function weekFor(events: ActivityEvent[], library: Activity[], childId: string, today: string): Week {
+/** What you've done together lately, newest first. A memory, not a report: nothing here is a score. */
+export function recentTogether(events: ActivityEvent[], library: Activity[], childId: string, today: string, days = 30): { event: ActivityEvent; activity: Activity }[] {
   const byId = new Map(library.map((a) => [a.id, a]));
-  const from = addDays(today, -6);
-  const done = events
+  const from = addDays(today, -(days - 1));
+  return events
     .filter((e) => e.childId === childId && !e.deleted && e.type === "done" && e.date >= from && e.date <= today)
     .map((event) => ({ event, activity: byId.get(event.activityId) }))
     .filter((x): x is { event: ActivityEvent; activity: Activity } => Boolean(x.activity))
     .sort((a, b) => b.event.at.localeCompare(a.event.at));
-  const marks = Object.fromEntries(PILLARS.map((p) => [p, 0])) as Record<PillarId, number>;
-  for (const { activity } of done) {
-    marks[activity.pillar] += 1;
-    for (const p of activity.also ?? []) marks[p] += 0.5;
-  }
-  const practiced = PILLARS.filter((p) => marks[p] >= 1);
-  const min = Math.min(...PILLARS.map((p) => marks[p]));
-  const fewer = done.length ? PILLARS.filter((p) => marks[p] === min).slice(0, 3) : [];
-  return {
-    from,
-    to: today,
-    done,
-    minutes: done.reduce((n, d) => n + d.activity.minutes, 0),
-    marks,
-    practiced,
-    fewer,
-    daysTogether: new Set(done.map((d) => d.event.date)).size,
-  };
-}
-
-/** Next week's suggested focus: the pillar with the fewest recent chances, with two activities to try. */
-export function nextFocus(input: EngineInput, week: Week): { pillar: PillarId; activities: Activity[] } | undefined {
-  const order = [...PILLARS].sort((a, b) => week.marks[a] - week.marks[b]);
-  for (const p of order) {
-    const activities = bestForPillar(input, p, 2);
-    if (activities.length) return { pillar: p, activities };
-  }
-  return undefined;
-}
-
-/** Recent weeks for the little history strip: count of days with at least one activity. */
-export function recentDays(events: ActivityEvent[], childId: string, today: string, days = 28): { date: string; n: number }[] {
-  const out: { date: string; n: number }[] = [];
-  for (let i = days - 1; i >= 0; i--) {
-    const date = addDays(today, -i);
-    out.push({ date, n: events.filter((e) => e.childId === childId && !e.deleted && e.type === "done" && e.date === date).length });
-  }
-  return out;
 }
 
 /** One tip per day, suited to the youngest child, the same all day. */
