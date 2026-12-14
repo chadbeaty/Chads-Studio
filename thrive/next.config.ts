@@ -34,6 +34,14 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Roadmap and Progress were folded into My Child (Today / Explore / My Child); keep old links and home-screen
+  // bookmarks working.
+  async redirects() {
+    return [
+      { source: "/roadmap", destination: "/child", permanent: false },
+      { source: "/progress", destination: "/child", permanent: false },
+    ];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

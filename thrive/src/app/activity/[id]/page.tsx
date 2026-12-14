@@ -4,7 +4,10 @@ import { notFound } from "next/navigation";
 import { ACTIVITIES, getActivity } from "@/content/activities";
 import { PILLAR_INFO } from "@/content/pillars";
 import { getSource } from "@/content/sources";
-import { Art } from "@/components/Art";
+import { ArtPanel } from "@/components/Art";
+import { BackLink } from "@/components/BackLink";
+import { Bag, Clock, Eye } from "@/components/Glyphs";
+import { helpsWith } from "@/content/explore";
 import { Fold, Folds } from "@/components/Fold";
 import { EvidenceMark } from "@/components/Evidence";
 import { Shell } from "@/components/Shell";
@@ -35,24 +38,25 @@ export default async function ActivityPage({ params }: { params: Promise<{ id: s
   return (
     <Shell>
       <div className="pt-3">
-        <Link href="/" className="tap -ml-1 inline-flex items-center gap-1 text-lead">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
-            <path d="M15 5l-7 7 7 7" />
-          </svg>
-          Today
-        </Link>
+        <BackLink />
       </div>
 
       <ActivityActions activityId={a.id} part="head">
-        <header className="flex items-start gap-4 pt-2">
-          <Art motif={a.art} size={72} />
-          <div className="min-w-0">
-            <h1 className="t-title">{a.title}</h1>
-            <p className="mt-1.5 text-lead">{a.minutes} minutes</p>
-            <p className="t-meta mt-1">
-              {a.materials.length ? `You'll need: ${a.materials.join(", ")}` : "Nothing needed but you"} · {a.supervision === "close" ? "stay right beside them" : "stay nearby"}
-            </p>
-          </div>
+        <ArtPanel motif={a.art} height={200} className="mt-1" />
+        <header className="pt-5">
+          <h1 className="t-display">{a.title}</h1>
+          <p className="mt-2 text-[1.08rem] text-lead">Helps with {helpsWith(a)}</p>
+          <ul className="mt-4 space-y-2 text-[1rem]">
+            <li className="flex items-start gap-2.5">
+              <Clock /> <span>About {a.minutes} minutes</span>
+            </li>
+            <li className="flex items-start gap-2.5">
+              <Bag /> <span>{a.materials.length ? a.materials.join(", ") : "Nothing to gather. Just you."}</span>
+            </li>
+            <li className="flex items-start gap-2.5">
+              <Eye /> <span>{a.supervision === "close" ? "Stay right beside them" : "Stay nearby"}</span>
+            </li>
+          </ul>
         </header>
       </ActivityActions>
 
@@ -71,6 +75,13 @@ export default async function ActivityPage({ params }: { params: Promise<{ id: s
           ))}
         </ol>
       </section>
+
+      <ActivityActions activityId={a.id} part="head">
+        <p className="mt-7 text-[1.05rem] leading-relaxed">
+          <span className="t-hand text-pencil mr-1.5 text-[1.1rem]">Why it matters:</span>
+          {a.why}
+        </p>
+      </ActivityActions>
 
       {a.safety.length > 0 && (
         <section className="mt-6 flex gap-3 rounded-[12px] border border-graphite/60 p-4 text-[0.98rem]" aria-label="Safety">
@@ -102,18 +113,14 @@ export default async function ActivityPage({ params }: { params: Promise<{ id: s
           </Fold>
         )}
 
-        <Fold title="Why it helps">
-          <p className="font-serif text-[1.1rem] leading-snug">{a.why}</p>
-          <p className="mt-3">
+        <Fold title="The research" hint={<EvidenceMark cls={a.evidence.class} />}>
+          <p>
             <span className="font-semibold">{a.skill}.</span> {a.learning}
           </p>
-          <p className="t-meta mt-3">
+          <p className="t-meta mt-2">
             {PILLAR_INFO[a.pillar].name} · {KIND[a.kind]} · Ages {months(a.ages[0])}–{months(a.ages[1] + 1)} · {a.frequency}
           </p>
-        </Fold>
-
-        <Fold title="The research" hint={<EvidenceMark cls={a.evidence.class} />}>
-          <p className="t-meta">{EVIDENCE_LABEL[a.evidence.class].explain}</p>
+          <p className="t-meta mt-4">{EVIDENCE_LABEL[a.evidence.class].explain}</p>
           <p className="mt-3">{a.evidence.note}</p>
           <SealLine activityId={a.id} />
           <ul className="mt-4 space-y-3">

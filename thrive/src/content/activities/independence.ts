@@ -315,7 +315,7 @@ export const INDEPENDENCE = define([
     levels: { easier: "You water, they watch and check.", harder: "Keep a picture diary of growth." },
     interests: ["nature", "science"],
     kind: "enrichment",
-    art: "leaf",
+    art: "plant",
   },
   {
     id: "ind-snack-maker",

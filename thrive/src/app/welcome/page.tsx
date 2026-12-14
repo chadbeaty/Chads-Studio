@@ -7,7 +7,7 @@ import { addChild, giveConsent, track, useStore, activeChildren } from "@/lib/st
 
 /*
   Onboarding: two screens, about 30 seconds. (1) what Thrive is, in one line; (2) a first name and birthday.
-  Time per day defaults to 15 minutes; interests, time and everything else live in Family, for later.
+  Everything else (interests, usual time, what you don't have) is optional and lives in My Child and Settings.
 */
 
 export default function Welcome() {
@@ -40,8 +40,8 @@ export default function Welcome() {
       {step === 0 && (
         <section className="flex flex-1 flex-col pt-14">
           <DoorframeMarks />
-          <h1 className="t-display mt-8 text-[2.4rem]">One good thing to do together, every day.</h1>
-          <p className="mt-4 text-[1.1rem] text-lead">About 15 minutes, picked for your child&apos;s age.</p>
+          <h1 className="t-display mt-8 text-[2.3rem]">We figure out what your child needs. You just enjoy it together.</h1>
+          <p className="mt-4 text-[1.1rem] text-lead">One easy idea a day, picked for their age. No planning, no tracking, no catching up.</p>
           <div className="mt-auto pt-10">
             <button className="btn btn-trim w-full text-[1.05rem]" onClick={() => setStep(1)}>
               Let&apos;s start
@@ -87,7 +87,7 @@ export default function Welcome() {
           <div className="mt-auto pt-10">
             <p className="t-meta mb-3 text-center">By continuing you confirm you&apos;re their parent or guardian.</p>
             <button className="btn btn-trim w-full text-[1.05rem]" disabled={!ready} aria-disabled={!ready} style={{ opacity: ready ? 1 : 0.45 }}>
-              See today&apos;s plan
+              Show me today&apos;s idea
             </button>
             <button type="button" className="btn mt-2 w-full text-lead" onClick={() => setStep(0)}>
               Back

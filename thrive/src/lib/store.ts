@@ -4,7 +4,7 @@ import { useRef, useSyncExternalStore } from "react";
 import { z } from "zod";
 import { ACTIVITIES } from "@/content/activities";
 import { localToday } from "./age";
-import { planDay, swapFor } from "./engine";
+import { suggest, swapFor } from "./engine";
 import { entitlements } from "./plan";
 import {
   ActivityEventSchema,
@@ -167,8 +167,8 @@ export function updateChild(id: string, patch: Partial<Pick<Child, "name" | "dob
   setState((s) => ({
     ...s,
     children: s.children.map((c) => (c.id === id ? (updated = ChildSchema.parse({ ...c, ...patch, updatedAt: new Date().toISOString() })) : c)),
-    // A changed birthday or interests means a different plan.
-    plans: s.plans.filter((p) => !(p.childId === id && p.date === localToday())),
+    // A changed birthday means different ideas today. Interests just shape future picks, so today's idea stays put.
+    plans: patch.dob ? s.plans.filter((p) => !(p.childId === id && p.date === localToday())) : s.plans,
   }));
   if (updated) emit("child", updated);
 }
@@ -208,15 +208,22 @@ function engineInput(child: Child, today: string) {
   };
 }
 
-/** Today's plan for a child. Made once per day and kept, so reopening the app never reshuffles it. */
+/**
+ * Today's choices for a child: the idea first, then backups. Made once per day and kept, so reopening the app
+ * never reshuffles it. A plan saved by an older version with fewer choices is topped up, never reshuffled.
+ */
 export function ensurePlan(childId: string, today = localToday()): string[] {
   const s = getState();
   const existing = s.plans.find((p) => p.childId === childId && p.date === today);
-  if (existing) return existing.ids;
   const child = s.children.find((c) => c.id === childId && !c.deleted);
-  if (!child) return [];
-  const ids = planDay(engineInput(child, today)).map((p) => p.id);
-  setState((st) => ({ ...st, plans: [...st.plans.filter((p) => p.date >= today), { childId, date: today, ids }] }));
+  if (!child) return existing?.ids ?? [];
+  const input = engineInput(child, today);
+  if (existing && existing.ids.length >= (input.max ?? 1)) return existing.ids;
+  const keep = existing?.ids ?? [];
+  const more = suggest({ ...input, exclude: [...(input.exclude ?? []), ...keep], max: (input.max ?? 1) - keep.length }).map((p) => p.id);
+  const ids = [...keep, ...more];
+  if (existing && !more.length) return existing.ids;
+  setState((st) => ({ ...st, plans: [...st.plans.filter((p) => p.date >= today && !(p.childId === childId && p.date === today)), { childId, date: today, ids }] }));
   return ids;
 }
 

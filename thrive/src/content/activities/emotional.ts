@@ -92,7 +92,7 @@ export const EMOTIONAL = define([
     levels: { easier: "Just the hug and one breath.", harder: "Add a step: name one solution after coming out." },
     interests: ["animals", "pretend"],
     kind: "enrichment",
-    art: "leaf",
+    art: "paw",
   },
   {
     id: "emo-balloon-breath",
@@ -123,7 +123,7 @@ export const EMOTIONAL = define([
     levels: { easier: "Blow a feather or bubble slowly.", harder: "Use it on their own when upset, with a reminder." },
     interests: ["animals"],
     kind: "enrichment",
-    art: "moon",
+    art: "balloon",
   },
   {
     id: "emo-feelings-thermometer",
@@ -216,7 +216,7 @@ export const EMOTIONAL = define([
     levels: { easier: "You show the comforting first.", harder: "Teddy has a different problem: lost, scared, left out." },
     interests: ["pretend", "animals"],
     kind: "milestone",
-    art: "hands",
+    art: "heart",
   },
   {
     id: "emo-worry-talk",
@@ -278,7 +278,7 @@ export const EMOTIONAL = define([
     levels: { easier: "You suggest the moment: \"You climbed that ladder!\"", harder: "Ask what they'll try tomorrow." },
     interests: [],
     kind: "enrichment",
-    art: "moon",
+    art: "star",
   },
   {
     id: "emo-calm-corner",
@@ -340,7 +340,7 @@ export const EMOTIONAL = define([
     levels: { easier: "Just the rose.", harder: "Add a 'bud': something they're looking forward to." },
     interests: [],
     kind: "enrichment",
-    art: "leaf",
+    art: "plant",
   },
   {
     id: "emo-taste-brave",

@@ -8,7 +8,7 @@
 - 10 stages from birth to 18; ages 2–5 have CDC milestones quoted verbatim; older stages are outlines.
 - 102 activities for ages 2–5 across all eight areas (12–14 each): 41 milestone-supporting, 51 enrichment, 10 optional challenges. 11 strong, 20 moderate, 20 emerging, 51 expert-informed. Household materials, easier/harder versions, safety notes, supervision levels.
 
-**M2 Product design**: "the doorframe" (`docs/DESIGN.md`). Three tabs, no dashboards, no streaks, no feed.
+**M2 Product design**: "the doorframe" (`docs/DESIGN.md`). Three tabs (Today / Explore / My Child), no dashboards, no streaks, no feed, no weekly admin. Redesigned 2026-12-14 for busy parents: one idea a day, completion optional.
 
 **M3 Functional MVP**
 - Onboarding (3 steps, about a minute), Today, activity detail, swap with reasons, Roadmap, Progress, Family (children, minutes, missing materials, sharing, plan, data export/erase), Research, Privacy, reviewer packet, sign-in and partner invite.

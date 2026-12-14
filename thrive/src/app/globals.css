@@ -280,6 +280,33 @@ body {
   text-decoration-color: var(--color-trim);
 }
 
+/* Explore's quick filters: a little pencil-ticked box, so they read differently from the category row. */
+.filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.97rem;
+  color: var(--color-lead);
+}
+.filter::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border: 1.5px solid var(--color-rule);
+  border-radius: 6px;
+  background: var(--color-paper) center / 13px no-repeat;
+}
+.filter[aria-pressed="true"] {
+  color: var(--color-graphite);
+  font-weight: 600;
+}
+.filter[aria-pressed="true"]::before {
+  border-color: var(--color-trim);
+  background-color: var(--color-trim);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M3.5 9.5l3.5 3.5 7.5-8' stroke='%23fff' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
 .fold > summary::-webkit-details-marker {
   display: none;
 }

@@ -3,16 +3,15 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { INTERESTS, type Interest } from "@/content/types";
 import { Fold, Folds } from "@/components/Fold";
 import { Shell } from "@/components/Shell";
 import { Sheet } from "@/components/Sheet";
-import { ageOn, formatAge, isValidDate, localToday } from "@/lib/age";
+import { localToday } from "@/lib/age";
 import { createInvite, currentEmail, deleteAccount, familyMembers, signOut } from "@/lib/account";
-import { MATERIAL_TAGS, type Child } from "@/lib/model";
+import { MATERIAL_TAGS } from "@/lib/model";
 import { PRICES, entitlements } from "@/lib/plan";
 import { cloudEnabled } from "@/lib/supabase/client";
-import { activeChildren, addChild, answerSurvey, eraseEverything, exportData, removeChild, resetHidden, setPrefs, updateChild, useStore } from "@/lib/store";
+import { answerSurvey, eraseEverything, exportData, setPrefs, useStore } from "@/lib/store";
 
 const MATERIAL_NAME: Record<(typeof MATERIAL_TAGS)[number], string> = {
   "paper-crayons": "Paper and crayons",
@@ -30,10 +29,8 @@ const MATERIAL_NAME: Record<(typeof MATERIAL_TAGS)[number], string> = {
 };
 
 export default function Family() {
-  const kids = useStore(activeChildren);
   const prefs = useStore((s) => s.prefs);
   const survey = useStore((s) => s.survey);
-  const [editing, setEditing] = useState<Child | "new" | null>(null);
   const [confirmErase, setConfirmErase] = useState(false);
   const ent = entitlements();
   const router = useRouter();
@@ -44,41 +41,21 @@ export default function Family() {
       return () => clearTimeout(t);
     }
   }, []);
-  if (!kids || !prefs) return <Shell>{null}</Shell>;
+  if (!prefs) return <Shell>{null}</Shell>;
 
   return (
     <Shell>
-      <h1 className="t-display pt-4">Family</h1>
+      <Link href="/child" className="tap -ml-1 mt-3 inline-flex items-center gap-1 text-lead">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+          <path d="M15 5l-7 7 7 7" />
+        </svg>
+        My Child
+      </Link>
+      <h1 className="t-display pt-2">Settings</h1>
 
-      <section className="mt-6" aria-labelledby="kids">
-        <h2 id="kids" className="t-section">
-          Children
-        </h2>
-        <ul className="mt-3 divide-y divide-rule border-y border-rule">
-          {kids.map((k) => (
-            <li key={k.id} className={`pencil-${k.pencil} flex items-center justify-between gap-3 py-3`}>
-              <span>
-                <span className="t-hand text-pencil text-[1.3rem] leading-none">{k.name}</span>
-                <span className="t-meta ml-3">{formatAge(ageOn(k.dob, localToday()))}</span>
-              </span>
-              <button className="link-quiet tap" onClick={() => setEditing(k)}>
-                Edit
-              </button>
-            </li>
-          ))}
-        </ul>
-        {kids.length < ent.maxChildren ? (
-          <button className="link-quiet tap mt-2 -ml-2" onClick={() => setEditing("new")}>
-            + Add a child
-          </button>
-        ) : (
-          <p className="t-meta mt-2">Free covers one child. Family Plus adds the rest of the family.</p>
-        )}
-      </section>
-
-      <Folds className="mt-8">
-        <Fold title="Time each day" hint={`${prefs.minutes} minutes per child`}>
-          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Minutes a day">
+      <Folds className="mt-6">
+        <Fold title="Time you usually have" hint={`Ideas up to ${prefs.minutes} minutes`}>
+          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Longest idea to suggest">
             {([10, 15, 20, 30] as const).map((m) => (
               <button key={m} role="radio" aria-checked={prefs.minutes === m} className="chip" onClick={() => setPrefs({ minutes: m })}>
                 {m} min
@@ -159,7 +136,6 @@ export default function Family() {
         </div>
       )}
 
-      {editing && <ChildSheet child={editing === "new" ? null : editing} onClose={() => setEditing(null)} />}
       {confirmErase && (
         <Sheet open title="Erase everything?" onClose={() => setConfirmErase(false)}>
           <p>This deletes your children&apos;s profiles and history from this phone. It can&apos;t be undone. {cloudEnabled ? "To delete your family account too, use Delete account above." : ""}</p>
@@ -312,70 +288,3 @@ function Account() {
   );
 }
 
-function ChildSheet({ child, onClose }: { child: Child | null; onClose: () => void }) {
-  const [name, setName] = useState(child?.name ?? "");
-  const [dob, setDob] = useState(child?.dob ?? "");
-  const [interests, setInterests] = useState<Interest[]>((child?.interests ?? []) as Interest[]);
-  const [confirmRemove, setConfirmRemove] = useState(false);
-  const today = localToday();
-  const valid = name.trim().length > 0 && isValidDate(dob) && dob <= today && dob >= "2007-01-01";
-
-  return (
-    <Sheet open title={child ? `Edit ${child.name}` : "Add a child"} onClose={onClose}>
-      <label className="block">
-        <span className="font-medium">First name or nickname</span>
-        <input className="field mt-1.5" value={name} maxLength={24} onChange={(e) => setName(e.target.value)} autoComplete="off" />
-      </label>
-      <label className="mt-4 block">
-        <span className="font-medium">Birthday</span>
-        <input type="date" className="field mt-1.5" value={dob} max={today} onChange={(e) => setDob(e.target.value)} />
-      </label>
-      <fieldset className="mt-4">
-        <legend className="font-medium">Into lately (optional)</legend>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {INTERESTS.map((i) => (
-            <button key={i} type="button" aria-pressed={interests.includes(i)} className="chip capitalize" onClick={() => setInterests((x) => (x.includes(i) ? x.filter((y) => y !== i) : [...x, i]))}>
-              {i}
-            </button>
-          ))}
-        </div>
-      </fieldset>
-      <button
-        className="btn btn-trim mt-6 w-full"
-        disabled={!valid}
-        onClick={() => {
-          if (child) updateChild(child.id, { name: name.trim(), dob, interests });
-          else addChild({ name: name.trim(), dob, interests });
-          onClose();
-        }}
-      >
-        Save
-      </button>
-      {child && (
-        <div className="mt-5 border-t border-rule pt-4">
-          <button className="link-quiet tap -ml-2" onClick={() => resetHidden(child.id)}>
-            Bring back activities we hid
-          </button>
-          {confirmRemove ? (
-            <div className="mt-3">
-              <p className="text-[0.95rem]">Remove {child.name} and their history? This can&apos;t be undone.</p>
-              <button
-                className="btn mt-2 bg-[#9c3524] text-paper"
-                onClick={() => {
-                  removeChild(child.id);
-                  onClose();
-                }}
-              >
-                Remove {child.name}
-              </button>
-            </div>
-          ) : (
-            <button className="link-quiet tap -ml-2 block text-[#9c3524]" onClick={() => setConfirmRemove(true)}>
-              Remove {child.name}
-            </button>
-          )}
-        </div>
-      )}
-    </Sheet>
-  );
-}

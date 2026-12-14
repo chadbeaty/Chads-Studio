@@ -61,7 +61,7 @@ export const CREATIVITY = define([
     levels: { easier: "Decorate a box as a 'car' to sit in.", harder: "Draw a plan first, then build." },
     interests: ["building", "vehicles", "pretend"],
     kind: "enrichment",
-    art: "blocks",
+    art: "box",
   },
   {
     id: "cre-make-up-song",
@@ -123,7 +123,7 @@ export const CREATIVITY = define([
     levels: { easier: "You lead; they copy.", harder: "Make a 'play plan' first and stick to it." },
     interests: ["pretend", "animals"],
     kind: "enrichment",
-    art: "hands",
+    art: "paw",
   },
   {
     id: "cre-nature-art",

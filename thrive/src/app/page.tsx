@@ -1,73 +1,63 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ACTIVITY_BY_ID } from "@/content/activities";
+import { helpsWith } from "@/content/explore";
+import { PILLAR_INFO } from "@/content/pillars";
 import { getSource } from "@/content/sources";
-import { Art } from "@/components/Art";
-import { ChildMark } from "@/components/ChildMark";
+import { Art, ArtPanel } from "@/components/Art";
+import { ChildSwitch } from "@/components/ChildMark";
 import { Fold, Folds } from "@/components/Fold";
+import { Bag, Clock } from "@/components/Glyphs";
 import { Shell } from "@/components/Shell";
+import { useChildChoice } from "@/components/useChild";
 import { localToday } from "@/lib/age";
 import type { Child } from "@/lib/model";
 import { tipFor } from "@/lib/progress";
-import { activeChildren, addFeedback, ensurePlan, isDoneToday, markDone, undoDone, useStore, getState } from "@/lib/store";
+import { ensurePlan, isDoneToday, replaceActivity, useStore } from "@/lib/store";
+
+/*
+  Today: open the app and know what to do. A greeting, one idea with a big "Let's do it!", and a few backups.
+  No counts, no checklist, nothing to catch up on: if you skip a day (or a month), today is simply a fresh idea.
+*/
+
+function greeting(): string {
+  const h = new Date().getHours();
+  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+}
 
 export default function Today() {
   const router = useRouter();
-  const kids = useStore(activeChildren);
+  const { kids, child, setChosen, loading } = useChildChoice();
   const today = localToday();
 
   useEffect(() => {
-    if (kids && kids.length === 0) router.replace("/welcome");
-  }, [kids, router]);
+    if (!loading && kids.length === 0) router.replace("/welcome");
+  }, [loading, kids.length, router]);
 
-  // Make sure each child has today's plan (created once, then kept).
+  // Make sure each child has today's choices (made once, then kept).
   useEffect(() => {
-    kids?.forEach((k) => ensurePlan(k.id, today));
+    kids.forEach((k) => ensurePlan(k.id, today));
   }, [kids, today]);
 
-  const plans = useStore((s) => s.plans);
-  const events = useStore((s) => s.events);
-  const totals = useMemo(() => {
-    if (!kids || !plans || !events) return { minutes: 0, done: 0, all: 0 };
-    let minutes = 0;
-    let done = 0;
-    let all = 0;
-    for (const k of kids) {
-      const ids = plans.find((p) => p.childId === k.id && p.date === today)?.ids ?? [];
-      for (const id of ids) {
-        all++;
-        const d = isDoneToday(getState(), k.id, id, today);
-        if (d) done++;
-        else minutes += ACTIVITY_BY_ID[id]?.minutes ?? 0;
-      }
-    }
-    return { minutes, done, all };
-  }, [kids, plans, events, today]);
-
-  if (!kids || kids.length === 0) return <Shell>{null}</Shell>;
+  if (loading || !child) return <Shell>{null}</Shell>;
   const tip = tipFor(today, kids.map((k) => k.dob));
-  const dateLabel = new Date(`${today}T12:00:00`).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
-
-  const allDone = totals.all > 0 && totals.done === totals.all;
 
   return (
     <Shell>
-      <section className="pt-4 pb-1">
-        <p className="t-meta">{dateLabel}</p>
-        <h1 className="t-display mt-1">{allDone ? "All done today" : "Today together"}</h1>
-        <p className="mt-1.5 text-lead" aria-live="polite">
-          {totals.all === 0 ? "Nothing planned yet." : allDone ? "Enjoy the rest of your day." : totals.done ? `${totals.done} of ${totals.all} done · about ${totals.minutes} min left` : `About ${totals.minutes} minutes`}
+      <section className="pt-4">
+        <ChildSwitch kids={kids} value={child.id} onChange={setChosen} />
+        <p className="text-[1.05rem] text-lead" suppressHydrationWarning>
+          {greeting()}.
         </p>
+        <h1 className="t-display mt-1">
+          Here&apos;s one for <span className={`pencil-${child.pencil} t-hand text-pencil`}>{child.name}</span>
+        </h1>
       </section>
 
-      {kids.map((k) => (
-        <ChildDay key={k.id} child={k} today={today} />
-      ))}
-
-      {allDone && <DayCheck today={today} />}
+      <Pick child={child} today={today} />
 
       <Folds className="mt-10">
         <Fold title="A thought for today">
@@ -81,80 +71,107 @@ export default function Today() {
   );
 }
 
-/** One quiet question, once a day, only after everything is done (beta: is this practical?). */
-function DayCheck({ today }: { today: string }) {
-  const doneToday = useStore((s) => s.events.filter((e) => e.type === "done" && e.date === today && !e.deleted));
-  if (!doneToday || doneToday.length === 0 || doneToday.some((e) => e.feedback)) return null;
-  const last = doneToday[doneToday.length - 1];
-  const answer = (practical: boolean) => addFeedback(last.childId, last.activityId, { practical }, today);
+function Pick({ child, today }: { child: Child; today: string }) {
+  const ids = useStore((s) => s.plans.find((p) => p.childId === child.id && p.date === today)?.ids);
+  const events = useStore((s) => s.events);
+  if (!ids || !events) return <div className="mt-6 h-[420px]" />;
+
+  if (ids.length === 0)
+    return (
+      <div className="sheet mt-6 p-5">
+        <p className="font-serif text-[1.15rem]">Daily ideas for {child.name}&apos;s age are on the way.</p>
+        <p className="mt-1 text-lead">For now, Thrive covers ages 2 to 5.</p>
+        <Link href="/child" className="link-quiet tap -ml-2 mt-2">
+          See what to expect at this age
+        </Link>
+      </div>
+    );
+
+  const [first, ...rest] = ids;
+  const a = ACTIVITY_BY_ID[first];
+  if (!a) return null;
+  const done = isDoneToday({ events } as never, child.id, a.id, today);
+  const href = `/activity/${a.id}?child=${child.id}`;
+
   return (
-    <div className="sheet mt-6 flex items-center justify-between gap-3 px-4 py-3">
-      <span>Was today easy to fit in?</span>
-      <span className="flex gap-2">
-        <button className="chip" onClick={() => answer(true)}>
-          Yes
+    <div className={`pencil-${child.pencil}`}>
+      <article className="sheet mt-5 overflow-hidden p-3 pb-4" aria-label="Today's idea">
+        <Link href={href} tabIndex={-1} aria-hidden>
+          <ArtPanel motif={a.art} />
+        </Link>
+        <div className="px-2 pt-4">
+          <h2 className="font-serif text-[1.6rem] leading-[1.15] font-semibold tracking-[-0.01em]">{a.title}</h2>
+          <p className="mt-1.5 text-[1.02rem] text-lead">Helps with {helpsWith(a)}</p>
+          <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.98rem]">
+            <span className="inline-flex items-center gap-1.5">
+              <Clock /> {a.minutes} min
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Bag /> {a.materials.length ? a.materials.join(", ") : "Nothing to gather"}
+            </span>
+          </p>
+          {done ? (
+            <div className="mt-5 flex items-center justify-between gap-3">
+              <span className="inline-flex items-center gap-2 font-semibold">
+                <span className="bg-pencil inline-flex h-7 w-7 items-center justify-center rounded-full">
+                  <svg width="15" height="15" viewBox="0 0 18 18" aria-hidden className="tick-draw">
+                    <path d="M3.5 9.5l3.5 3.5 7.5-8" stroke="#fff" strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
+                Done today. Nice.
+              </span>
+              <Link href={href} className="link-quiet tap">
+                Open
+              </Link>
+            </div>
+          ) : (
+            <Link href={href} className="btn btn-pencil mt-5 w-full text-[1.08rem]">
+              Let&apos;s do it!
+            </Link>
+          )}
+        </div>
+      </article>
+
+      {!done && (
+        <button className="link-quiet tap -ml-2 mt-2" onClick={() => replaceActivity(child.id, a.id, "swap", today)}>
+          Show me a different idea
         </button>
-        <button className="chip" onClick={() => answer(false)}>
-          Not really
-        </button>
-      </span>
+      )}
+
+      {rest.length > 0 && (
+        <section className="mt-8" aria-labelledby="others">
+          <h2 id="others" className="t-section">
+            Or try one of these
+          </h2>
+          <ul className="mt-3 divide-y divide-rule border-y border-rule">
+            {rest.map((id) => {
+              const o = ACTIVITY_BY_ID[id];
+              if (!o) return null;
+              const oDone = isDoneToday({ events } as never, child.id, o.id, today);
+              return (
+                <li key={id}>
+                  <Link href={`/activity/${o.id}?child=${child.id}`} className="flex items-center gap-4 py-3">
+                    <Art motif={o.art} size={56} className={oDone ? "opacity-50" : ""} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-serif text-[1.15rem] leading-tight font-semibold">{o.title}</span>
+                      <span className="t-meta mt-1 block">{oDone ? "Done today" : `${o.minutes} min · ${PILLAR_INFO[o.pillar].name}`}</span>
+                    </span>
+                    <Chevron />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }
 
-function ChildDay({ child, today }: { child: Child; today: string }) {
-  const ids = useStore((s) => s.plans.find((p) => p.childId === child.id && p.date === today)?.ids) ?? [];
-  const events = useStore((s) => s.events);
-  const done = (id: string) => (events ? isDoneToday({ events } as never, child.id, id, today) : false);
-
+function Chevron() {
   return (
-    <section className={`pencil-${child.pencil} mt-8`} aria-label={`${child.name}'s activities`}>
-      <ChildMark child={child} today={today} />
-
-      {ids.length === 0 ? (
-        <div className="sheet mt-4 p-4">
-          <p>Activities for {child.name}&apos;s age are coming soon.</p>
-          <Link href="/roadmap" className="mt-2 inline-block font-medium underline underline-offset-4">
-            See {child.name}&apos;s roadmap
-          </Link>
-        </div>
-      ) : (
-        <ul className="mt-4 space-y-3">
-          {ids.map((id) => {
-            const a = ACTIVITY_BY_ID[id];
-            if (!a) return null;
-            const isDone = done(id);
-            return (
-              <li key={id} className={`sheet flex items-center gap-4 py-3 pr-3 pl-3 ${isDone ? "bg-paper/60" : ""}`}>
-                <Link href={`/activity/${a.id}?child=${child.id}`} className="flex min-w-0 flex-1 items-center gap-4">
-                  <Art motif={a.art} size={64} className={isDone ? "opacity-45" : ""} />
-                  <span className="min-w-0">
-                    <span className={`block font-serif text-[1.2rem] leading-tight font-semibold ${isDone ? "text-dust line-through decoration-1" : ""}`}>{a.title}</span>
-                    <span className="t-meta mt-1 block">{isDone ? "Done" : `${a.minutes} min`}</span>
-                  </span>
-                </Link>
-                <button
-                  className="flex h-14 w-14 shrink-0 items-center justify-center"
-                  aria-pressed={isDone}
-                  aria-label={isDone ? `Mark ${a.title} as not done` : `Mark ${a.title} as done`}
-                  onClick={() => (isDone ? undoDone(child.id, a.id, today) : markDone(child.id, a.id))}
-                >
-                  <span
-                    className={`flex h-11 w-11 items-center justify-center rounded-full border-2 ${isDone ? "bg-pencil border-pencil" : "bg-paper"}`}
-                    style={isDone ? undefined : { borderColor: "color-mix(in srgb, var(--pencil) 45%, transparent)" }}
-                  >
-                    {isDone && (
-                      <svg width="22" height="22" viewBox="0 0 18 18" className="tick-draw" aria-hidden>
-                        <path d="M3.5 9.5l3.5 3.5 7.5-8" stroke="#fff" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    )}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </section>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="shrink-0 text-dust" aria-hidden>
+      <path d="M9 5l7 7-7 7" />
+    </svg>
   );
 }

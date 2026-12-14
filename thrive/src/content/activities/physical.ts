@@ -63,7 +63,7 @@ export const PHYSICAL = define([
     levels: { easier: "Big, slow animals (elephant, bear).", harder: "Flamingo for 10 seconds on each foot." },
     interests: ["animals", "pretend"],
     kind: "milestone",
-    art: "leaf",
+    art: "paw",
   },
   {
     id: "phys-catch",
@@ -125,7 +125,7 @@ export const PHYSICAL = define([
     levels: { easier: "A wide line (a towel).", harder: "Carry a spoon with a ball on it." },
     interests: ["sports", "pretend"],
     kind: "enrichment",
-    art: "ball",
+    art: "star",
   },
   {
     id: "phys-hop-scotch",
@@ -218,7 +218,7 @@ export const PHYSICAL = define([
     levels: { easier: "Low equipment, hand-holding.", harder: "A climbing frame they haven't tried yet, with you spotting." },
     interests: ["nature", "sports"],
     kind: "enrichment",
-    art: "leaf",
+    art: "sun",
   },
   {
     id: "phys-dance-party",
@@ -405,6 +405,6 @@ export const PHYSICAL = define([
     levels: {},
     interests: ["nature", "sports"],
     kind: "enrichment",
-    art: "leaf",
+    art: "sun",
   },
 ]);

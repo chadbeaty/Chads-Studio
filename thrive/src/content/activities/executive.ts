@@ -340,7 +340,7 @@ export const EXECUTIVE = define([
     levels: { easier: "Very short task (1–2 minutes).", harder: "A longer job with a check-in halfway." },
     interests: ["pretend"],
     kind: "enrichment",
-    art: "sock",
+    art: "star",
   },
   {
     id: "ef-opposites-bingo",

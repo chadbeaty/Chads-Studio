@@ -1,10 +1,10 @@
 # Thrive
 
-A family child-development app that answers one question every day: **what's the most valuable thing I can do with my child today?** About 15 minutes, one to three activities per child, each with clear steps and an honest note on the research behind it.
+A family child-development app built on one promise: **we figure out what your child needs; you just enjoy doing it with them.** One easy idea a day, picked for the child's age by a research-backed engine, with clear steps and an honest note on the research behind it. No planning, no logging, no streaks, nothing to catch up on.
 
-- **Today**: each child's plan, total time, one tip, one-tap "done", swap anything.
-- **Roadmap**: what most children are doing at this age (CDC checklists, word for word), what's worth encouraging, optional extras, what's next, the stages to 18.
-- **Progress**: what you practiced this week across eight areas, where there were fewer chances, next week's focus. Never a score.
+- **Today**: a greeting, one idea (picture, what it helps with, time, what you need) and a big "Let's do it!", plus three backups.
+- **Explore**: the whole library for the child's age, best fit first, by everyday category (creative play, learning, movement, reading, imagination, outdoor fun, feelings & friends, everyday moments) with quick filters (5/10/20 minutes, at home, outdoors, no supplies).
+- **My Child**: name, age, what they're into; folded away: what most kids do by this age (CDC checklists, word for word), what to encourage, what's next to 18, and a light memory of what you've done. Settings sit behind one row.
 
 Live (beta): https://thrive-ai-toolbox2.vercel.app. On iPhone: open it in Safari → Share → Add to Home Screen.
 
