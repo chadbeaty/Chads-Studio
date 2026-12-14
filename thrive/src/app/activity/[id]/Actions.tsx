@@ -57,7 +57,7 @@ function Inner({ activityId, part, children }: { activityId: string; part: "head
             }
           }}
         >
-          {done ? `Done with ${child.name} ✓ (undo)` : `We did it${kids.length > 1 ? ` with ${child.name}` : ""}`}
+          {done ? "Done · tap to undo" : `We did it${kids.length > 1 ? ` with ${child.name}` : ""}`}
         </button>
       </div>
       <Sheet open={open} onClose={() => setOpen(false)} title="Swap this one?">

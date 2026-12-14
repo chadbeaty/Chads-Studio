@@ -81,7 +81,7 @@ body {
   line-height: 1.25;
 }
 .t-meta {
-  font-size: 0.86rem;
+  font-size: 0.9rem;
   color: var(--color-lead);
   line-height: 1.35;
 }
@@ -278,5 +278,9 @@ body {
 }
 .link-quiet:active {
   text-decoration-color: var(--color-trim);
+}
+
+.fold > summary::-webkit-details-marker {
+  display: none;
 }
 }

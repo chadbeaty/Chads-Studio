@@ -310,7 +310,7 @@ export function answerSurvey(wouldPay: "yes" | "maybe" | "no", price?: string) {
 
 export function exportData(): string {
   const s = getState();
-  return JSON.stringify({ app: "thrive", version: 1, exportedAt: new Date().toISOString(), children: activeChildren(s), events: s.events.filter((e) => !e.deleted), prefs: s.prefs }, null, 2);
+  return JSON.stringify({ app: "thrive", version: 1, exportedAt: new Date().toISOString(), children: activeChildren(s), events: s.events.filter((e) => !e.deleted), prefs: s.prefs, beta: { firstOpenAt: s.firstOpenAt, survey: s.survey, metrics: s.metrics } }, null, 2);
 }
 
 export function eraseEverything() {

@@ -5,6 +5,7 @@ import { ACTIVITIES, getActivity } from "@/content/activities";
 import { PILLAR_INFO } from "@/content/pillars";
 import { getSource } from "@/content/sources";
 import { Art } from "@/components/Art";
+import { Fold, Folds } from "@/components/Fold";
 import { EvidenceMark } from "@/components/Evidence";
 import { Shell } from "@/components/Shell";
 import { SourceItem } from "@/components/SourceItem";
@@ -47,26 +48,22 @@ export default async function ActivityPage({ params }: { params: Promise<{ id: s
           <Art motif={a.art} size={72} />
           <div className="min-w-0">
             <h1 className="t-title">{a.title}</h1>
-            <p className="t-meta mt-1.5">
-              {a.minutes} minutes · {PILLAR_INFO[a.pillar].name} · {a.frequency}
+            <p className="mt-1.5 text-lead">{a.minutes} minutes</p>
+            <p className="t-meta mt-1">
+              {a.materials.length ? `You'll need: ${a.materials.join(", ")}` : "Nothing needed but you"} · {a.supervision === "close" ? "stay right beside them" : "stay nearby"}
             </p>
           </div>
         </header>
       </ActivityActions>
 
-      <p className="mt-5 font-serif text-[1.15rem] leading-snug">{a.why}</p>
-      <p className="t-meta mt-2">
-        {KIND[a.kind]} · Ages {months(a.ages[0])}–{months(a.ages[1] + 1)}
-      </p>
-
       <section className="mt-7" aria-labelledby="how">
         <h2 id="how" className="t-section">
-          How to do it
+          What to do
         </h2>
-        <ol className="mt-3 space-y-3.5">
+        <ol className="mt-3 space-y-4">
           {a.steps.map((s, i) => (
-            <li key={i} className="flex gap-3.5">
-              <span aria-hidden className="t-hand text-pencil w-5 shrink-0 pt-0.5 text-[1.15rem] leading-6">
+            <li key={i} className="flex gap-4 text-[1.1rem] leading-relaxed">
+              <span aria-hidden className="t-hand text-pencil w-5 shrink-0 text-[1.3rem] leading-7">
                 {i + 1}
               </span>
               <span>{s}</span>
@@ -75,78 +72,63 @@ export default async function ActivityPage({ params }: { params: Promise<{ id: s
         </ol>
       </section>
 
-      {(a.levels?.easier || a.levels?.harder) && (
-        <section className="mt-7 border-t border-rule pt-5">
-          <h2 className="t-section">Fit it to your child</h2>
-          <dl className="mt-3 space-y-2.5">
-            {a.levels.easier && (
-              <div>
-                <dt className="text-[0.9rem] font-semibold">Easier</dt>
-                <dd className="text-lead">{a.levels.easier}</dd>
-              </div>
-            )}
-            {a.levels.harder && (
-              <div>
-                <dt className="text-[0.9rem] font-semibold">Harder</dt>
-                <dd className="text-lead">{a.levels.harder}</dd>
-              </div>
-            )}
-          </dl>
+      {a.safety.length > 0 && (
+        <section className="mt-6 flex gap-3 rounded-[12px] border border-graphite/60 p-4 text-[0.98rem]" aria-label="Safety">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="mt-0.5 shrink-0" aria-hidden>
+            <path d="M12 3l9 16H3z" />
+            <path d="M12 10v4M12 17v.5" />
+          </svg>
+          <span>{a.safety.join(" ")}</span>
         </section>
       )}
 
-      <section className="mt-7 border-t border-rule pt-5">
-        <h2 className="t-section">You&apos;ll need</h2>
-        <p className="mt-2 text-lead">{a.materials.length ? a.materials.join(" · ") : "Nothing but you."}</p>
-        <p className="t-meta mt-2">{a.supervision === "close" ? "Stay right beside them for this one." : "Stay nearby and join in."}</p>
-      </section>
+      <Folds className="mt-8">
+        {(a.levels?.easier || a.levels?.harder) && (
+          <Fold title="Make it easier or harder">
+            <dl className="space-y-3">
+              {a.levels.easier && (
+                <div>
+                  <dt className="font-semibold">Easier</dt>
+                  <dd className="text-lead">{a.levels.easier}</dd>
+                </div>
+              )}
+              {a.levels.harder && (
+                <div>
+                  <dt className="font-semibold">Harder</dt>
+                  <dd className="text-lead">{a.levels.harder}</dd>
+                </div>
+              )}
+            </dl>
+          </Fold>
+        )}
 
-      {a.safety.length > 0 && (
-        <section className="mt-6 rounded-[12px] border border-graphite/70 p-4" aria-labelledby="safety">
-          <h2 id="safety" className="flex items-center gap-2 text-[0.95rem] font-semibold">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
-              <path d="M12 3l9 16H3z" />
-              <path d="M12 10v4M12 17v.5" />
-            </svg>
-            Safety
-          </h2>
-          <ul className="mt-2 space-y-1.5 text-[0.97rem]">
-            {a.safety.map((s) => (
-              <li key={s}>{s}</li>
+        <Fold title="Why it helps">
+          <p className="font-serif text-[1.1rem] leading-snug">{a.why}</p>
+          <p className="mt-3">
+            <span className="font-semibold">{a.skill}.</span> {a.learning}
+          </p>
+          <p className="t-meta mt-3">
+            {PILLAR_INFO[a.pillar].name} · {KIND[a.kind]} · Ages {months(a.ages[0])}–{months(a.ages[1] + 1)} · {a.frequency}
+          </p>
+        </Fold>
+
+        <Fold title="The research" hint={<EvidenceMark cls={a.evidence.class} />}>
+          <p className="t-meta">{EVIDENCE_LABEL[a.evidence.class].explain}</p>
+          <p className="mt-3">{a.evidence.note}</p>
+          <SealLine activityId={a.id} />
+          <ul className="mt-4 space-y-3">
+            {a.evidence.sources.map((id) => (
+              <SourceItem key={id} source={getSource(id)} />
             ))}
           </ul>
-        </section>
-      )}
-
-      <section className="mt-7 border-t border-rule pt-5">
-        <h2 className="t-section">What they&apos;re practicing</h2>
-        <p className="mt-2">
-          <span className="font-semibold">{a.skill}.</span> {a.learning}
-        </p>
-      </section>
-
-      <section className="mt-7 border-t border-rule pt-5" aria-labelledby="research">
-        <h2 id="research" className="t-section">
-          The research
-        </h2>
-        <div className="mt-3">
-          <EvidenceMark cls={a.evidence.class} size="md" />
-          <p className="t-meta mt-1">{EVIDENCE_LABEL[a.evidence.class].explain}</p>
-        </div>
-        <p className="mt-4">{a.evidence.note}</p>
-        <SealLine activityId={a.id} />
-        <ul className="mt-5 space-y-3">
-          {a.evidence.sources.map((id) => (
-            <SourceItem key={id} source={getSource(id)} />
-          ))}
-        </ul>
-        <p className="t-meta mt-5">
-          Citing a source doesn&apos;t mean that organization endorses Thrive.{" "}
-          <Link href="/research" className="underline underline-offset-4">
-            How we rate evidence
-          </Link>
-        </p>
-      </section>
+          <p className="t-meta mt-4">
+            Citing a source doesn&apos;t mean that organization endorses Thrive.{" "}
+            <Link href="/research" className="underline underline-offset-4">
+              How we rate evidence
+            </Link>
+          </p>
+        </Fold>
+      </Folds>
 
       <div aria-hidden className="h-24" />
       <ActivityActions activityId={a.id} part="bar" />

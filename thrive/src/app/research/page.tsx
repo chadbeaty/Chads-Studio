@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { ACTIVITIES } from "@/content/activities";
 import { SOURCES } from "@/content/sources";
 import { EVIDENCE_CLASSES } from "@/content/types";
@@ -100,13 +99,7 @@ export default function Research() {
         </ul>
       </section>
 
-      <p className="t-meta mt-8">
-        Spotted something wrong? Tell us from the{" "}
-        <Link href="/family" className="underline">
-          Family
-        </Link>{" "}
-        page during the beta. We fix errors and note the date.
-      </p>
+      <p className="t-meta mt-8">Spotted something wrong? Let us know through whoever invited you to the beta. We fix errors and note the date.</p>
     </Shell>
   );
 }
