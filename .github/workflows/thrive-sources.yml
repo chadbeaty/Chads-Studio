@@ -1,0 +1,22 @@
+name: "Thrive: source check"
+
+# Re-checks every citation against Crossref (DOIs) or the publisher's page once a month, so a broken or changed
+# reference is caught. Manual runs: Actions → "Thrive: source check" → Run workflow.
+on:
+  schedule:
+    - cron: "17 9 3 * *"
+  workflow_dispatch:
+
+defaults:
+  run:
+    working-directory: thrive
+
+jobs:
+  sources:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run check:sources
