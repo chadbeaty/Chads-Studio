@@ -1,0 +1,282 @@
+@import "tailwindcss";
+
+/*
+  Thrive: "the doorframe".
+  Plaster walls, painted olive trim, graphite pencil, and one coloured pencil per child. Hairlines and pencil ticks
+  instead of shadows and cards. See docs/DESIGN.md.
+*/
+
+@theme {
+  --color-plaster: #f2efe8;
+  --color-paper: #fbfaf6;
+  --color-graphite: #23252a;
+  --color-lead: #5a5d64;
+  --color-dust: #8b8e93;
+  --color-rule: #dcd7cb;
+  --color-rule-soft: #e8e4da;
+  --color-trim: #4d5532;
+  --color-trim-deep: #3b4226;
+  --color-trim-soft: #e3e5d3;
+  --color-pencil-tomato: #c4553e;
+  --color-pencil-ochre: #b7841c;
+  --color-pencil-teal: #2a7774;
+  --color-pencil-berry: #a13d61;
+  --color-pencil-cobalt: #3c63a3;
+  --color-pencil-moss: #5c8638;
+
+  --font-serif: var(--font-literata), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-redhat), "Avenir Next", "Segoe UI", sans-serif;
+  --font-hand: var(--font-shantell), "Bradley Hand", cursive;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+}
+
+:root {
+  --pencil: var(--color-graphite);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  color-scheme: light;
+}
+
+html {
+  background: var(--color-plaster);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--color-plaster);
+  color: var(--color-graphite);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.5;
+  overflow-x: hidden;
+  /* A faint plaster grain, drawn in CSS so it costs nothing to load. */
+  background-image: radial-gradient(rgba(35, 37, 42, 0.035) 0.6px, transparent 0.7px);
+  background-size: 5px 5px;
+}
+
+@layer components {
+/* Type scale */
+.t-display {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 2rem;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+.t-title {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 1.45rem;
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+}
+.t-section {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 1.12rem;
+  line-height: 1.25;
+}
+.t-meta {
+  font-size: 0.86rem;
+  color: var(--color-lead);
+  line-height: 1.35;
+}
+.t-hand {
+  font-family: var(--font-hand);
+  font-weight: 500;
+}
+
+/* Pencil colours per child */
+.pencil-tomato { --pencil: var(--color-pencil-tomato); }
+.pencil-ochre { --pencil: var(--color-pencil-ochre); }
+.pencil-teal { --pencil: var(--color-pencil-teal); }
+.pencil-berry { --pencil: var(--color-pencil-berry); }
+.pencil-cobalt { --pencil: var(--color-pencil-cobalt); }
+.pencil-moss { --pencil: var(--color-pencil-moss); }
+.text-pencil { color: var(--pencil); }
+.bg-pencil { background-color: var(--pencil); }
+.border-pencil { border-color: var(--pencil); }
+
+/* The doorframe: a painted trim edge with pencil ticks. */
+.trim {
+  position: relative;
+  background: linear-gradient(90deg, var(--color-trim-deep) 0 2px, var(--color-trim) 2px 100%);
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.12);
+}
+.trim::after {
+  /* brushed paint, very faint */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 4px);
+  pointer-events: none;
+}
+
+/* A pencil line: slightly uneven, like a real mark. */
+.pencil-line {
+  height: 2px;
+  background: var(--pencil);
+  border-radius: 2px;
+  opacity: 0.9;
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.65), #000 12%, #000 88%, rgba(0, 0, 0, 0.55));
+}
+
+.hairline {
+  border-color: var(--color-rule);
+}
+
+/* Paper surface: a sheet resting on the wall, crisp edge, no soft drop shadow. */
+.sheet {
+  background: var(--color-paper);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 1px 0 var(--color-rule);
+}
+
+.tap {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 1rem;
+  transition: transform 0.12s ease, background-color 0.15s ease;
+}
+.btn:active {
+  transform: scale(0.98);
+}
+.btn-trim {
+  background: var(--color-trim);
+  color: #f7f6ef;
+}
+.btn-trim:hover {
+  background: var(--color-trim-deep);
+}
+.btn-quiet {
+  background: transparent;
+  color: var(--color-graphite);
+  border: 1px solid var(--color-rule);
+}
+.btn-pencil {
+  background: var(--pencil);
+  color: #fff;
+}
+
+.field {
+  width: 100%;
+  min-height: 52px;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-rule);
+  background: var(--color-paper);
+  font-size: 1.05rem;
+  color: var(--color-graphite);
+}
+.field:focus {
+  outline: 2px solid var(--color-trim);
+  outline-offset: 1px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-trim);
+  outline-offset: 2px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 0.95rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-rule);
+  background: var(--color-paper);
+  font-size: 0.95rem;
+  color: var(--color-graphite);
+}
+.chip[aria-pressed="true"],
+.chip[aria-checked="true"] {
+  background: var(--color-graphite);
+  border-color: var(--color-graphite);
+  color: var(--color-paper);
+}
+
+/* The check that appears when an activity is done: drawn like a pencil tick. */
+@keyframes draw {
+  from { stroke-dashoffset: 30; }
+  to { stroke-dashoffset: 0; }
+}
+.tick-draw path {
+  stroke-dasharray: 30;
+  animation: draw 0.35s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.safe-top { padding-top: max(var(--safe-top), 0.5rem); }
+.safe-bottom { padding-bottom: max(var(--safe-bottom), 0.5rem); }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+/* A doorframe edge with height-mark notches, used for short lists. */
+.trim-edge {
+  position: relative;
+  padding-left: 1.6rem;
+}
+.trim-edge::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.2rem;
+  bottom: 0.2rem;
+  width: 7px;
+  border-radius: 1px;
+  background: linear-gradient(90deg, var(--color-trim), var(--color-trim-deep));
+}
+.trim-edge > .notch {
+  position: relative;
+}
+.trim-edge > .notch::before {
+  content: "";
+  position: absolute;
+  left: -1.6rem;
+  top: 0.8rem;
+  width: 1.1rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--color-graphite);
+}
+
+/* A text-only action: no box, a pencil underline on press. */
+.link-quiet {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.5rem;
+  font-weight: 600;
+  color: var(--color-graphite);
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule);
+  text-underline-offset: 5px;
+  text-decoration-thickness: 2px;
+}
+.link-quiet:active {
+  text-decoration-color: var(--color-trim);
+}
+}
