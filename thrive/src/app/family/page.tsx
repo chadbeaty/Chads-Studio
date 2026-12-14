@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { INTERESTS, type Interest } from "@/content/types";
+import { Fold, Folds } from "@/components/Fold";
 import { Shell } from "@/components/Shell";
 import { Sheet } from "@/components/Sheet";
 import { ageOn, formatAge, isValidDate, localToday } from "@/lib/age";
@@ -36,6 +37,13 @@ export default function Family() {
   const [confirmErase, setConfirmErase] = useState(false);
   const ent = entitlements();
   const router = useRouter();
+  const [openMaterials, setOpenMaterials] = useState(false);
+  useEffect(() => {
+    if (location.hash === "#materials") {
+      const t = setTimeout(() => setOpenMaterials(true), 0);
+      return () => clearTimeout(t);
+    }
+  }, []);
   if (!kids || !prefs) return <Shell>{null}</Shell>;
 
   return (
@@ -68,111 +76,88 @@ export default function Family() {
         )}
       </section>
 
-      <section className="mt-9" aria-labelledby="time">
-        <h2 id="time" className="t-section">
-          Time each day
-        </h2>
-        <p className="t-meta mt-1">Per child. Plans stay inside this, give or take a few minutes.</p>
-        <div className="mt-3 flex gap-2" role="radiogroup" aria-label="Minutes a day">
-          {([10, 15, 20, 30] as const).map((m) => (
-            <button key={m} role="radio" aria-checked={prefs.minutes === m} className="chip" onClick={() => setPrefs({ minutes: m })}>
-              {m} min
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section id="materials" className="mt-9 scroll-mt-20" aria-labelledby="mat">
-        <h2 id="mat" className="t-section">
-          Things we don&apos;t have
-        </h2>
-        <p className="t-meta mt-1">Tap anything you can&apos;t use right now. We&apos;ll leave out activities that need it.</p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {MATERIAL_TAGS.map((m) => {
-            const off = prefs.missing.includes(m);
-            return (
-              <button
-                key={m}
-                aria-pressed={off}
-                className={`chip ${off ? "line-through decoration-1" : ""}`}
-                onClick={() => setPrefs({ missing: off ? prefs.missing.filter((x) => x !== m) : [...prefs.missing, m] })}
-              >
-                {MATERIAL_NAME[m]}
+      <Folds className="mt-8">
+        <Fold title="Time each day" hint={`${prefs.minutes} minutes per child`}>
+          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Minutes a day">
+            {([10, 15, 20, 30] as const).map((m) => (
+              <button key={m} role="radio" aria-checked={prefs.minutes === m} className="chip" onClick={() => setPrefs({ minutes: m })}>
+                {m} min
               </button>
-            );
-          })}
-        </div>
-      </section>
-
-      {cloudEnabled ? <Account /> : <LocalOnly />}
-
-      <section className="mt-9" aria-labelledby="plan">
-        <h2 id="plan" className="t-section">
-          Your plan
-        </h2>
-        {ent.beta ? (
-          <p className="mt-2">
-            You&apos;re in the early-family beta, so everything is open: every child, the full library and roadmap. Later, Thrive will have a free version and Family Plus at {PRICES.monthly}/month or {PRICES.yearly}/year.
-          </p>
-        ) : (
-          <p className="mt-2">Free: one child and one activity a day. Family Plus: {PRICES.monthly}/month or {PRICES.yearly}/year.</p>
-        )}
-        {ent.beta && (
-          <div className="sheet mt-4 p-4">
-            <p className="font-semibold">Quick question for beta families</p>
-            {survey?.wouldPay ? (
-              <p className="mt-1 text-lead">Thanks. You said “{survey.wouldPay}”. You can change it below.</p>
-            ) : (
-              <p className="mt-1 text-lead">
-                If Thrive cost {PRICES.monthly}/month after the beta, would you keep it?
-              </p>
-            )}
-            <div className="mt-3 flex gap-2">
-              {(["yes", "maybe", "no"] as const).map((v) => (
-                <button key={v} aria-pressed={survey?.wouldPay === v} className="chip capitalize" onClick={() => answerSurvey(v)}>
-                  {v === "yes" ? "Yes" : v === "maybe" ? "Maybe" : "No"}
-                </button>
-              ))}
-            </div>
+            ))}
           </div>
-        )}
-      </section>
+        </Fold>
 
-      <section className="mt-9" aria-labelledby="about">
-        <h2 id="about" className="t-section">
-          About Thrive
-        </h2>
-        <ul className="mt-2 divide-y divide-rule border-y border-rule">
-          {[
-            ["/research", "How we choose activities"],
-            ["/privacy", "Privacy and your data"],
-          ].map(([href, label]) => (
-            <li key={href}>
-              <Link href={href} className="tap flex items-center justify-between py-3">
-                {label}
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-dust" aria-hidden>
-                  <path d="M9 5l7 7-7 7" />
-                </svg>
+        <Fold id="materials" open={openMaterials} title="Things we don't have" hint={prefs.missing.length ? `${prefs.missing.length} left out` : "Tap to leave things out"}>
+          <div className="flex flex-wrap gap-2">
+            {MATERIAL_TAGS.map((m) => {
+              const off = prefs.missing.includes(m);
+              return (
+                <button
+                  key={m}
+                  aria-pressed={off}
+                  className={`chip ${off ? "line-through decoration-1" : ""}`}
+                  onClick={() => setPrefs({ missing: off ? prefs.missing.filter((x) => x !== m) : [...prefs.missing, m] })}
+                >
+                  {MATERIAL_NAME[m]}
+                </button>
+              );
+            })}
+          </div>
+        </Fold>
+
+        <Fold title="Share with a partner">{cloudEnabled ? <Account /> : <LocalOnly />}</Fold>
+
+        <Fold title="Your plan" hint={ent.beta ? "Beta: everything is open" : "Free"}>
+          {ent.beta ? (
+            <p>
+              You&apos;re in the early-family beta, so everything is open. Later: a free version, and Family Plus at {PRICES.monthly}/month or {PRICES.yearly}/year.
+            </p>
+          ) : (
+            <p>Free: one child and one activity a day. Family Plus: {PRICES.monthly}/month or {PRICES.yearly}/year.</p>
+          )}
+        </Fold>
+
+        <Fold title="Research and privacy">
+          <ul className="space-y-2">
+            <li>
+              <Link href="/research" className="underline underline-offset-4">
+                How we choose activities
               </Link>
             </li>
-          ))}
-        </ul>
-        <p className="t-meta mt-4">Thrive is a parenting guide, not medical advice and not a screening or diagnostic tool. If you have concerns about your child&apos;s development, talk with your pediatrician.</p>
-      </section>
+            <li>
+              <Link href="/privacy" className="underline underline-offset-4">
+                Privacy and your data
+              </Link>
+            </li>
+          </ul>
+          <p className="t-meta mt-3">Thrive is a parenting guide, not medical advice or a diagnostic tool. For any concern about development, talk with your pediatrician.</p>
+        </Fold>
 
-      <section className="mt-9 border-t border-rule pt-5" aria-labelledby="data">
-        <h2 id="data" className="t-section">
-          Your data
-        </h2>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <button className="btn btn-quiet border border-rule" onClick={download}>
-            Download a copy
-          </button>
-          <button className="btn btn-quiet border border-rule text-[#9c3524]" onClick={() => setConfirmErase(true)}>
-            Erase everything on this phone
-          </button>
+        <Fold title="Your data">
+          <div className="flex flex-wrap gap-2">
+            <button className="btn btn-quiet" onClick={download}>
+              Download a copy
+            </button>
+            <button className="btn btn-quiet text-[#9c3524]" onClick={() => setConfirmErase(true)}>
+              Erase everything on this phone
+            </button>
+          </div>
+        </Fold>
+      </Folds>
+
+      {ent.beta && !survey?.wouldPay && (
+        <div className="sheet mt-8 p-4">
+          <p className="font-semibold">Quick beta question</p>
+          <p className="mt-1 text-lead">If Thrive cost {PRICES.monthly}/month after the beta, would you keep it?</p>
+          <div className="mt-3 flex gap-2">
+            {(["yes", "maybe", "no"] as const).map((v) => (
+              <button key={v} className="chip" onClick={() => answerSurvey(v)}>
+                {v === "yes" ? "Yes" : v === "maybe" ? "Maybe" : "No"}
+              </button>
+            ))}
+          </div>
         </div>
-      </section>
+      )}
 
       {editing && <ChildSheet child={editing === "new" ? null : editing} onClose={() => setEditing(null)} />}
       {confirmErase && (
@@ -210,11 +195,8 @@ function download() {
 
 function LocalOnly() {
   return (
-    <section className="mt-9" aria-labelledby="sharing">
-      <h2 id="sharing" className="t-section">
-        Sharing with a partner
-      </h2>
-      <p className="mt-2 text-lead">Right now everything stays on this phone. Family accounts, so two parents can share one plan, are switched on later in the beta.</p>
+    <section>
+      <p className="text-lead">Right now everything stays on this phone. Family accounts, so two parents can share one plan, are switched on later in the beta.</p>
     </section>
   );
 }
@@ -235,10 +217,7 @@ function Account() {
   }, []);
 
   return (
-    <section className="mt-9" aria-labelledby="sharing">
-      <h2 id="sharing" className="t-section">
-        Sharing with a partner
-      </h2>
+    <section>
       {email === undefined ? null : email === null ? (
         <>
           <p className="mt-2 text-lead">Sign in to keep your family&apos;s plan in step across two phones. Optional, and the app works fully without it.</p>
