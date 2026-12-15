@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-07T23:01:12.654Z",
+  "generatedAt": "2026-12-15T06:48:33.424Z",
   "sources": {
-    "Matched posts": "5 from SoftballFans",
+    "Matched posts": "6 from SoftballFans",
     "Last run scanned": "reddit: 0 posts, 0 comments; rss: 20 items; youtube: 1 skipped; imports: 0 files, 0 entries; reviews: 0 articles"
   },
   "families": {
@@ -74,6 +74,28 @@
         }
       ],
       "lastSeen": "2026-11-16T13:37:54.000Z"
+    },
+    "demarini-kingpin": {
+      "mentions": 1,
+      "recent90": 1,
+      "positive": 0,
+      "mixed": 1,
+      "negative": 0,
+      "score": 50,
+      "topics": {},
+      "sources": {
+        "SoftballFans": 1
+      },
+      "quotes": [
+        {
+          "text": "DeMarini. Looking for feedback on DeMarini Kingpin",
+          "tone": "mixed",
+          "source": "SoftballFans",
+          "url": "http://forums.softballfans.com/index.php?threads/demarini.1465552/",
+          "date": "2026-12-15T00:41:07.000Z"
+        }
+      ],
+      "lastSeen": "2026-12-15T00:41:07.000Z"
     }
   }
 }
