@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-16 — First deploy fixes
+- Shared-result preview image failed on Vercel (the image renderer can't draw a double border); drawn as two rules now, with a browser test that every preview image renders.
+- Link previews use the production address (`NEXT_PUBLIC_SITE_URL` on Vercel).
+- Deployed: https://off-the-record-ai-toolbox2.vercel.app
+
 ## 2026-12-16 — MVP
 - Deterministic game engine for What If?/Chaos (delayed consequences, wildcards, Off the Record leak/bury, ten
   character abilities, trait scaling, exclusive options, rival/ally relations) and for Conspiracy (actions, lab
