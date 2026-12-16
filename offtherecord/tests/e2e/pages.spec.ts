@@ -28,3 +28,11 @@ test("security headers are set and the API refuses when offline", async ({ reque
   const admin = await request.get("/api/admin/overview");
   expect(admin.status()).toBe(503);
 });
+
+test("link-preview images render", async ({ request }) => {
+  for (const path of ["/r/iran-endgame/accord/opengraph-image", "/icon", "/apple-icon"]) {
+    const res = await request.get(path);
+    expect(res.status(), path).toBe(200);
+    expect(res.headers()["content-type"], path).toContain("image/png");
+  }
+});

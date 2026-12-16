@@ -20,7 +20,8 @@ export default async function Image({ params }: { params: Promise<{ scenario: st
             <span>OFF THE RECORD</span>
             <span>SATIRE · NOT REAL NEWS</span>
           </div>
-          <div style={{ display: "flex", fontSize: 54, fontStyle: "italic", fontWeight: 800, marginTop: 6, borderBottom: "6px double #17140f", paddingBottom: 8 }}>The Morning Record</div>
+          <div style={{ display: "flex", fontSize: 54, fontStyle: "italic", fontWeight: 800, marginTop: 6, borderBottom: "2px solid #17140f", paddingBottom: 8 }}>The Morning Record</div>
+          <div style={{ display: "flex", height: 2, marginTop: 3, background: "#17140f" }} />
           <div style={{ display: "flex", fontSize: splash.length > 60 ? 54 : 66, fontWeight: 900, lineHeight: 1.02, marginTop: 26, textTransform: "uppercase" }}>{splash}</div>
           <div style={{ display: "flex", marginTop: "auto", justifyContent: "space-between", alignItems: "flex-end" }}>
             <div style={{ display: "flex", flexDirection: "column" }}>
