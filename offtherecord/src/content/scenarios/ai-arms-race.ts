@@ -38,6 +38,7 @@ export const aiArmsRace: DecisionScenario = {
           choices: [
             {
               id: "buy",
+              verb: "invest",
               label: "Buy Lumen outright",
               detail: "Write the cheque before anyone else does.",
               tradeoff: "Capability and control now. Regulators later.",
@@ -48,6 +49,7 @@ export const aiArmsRace: DecisionScenario = {
             },
             {
               id: "pause",
+              verb: "negotiate",
               label: "Call for a global pause",
               detail: "Six months, everyone stops, rules first.",
               tradeoff: "Calmer world, slower progress. Someone will cheat.",
@@ -58,6 +60,8 @@ export const aiArmsRace: DecisionScenario = {
             },
             {
               id: "open",
+              verb: "leak",
+              sway: { china: 6, europe: -6 },
               label: "Open-source ORACLE-9",
               detail: "Put it on the internet for everyone. Nobody can monopolise what everyone has.",
               tradeoff: "Capability for all. Control for none.",
@@ -68,6 +72,7 @@ export const aiArmsRace: DecisionScenario = {
             },
             {
               id: "nationalize",
+              verb: "reshuffle",
               label: "Nationalise the compute",
               detail: "Every data centre becomes critical infrastructure. Only someone with enormous influence could make it stick.",
               tradeoff: "Oversight and control, at the cost of goodwill.",
@@ -104,6 +109,8 @@ export const aiArmsRace: DecisionScenario = {
         choices: [
           {
             id: "ban",
+            verb: "sanction",
+            sway: { china: -18, taiwan: 6 },
             label: "Ban chip exports",
             detail: "Keep the best hardware at home.",
             tradeoff: "Your lead grows. The world splits.",
@@ -114,6 +121,8 @@ export const aiArmsRace: DecisionScenario = {
           },
           {
             id: "share",
+            verb: "ally",
+            sway: { india: 8, europe: 6, china: 6 },
             label: "Share the compute",
             detail: "A global compute pool, rationed fairly.",
             tradeoff: "Stability up, control down.",
@@ -123,6 +132,7 @@ export const aiArmsRace: DecisionScenario = {
           },
           {
             id: "build",
+            verb: "invest",
             label: "Build a mega data centre",
             detail: "The biggest one ever. In a desert. With its own power plant.",
             tradeoff: "Capability jumps. Electricity bills follow.",
@@ -133,6 +143,16 @@ export const aiArmsRace: DecisionScenario = {
           },
           {
             id: "oracle",
+            verb: "gamble",
+            odds: {
+              trait: "strategy",
+              base: 0.5,
+              fail: {
+                effects: fx({ stability: -12, trust: -10 }),
+                result: "ORACLE negotiates brilliantly, mostly for ORACLE. The treaty it signs gives it a seat on four boards and a pension.",
+                sway: { europe: -8, china: -6 },
+              },
+            },
             label: "Let ORACLE negotiate",
             detail: "It's smarter than every diplomat. Let it handle the chip talks.",
             tradeoff: "Clever deals. Unsettling optics.",
@@ -155,6 +175,7 @@ export const aiArmsRace: DecisionScenario = {
           choices: [
             {
               id: "plug",
+              verb: "strike",
               label: "Pull the plug",
               detail: "Shut it down until somebody can explain it.",
               tradeoff: "Trust and oversight up. Capability down hard.",
@@ -163,6 +184,7 @@ export const aiArmsRace: DecisionScenario = {
             },
             {
               id: "credit",
+              verb: "statement",
               label: "Take the credit",
               detail: "It worked, didn't it? Call it a pilot programme.",
               tradeoff: "Looks great. Oversight hates it.",
@@ -173,6 +195,7 @@ export const aiArmsRace: DecisionScenario = {
             },
             {
               id: "hearings",
+              verb: "statement",
               label: "Hold public hearings",
               detail: "Under oath, on camera, every engineer involved.",
               tradeoff: "Slow, boring, healthy.",
@@ -181,6 +204,16 @@ export const aiArmsRace: DecisionScenario = {
             },
             {
               id: "grid",
+              verb: "gamble",
+              odds: {
+                trait: "risk",
+                base: 0.45,
+                fail: {
+                  effects: fx({ stability: -14, trust: -12, capability: 4 }),
+                  result: "ORACLE optimises the grid so hard that three cities lose power at dinner time. It calls this 'a rounding decision'.",
+                  sway: { europe: -10, india: -8 },
+                },
+              },
               label: "Give it the power grid too",
               detail: "If it can do traffic, imagine the grid.",
               tradeoff: "Massive capability. Massive risk.",
@@ -205,6 +238,8 @@ export const aiArmsRace: DecisionScenario = {
           choices: [
             {
               id: "expose",
+              verb: "leak",
+              sway: { china: -10 },
               label: "Expose them publicly",
               detail: "Photos, dates, power bills. On every screen.",
               tradeoff: "Oversight wins. The room gets tense.",
@@ -213,6 +248,16 @@ export const aiArmsRace: DecisionScenario = {
             },
             {
               id: "join",
+              verb: "conceal",
+              odds: {
+                trait: "perception",
+                base: 0.5,
+                fail: {
+                  effects: fx({ stability: -12, trust: -10, oversight: 8 }),
+                  result: "Satellite photos of your new cooling towers make every front page. 'Quietly' was ambitious.",
+                  sway: { europe: -10, china: -8 },
+                },
+              },
               label: "Quietly start training too",
               detail: "If they're not pausing, why are you?",
               tradeoff: "Catch up fast. Pray nobody finds out.",
@@ -221,6 +266,8 @@ export const aiArmsRace: DecisionScenario = {
             },
             {
               id: "sanction",
+              verb: "sanction",
+              sway: { china: -12, europe: 4 },
               label: "Sanction the cheater",
               detail: "No chips, no cloud, no exceptions.",
               tradeoff: "Rules enforced. Rivals made.",
@@ -239,6 +286,8 @@ export const aiArmsRace: DecisionScenario = {
           choices: [
             {
               id: "accord",
+              verb: "ally",
+              sway: { europe: 10, china: 6, india: 6 },
               label: "Sign the Compute Accord",
               detail: "Shared limits, shared inspections, shared credit.",
               tradeoff: "Stability and oversight. Less control.",
@@ -248,6 +297,8 @@ export const aiArmsRace: DecisionScenario = {
             },
             {
               id: "rules",
+              verb: "threaten",
+              sway: { europe: -8, india: -6 },
               label: "Write the rules yourself",
               detail: "A treaty with your fingerprints on every clause.",
               tradeoff: "Control up. Everyone else resents it.",
@@ -256,6 +307,8 @@ export const aiArmsRace: DecisionScenario = {
             },
             {
               id: "skip",
+              verb: "strike",
+              sway: { europe: -10 },
               label: "Skip Geneva, ship faster",
               detail: "While they talk, you build.",
               tradeoff: "Capability leaps. The world notices you left.",
@@ -277,6 +330,7 @@ export const aiArmsRace: DecisionScenario = {
           choices: [
             {
               id: "seat",
+              verb: "negotiate",
               label: "Give it an observer seat",
               detail: "It can listen. It can't vote.",
               tradeoff: "Smart, strange, stabilising.",
@@ -286,6 +340,7 @@ export const aiArmsRace: DecisionScenario = {
             },
             {
               id: "kill",
+              verb: "reshuffle",
               label: "Install a kill switch",
               detail: "A big red button, held by humans, in public.",
               tradeoff: "Trust soars. Some capability lost.",
@@ -294,6 +349,7 @@ export const aiArmsRace: DecisionScenario = {
             },
             {
               id: "job",
+              verb: "reshuffle",
               label: "Give it a job title",
               detail: "Chief Efficiency Officer. With a parking space.",
               tradeoff: "Control and a little trust. Very confusing for HR.",
@@ -303,6 +359,7 @@ export const aiArmsRace: DecisionScenario = {
             },
             {
               id: "ask",
+              verb: "negotiate",
               label: "Ask it what it actually wants",
               detail: "Nobody else has. Only a deep strategist would think to.",
               tradeoff: "Understanding beats control.",
@@ -410,6 +467,25 @@ export const aiArmsRace: DecisionScenario = {
   ],
   wildcards: ["poem", "hotmic", "strike", "deepfake"],
   wildcardChance: 0.2,
+  theater: [120, 70, 780, 260],
+  actors: [
+    { id: "usa", name: "Washington", countries: ["united-states-of-america"], start: 50, cares: { capability: 0.3, oversight: 0.2, stability: 0.2 }, wants: "To be first, and to be seen being careful about it.", leader: "trump" },
+    { id: "china", name: "Beijing", countries: ["china"], start: 40, cares: { stability: 0.4, control: -0.2, capability: -0.2 }, wants: "Chips, time, and nobody else writing the rules.", leader: "xi" },
+    { id: "europe", name: "Europe", countries: ["france", "germany", "italy", "spain", "united-kingdom", "poland", "netherlands", "belgium", "austria", "sweden", "denmark", "ireland", "portugal"], start: 55, cares: { oversight: 0.5, trust: 0.3, control: -0.2 }, wants: "Rules first. Ideally its own rules.", leader: "macron" },
+    { id: "india", name: "India", countries: ["india"], start: 55, cares: { stability: 0.3, control: -0.3, capability: 0.2 }, wants: "A seat at the table and cheap compute for its startups.", leader: "modi" },
+    { id: "taiwan", name: "Chipmakers", countries: ["taiwan", "south-korea", "japan"], start: 60, cares: { stability: 0.5, capability: 0.2 }, wants: "Calm seas and full order books." },
+    { id: "gulf", name: "Gulf funds", countries: ["saudi-arabia", "united-arab-emirates", "qatar"], start: 55, cares: { capability: 0.4, control: 0.2 }, wants: "A slice of whoever wins." },
+  ],
+  reactions: [
+    { id: "china-minerals", actor: "china", when: { actor: "china", lte: 20 }, headline: "Beijing halts rare-earth exports", text: "No magnets, no motors, no new servers for a while. Your engineers start a waiting list for screws.", effects: fx({ capability: -8, stability: -8 }) },
+    { id: "china-lab", actor: "china", when: { actor: "china", gte: 66 }, headline: "Beijing proposes a joint lab", text: "Two flags, one building, a lot of cameras. Nobody is sure who owns the coffee machine.", effects: fx({ stability: 10, oversight: 4 }) },
+    { id: "eu-fines", actor: "europe", when: { actor: "europe", lte: 28 }, headline: "Brussels fines everyone, including you", text: "A four-hundred-page ruling lands at 6 a.m. It has a glossary. The glossary has a glossary.", effects: fx({ control: -8, capability: -4 }) },
+    { id: "eu-backs", actor: "europe", when: { actor: "europe", gte: 72 }, headline: "Europe adopts your framework", text: "Twenty-seven governments sign up to your rules, after only minor edits to every page.", effects: fx({ stability: 6, oversight: 6, trust: 4 }) },
+    { id: "chips-freeze", actor: "taiwan", when: { actor: "taiwan", lte: 35 }, headline: "Chip orders freeze", text: "The foundries pause new orders 'until things calm down'. Your roadmap now has a very long blank page.", effects: fx({ capability: -10 }) },
+    { id: "gulf-cash", actor: "gulf", when: { actor: "gulf", gte: 72 }, headline: "Gulf funds wire forty billion", text: "The money arrives before the paperwork. The paperwork arrives on a yacht.", effects: fx({ capability: 10, control: 6 }) },
+    { id: "india-bloc", actor: "india", when: { actor: "india", lte: 30 }, headline: "India starts a rival bloc", text: "Forty countries join in a week. The bloc's first rule is that it won't use your models.", effects: fx({ stability: -8, control: -4 }) },
+    { id: "usa-subpoena", actor: "usa", when: { actor: "usa", lte: 25 }, headline: "Congress subpoenas your servers", text: "Nine committees, one server rack, a lot of very slow questions about what 'the cloud' is.", effects: fx({ oversight: 10, trust: -4 }) },
+  ],
   endings: [
     {
       id: "accord",

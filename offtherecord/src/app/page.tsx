@@ -4,12 +4,23 @@ import { useEffect, useState } from "react";
 import { ModeArt, Wordmark } from "@/components/Art";
 import { Portrait } from "@/components/Portrait";
 import { Shell } from "@/components/Shell";
+import { WorldMap, type Hotspot } from "@/components/game/WorldMap";
 import { Button, MODE_LINE, MODE_NAME, Rule } from "@/components/ui";
 import type { Mode } from "@/engine/types";
 import { track } from "@/lib/analytics";
 import { useLibrary } from "@/lib/library";
 import { levelFor, streak, xpFor } from "@/lib/progress";
 import { useHydrated, useSave } from "@/lib/store";
+
+// Decorative pings on the title screen: where the scenarios in the library are set. Not real events.
+const HOTSPOTS: Hotspot[] = [
+  { id: "a", country: "iran", kind: "event" },
+  { id: "b", country: "brazil", kind: "fire" },
+  { id: "c", country: "india", kind: "event" },
+  { id: "d", country: "united-states-of-america", kind: "you" },
+  { id: "e", country: "nigeria", kind: "fire" },
+  { id: "f", country: "japan", kind: "event" },
+];
 
 function Countdown() {
   const [now, setNow] = useState<number | null>(null);
@@ -49,27 +60,38 @@ export default function Home() {
 
   return (
     <Shell>
-      {/* Masthead */}
-      <section className="rise pt-8 pb-6">
-        <div className="mb-3 flex items-center gap-3 text-[0.72rem] font-semibold tracking-[0.2em] text-dim">
-          <span>LATE EDITION</span>
-          <span className="h-px flex-1 bg-line" />
-          <span>{daily.day}</span>
+      {/* Title screen */}
+      <section className="relative -mx-4 flex h-[64dvh] min-h-[430px] flex-col justify-end overflow-hidden md:mx-0 md:rounded-b-[10px]">
+        <div className="pointer-events-none absolute inset-0 opacity-75">
+          <WorldMap view={[0, 40, 1000, 440]} labels={false} hotspots={HOTSPOTS} className="h-full" />
         </div>
-        <h1>
-          <Wordmark size="lg" />
-        </h1>
-        <p className="display mt-4 max-w-md text-[1.35rem] leading-snug text-paper-2 italic">Change the decision. Rewrite the world. Discover what happens next.</p>
-        {firstTime && (
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <Button href="/play/leader-swap">Play your first game · 3 min</Button>
-            <span className="text-sm text-dim">No sign-up. Satire, not news.</span>
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(15_14_12/0.5)_0%,rgb(15_14_12/0)_35%,rgb(15_14_12/0.8)_68%,#0f0e0c_100%)]" />
+        <div className="rise relative px-5 pb-6">
+          <h1>
+            <Wordmark size="lg" />
+          </h1>
+          <p className="display mt-3 max-w-md text-[1.25rem] leading-snug text-paper-2 italic">Change one decision. Swerve the world.</p>
+          <div className="mt-5 grid gap-2 sm:flex sm:items-center">
+            {hydrated && current && save.current ? (
+              <Button href={`/play/${current.id}${save.current.daily ? "?daily=1" : ""}`} className="min-h-14 text-[1.05rem] uppercase">
+                Continue · {current.title}
+              </Button>
+            ) : (
+              <Button href={firstTime ? "/play/leader-swap" : `/play/${daily.scenario}?daily=1`} className="min-h-14 text-[1.05rem] uppercase">
+                {firstTime ? "Play · 3 minutes" : playedToday ? "Replay today's crisis" : "Play today's crisis"}
+              </Button>
+            )}
+            <span className="flex flex-wrap gap-2 text-[0.72rem] font-bold">
+              <span className="rounded-full border border-line bg-black/70 px-2.5 py-1">{hydrated ? level.name.toUpperCase() : "ROOKIE"}</span>
+              {hydrated && st > 0 && <span className="rounded-full border border-amber/60 bg-black/70 px-2.5 py-1 text-amber">{st}-DAY STREAK</span>}
+              <span className="rounded-full border border-line bg-black/70 px-2.5 py-1 text-dim">NO SIGN-UP · SATIRE</span>
+            </span>
           </div>
-        )}
+        </div>
       </section>
 
       {/* Today's crisis: the front page */}
-      <section aria-labelledby="daily" className="rise" style={{ animationDelay: "80ms" }}>
+      <section aria-labelledby="daily" className="rise mt-2" style={{ animationDelay: "80ms" }}>
         <Link href={`/play/${daily.scenario}?daily=1`} className="paper group relative block overflow-hidden rounded-[4px] shadow-[0_30px_60px_-30px_rgb(0_0_0/0.9)]" onClick={() => track("daily_play", { scenario: daily.scenario })}>
           <div className="flex items-center justify-between border-b-2 border-ink px-4 py-2">
             <span className="display text-lg font-bold italic">The Morning Record</span>
@@ -103,19 +125,6 @@ export default function Home() {
           </div>
         </Link>
       </section>
-
-      {/* Continue */}
-      {hydrated && current && save.current && (
-        <section className="rise mt-5" style={{ animationDelay: "120ms" }}>
-          <Link href={`/play/${current.id}${save.current.daily ? "?daily=1" : ""}`} className="flex items-center justify-between gap-3 rounded-[6px] border border-line bg-panel px-4 py-3.5 hover:border-paper-2">
-            <span>
-              <span className="kicker block">Continue playing</span>
-              <span className="display text-lg font-semibold">{current.title}</span>
-            </span>
-            <span className="text-2xl text-tally">→</span>
-          </Link>
-        </section>
-      )}
 
       {/* Modes */}
       <section aria-labelledby="modes" className="mt-10">
@@ -185,7 +194,7 @@ export default function Home() {
           );
         })()}
         <p className="mt-6 text-[0.72rem] leading-relaxed text-dim">
-          Off the Record is satire and fiction. Real public figures appear as fictionalised characters in clearly labelled hypotheticals. Nothing here is news, a prediction or a real statement. Conspiracy cases use invented people and evidence only. <Link href="/about" className="underline">About</Link>
+          WorldSwerve is satire and fiction. Real public figures appear as fictionalised characters in clearly labelled hypotheticals. Nothing here is news, a prediction or a real statement. Conspiracy cases use invented people and evidence only. <Link href="/about" className="underline">About</Link>
         </p>
       </section>
     </Shell>

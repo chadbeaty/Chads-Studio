@@ -78,7 +78,18 @@ function Outfit({ outfit, tone }: { outfit: Look["outfit"]; tone: string }) {
   }
 }
 
-export function Portrait({ look, size = 120, label, className = "" }: { look: Look; size?: number; label: string; className?: string }) {
+export type Mood = "calm" | "pleased" | "angry" | "worried" | "smug";
+
+/** Expression marks: brows, eyes and mouth in ink. Generic shapes, not anyone's features. */
+const FACE: Record<Mood, string> = {
+  calm: "M47 54 h8 M65 54 h8 M49 60.5 h5 M66 60.5 h5 M54 75.5 h12",
+  pleased: "M47 52.5 q4 -2 8 0 M65 52.5 q4 -2 8 0 M48.5 61 q2.75 -2.6 5.5 0 M66 61 q2.75 -2.6 5.5 0 M52 72.5 q8 7 16 0",
+  angry: "M46 51.5 l9.5 3.8 M74 51.5 l-9.5 3.8 M49 60.5 h5 M66 60.5 h5 M53 77.5 q7 -5 14 0",
+  worried: "M47 55.5 l8.5 -3.2 M73 55.5 l-8.5 -3.2 M49.5 60.5 a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 -3.2 0 M67 60.5 a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 -3.2 0 M53 76.5 q3.5 -2.4 7 0 q3.5 2.4 7 0",
+  smug: "M47 54 h8 M65 51.5 q4 -1.5 8 1 M49 60.5 h5 M66 60.5 h5 M53 75 q8 2.5 14 -3",
+};
+
+export function Portrait({ look, size = 120, label, className = "", mood }: { look: Look; size?: number; label: string; className?: string; mood?: Mood }) {
   const id = `p-${look.hair}-${look.outfit}-${look.tone.slice(1)}`;
   return (
     <svg viewBox="0 0 120 150" width={size} height={(size * 150) / 120} role="img" aria-label={label} className={className}>
@@ -110,6 +121,7 @@ export function Portrait({ look, size = 120, label, className = "" }: { look: Lo
       {look.beard === "full-white" && <path d="M40 66 C42 92 52 96 60 96 C68 96 78 92 80 66 C74 78 68 80 60 80 C52 80 46 78 40 66Z" fill="#f4f1ea" />}
       {look.beard === "stubble" && <path d="M41 70 C44 88 52 92 60 92 C68 92 76 88 79 70 C74 80 68 82 60 82 C52 82 46 80 41 70Z" fill={`url(#${id}-dots)`} opacity="0.9" />}
       <path d={HAIR[look.hair].d} fill={HAIR[look.hair].fill} />
+      {mood && <path key={mood} d={FACE[mood]} fill="none" stroke="#17140f" strokeWidth="1.9" strokeLinecap="round" className="face" />}
       {look.glasses && (
         <g fill="none" stroke="#17140f" strokeWidth="1.6">
           <rect x="45" y="56" width="12" height="8" rx="2" />

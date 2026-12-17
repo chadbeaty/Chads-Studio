@@ -7,17 +7,20 @@ for engine/content/database tests, Playwright for phone tests. No paid APIs, no 
 ## Layout
 ```
 src/engine/        pure game logic, no React: types, rng, cond, sim (What If?/Chaos), case (Conspiracy), validate
-src/content/       characters and the 8 scenarios as plain data; fx() helper; satire/fiction disclaimers
+src/content/       characters and the 8 scenarios as plain data; fx() helper; satire/fiction disclaimers;
+                   world-map.ts (generated country outlines, public domain Natural Earth 110m)
 src/lib/           device save (store), progress (XP, levels, achievements, streak), daily rotation, analytics,
                    account (optional sign-in), builder (player scenarios), moderation, verify (server score check),
                    library (built-in + published content)
 src/lib/server/    server-only: service-role client, caller/role checks, rate limits, content loader
-src/components/    Shell, UI kit, Portrait, Art, FrontPage (+ share PNG), Report, game/* (CharacterPicker,
-                   DecisionGame, CaseGame, Results)
+src/components/    Shell, UI kit, Portrait, Art, FrontPage (+ share PNG), Report, game/* (ColdOpen,
+                   CharacterPicker, DecisionGame, WorldMap, CaseGame, Recap, Results, verbs)
+src/lib/sfx.ts     sound effects synthesised with Web Audio (no audio files)
 src/app/           pages and /api routes
 supabase/          migrations + a local Supabase stand-in for tests
 tests/unit, tests/db, tests/e2e
 scripts/balance.ts ending/score distribution report
+scripts/build-map.ts regenerates src/content/world-map.ts (dev dependencies: world-atlas, topojson-client, d3-geo)
 ```
 
 ## Data flow

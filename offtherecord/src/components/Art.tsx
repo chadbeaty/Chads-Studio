@@ -4,10 +4,16 @@ import type { Mode } from "@/engine/types";
 export function Wordmark({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
   const big = { sm: "text-[1.35rem]", md: "text-[2rem]", lg: "text-[3.4rem] sm:text-[4.6rem]" }[size];
   return (
-    <span className="inline-flex flex-col leading-none">
-      <span className={`display italic ${big} font-semibold tracking-[-0.02em]`}>
-        Off the <span className="relative">Record<span className="absolute -right-3 top-[0.12em] inline-block h-[0.2em] w-[0.2em] rounded-full bg-tally shadow-[0_0_12px_rgb(255_58_46/0.8)]" /></span>
+    <span className="inline-flex flex-col leading-none" aria-label="WorldSwerve">
+      <span className={`display ${big} font-black tracking-[-0.03em]`} aria-hidden>
+        World<span className="italic text-tally">Swerve</span>
       </span>
+      {/* the course the world was on, and where it went instead */}
+      <svg viewBox="0 0 120 10" className="mt-[0.12em] h-[0.28em] w-full" preserveAspectRatio="none" aria-hidden>
+        <path d="M1 5 H52" stroke="#a89f8c" strokeWidth="1.4" strokeDasharray="3 3" fill="none" />
+        <path d="M52 5 C68 5 70 9 84 8 S104 2 112 2" stroke="#ff3a2e" strokeWidth="2" fill="none" strokeLinecap="round" />
+        <path d="M108 0 L117 2 L110 6" stroke="#ff3a2e" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
     </span>
   );
 }

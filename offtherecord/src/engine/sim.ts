@@ -6,10 +6,21 @@ import { test, type CondContext } from "./cond";
 import { pick, roll } from "./rng";
 import type { Character, Choice, DecisionScenario, Effect, Ending, GameEvent, StatDef } from "./types";
 
+/** The move the engine records when a Chaos countdown runs out. */
+export const FREEZE = "__freeze";
+
 export interface Move {
   choice: string;
   offRecord?: boolean;
   ability?: boolean;
+  /** Intel was spent on this decision before choosing. */
+  intel?: boolean;
+}
+
+/** How a map actor's stance moved. */
+export interface Swing {
+  actor: string;
+  delta: number;
 }
 
 export interface Applied {
@@ -19,13 +30,21 @@ export interface Applied {
 }
 
 export interface LogEntry {
-  kind: "choice" | "event" | "wildcard" | "leak" | "buried" | "ability";
+  kind: "choice" | "event" | "wildcard" | "leak" | "buried" | "ability" | "reaction" | "fire" | "freeze";
   round: number;
   origin: string; // "roundId.choiceId" that caused it, or the event id
   id: string;
   headline: string;
   text: string;
   applied: Applied[];
+  swings?: Swing[];
+  /** Map actor behind it (reactions, some events). */
+  actor?: string;
+  /** For risky moves: the shown chance and whether it came off. */
+  roll?: { chance: number; won: boolean };
+  /** Fires this entry lit or put out. */
+  lit?: string;
+  doused?: string[];
   butterfly?: boolean;
   /** Off-the-record effects held back from public stats. */
   hidden?: Effect[];
@@ -58,6 +77,16 @@ export interface SimState {
   wildUsed: string[];
   absurd: number;
   secret: string | null;
+  /** Map actors' stance toward the player, 0–100. */
+  actors: Record<string, number>;
+  /** Fires (event ids) still burning, and the ones put out. */
+  fires: string[];
+  doused: string[];
+  /** Intel left to spend, and the rounds it was spent on. */
+  intel: number;
+  intelRounds: number[];
+  /** Reactions that already happened (each fires once). */
+  reacted: string[];
 }
 
 export interface Ctx {
@@ -98,6 +127,8 @@ function condCtx(ctx: Ctx, s: SimState): CondContext {
     relation: relationOf(m, ctx.characters[s.counterpart]),
     leaked: s.leaked,
     wildcards: s.wildcards,
+    actors: s.actors,
+    fires: s.fires,
   };
 }
 
@@ -112,7 +143,11 @@ export function start(ctx: Ctx, characterId: string, seed: number): SimState {
   const stats: Record<string, number> = {};
   for (const d of scenario.stats) stats[d.key] = d.start;
   const secret = scenario.secrets?.length ? pick(seed, "secret", scenario.secrets).id : null;
-  return {
+  const m = ctx.characters[characterId];
+  const actors: Record<string, number> = {};
+  // A side the player is running isn't on the board as someone to win over.
+  for (const a of scenario.actors ?? []) if (!a.countries.every((c) => m?.home?.includes(c))) actors[a.id] = a.start;
+  const s: SimState = {
     scenario: scenario.id,
     character: characterId,
     counterpart: counterpartFor(scenario, characterId),
@@ -133,7 +168,27 @@ export function start(ctx: Ctx, characterId: string, seed: number): SimState {
     wildUsed: [],
     absurd: 0,
     secret,
+    actors,
+    fires: [],
+    doused: [],
+    intel: intelFor(m),
+    intelRounds: [],
+    reacted: [],
   };
+  for (const f of scenario.fires ?? []) fireEvent(ctx, s, f, "start", "event");
+  return s;
+}
+
+/** Intel tokens for a run: two, three for strong strategists. */
+export function intelFor(m: Character | undefined): number {
+  return 2 + ((m?.traits.strategy ?? 0) >= 75 ? 1 : 0);
+}
+
+/** Chance (0–1) that a risky option comes off for this character. Shown to the player before choosing. */
+export function chanceOf(ctx: Ctx, s: SimState, c: Choice): number | undefined {
+  if (!c.odds) return undefined;
+  const t = me(ctx, s).traits[c.odds.trait];
+  return Math.max(0.1, Math.min(0.9, c.odds.base + (t - 50) / 100));
 }
 
 export const isOver = (ctx: Ctx, s: SimState) => s.round >= ctx.scenario.rounds.length;
@@ -145,8 +200,12 @@ export interface ChoiceView {
   available: boolean;
   exclusive: boolean; // unlocked by this character's traits or identity
   lockedReason?: string;
-  /** Only filled after Foresight: the hidden delayed consequences of this option. */
+  /** Only filled after Foresight or intel: the hidden delayed consequences of this option. */
   foresight?: string[];
+  /** For risky moves: the chance it comes off. */
+  chance?: number;
+  /** Fires this move puts out, by label. */
+  douses?: string[];
 }
 
 export function currentBeat(ctx: Ctx, s: SimState) {
@@ -156,7 +215,9 @@ export function currentBeat(ctx: Ctx, s: SimState) {
   const beat = round.beats.find((b) => test(b.when, cc)) ?? round.beats[round.beats.length - 1];
   const choices: ChoiceView[] = beat.choices.map((choice) => {
     const available = test(choice.requires, cc);
-    const v: ChoiceView = { choice, available, exclusive: Boolean(choice.requires) && available };
+    const v: ChoiceView = { choice, available, exclusive: Boolean(choice.requires) && available, chance: chanceOf(ctx, s, choice) };
+    const out = (choice.douse ?? []).filter((f) => s.fires.includes(f));
+    if (out.length) v.douses = out.map((f) => ctx.scenario.events.find((e) => e.id === f)?.fire?.label ?? f);
     if (!available) v.lockedReason = choice.lockedReason ?? "Not available to this character";
     if (s.foresightRound === s.round) {
       v.foresight = (choice.schedule ?? []).map((sc) => {
@@ -189,6 +250,26 @@ function apply(ctx: Ctx, s: SimState, effects: Effect[]): Applied[] {
     if (after !== before) {
       out.push({ stat: e.stat, delta: after - before, impact: (quality(d, after) - quality(d, before)) * d.weight });
     }
+  }
+  return out;
+}
+
+/** Moves map actors' stance: each reacts to the stat changes it cares about, plus any direct sway. */
+/** The map actors in play for this run (the player's own side is left out). */
+export function actorsIn(ctx: Ctx, s: SimState) {
+  const home = ctx.characters[s.character]?.home ?? [];
+  return (ctx.scenario.actors ?? []).filter((a) => a.id in s.actors).map((a) => ({ ...a, countries: a.countries.filter((c) => !home.includes(c)) }));
+}
+
+function swayActors(ctx: Ctx, s: SimState, applied: Applied[], direct?: Record<string, number>): Swing[] {
+  const out: Swing[] = [];
+  for (const a of actorsIn(ctx, s)) {
+    let d = direct?.[a.id] ?? 0;
+    for (const x of applied) d += (a.cares[x.stat] ?? 0) * x.delta;
+    const before = s.actors[a.id] ?? a.start;
+    const after = clamp(before + d);
+    s.actors[a.id] = after;
+    if (after !== before) out.push({ actor: a.id, delta: after - before });
   }
   return out;
 }
@@ -232,7 +313,10 @@ function fireEvent(ctx: Ctx, s: SimState, id: string, origin: string, kind: LogE
   if (!ev) throw new EngineError(`Unknown event ${id}`);
   if (!test(ev.when, condCtx(ctx, s))) return;
   const applied = apply(ctx, s, ev.effects);
+  const swings = swayActors(ctx, s, applied, ev.sway);
   for (const f of ev.flags ?? []) if (!s.flags.includes(f)) s.flags.push(f);
+  const lit = ev.fire && !s.fires.includes(id) && !s.doused.includes(id) ? id : undefined;
+  if (lit) s.fires.push(lit);
   if (kind === "wildcard") {
     s.wildcards++;
     s.wildUsed.push(id);
@@ -246,8 +330,32 @@ function fireEvent(ctx: Ctx, s: SimState, id: string, origin: string, kind: LogE
     headline: fill(ev.headline, ctx, s),
     text: eventText(ctx, s, ev),
     applied,
+    swings,
+    actor: ev.actor,
+    lit,
     butterfly: ev.butterfly,
   });
+}
+
+/** Every fire still burning costs its penalty again, before anything else happens between decisions. */
+function burn(ctx: Ctx, s: SimState) {
+  for (const id of s.fires) {
+    const ev = ctx.scenario.events.find((e) => e.id === id);
+    if (!ev?.fire) continue;
+    const applied = apply(ctx, s, ev.fire.penalty);
+    s.log.push({ kind: "fire", round: s.round, origin: id, id, headline: ev.fire.label, text: "Still burning.", applied, swings: swayActors(ctx, s, applied) });
+  }
+}
+
+/** Actors act on their own: the first reaction whose moment has come, once each. */
+function react(ctx: Ctx, s: SimState) {
+  const cc = condCtx(ctx, s);
+  const r = (ctx.scenario.reactions ?? []).find((x) => !s.reacted.includes(x.id) && test(x.when, cc));
+  if (!r) return;
+  s.reacted.push(r.id);
+  const applied = apply(ctx, s, r.effects);
+  for (const f of r.flags ?? []) if (!s.flags.includes(f)) s.flags.push(f);
+  s.log.push({ kind: "reaction", round: s.round, origin: `react:${r.id}`, id: r.id, headline: fill(r.headline, ctx, s), text: fill(r.text, ctx, s), applied, swings: swayActors(ctx, s, applied, r.sway), actor: r.actor });
 }
 
 function leakCheck(ctx: Ctx, s: SimState) {
@@ -266,7 +374,8 @@ function leakCheck(ctx: Ctx, s: SimState) {
     for (const d of ctx.scenario.stats.filter((x) => x.tags?.includes("public"))) {
       effects.push({ stat: d.key, delta: d.good === "low" ? 8 : -8 });
     }
-    s.log.push({ kind: "leak", round: s.round, origin: stash.origin, id: "leak", ...LEAK, text: LEAK.body, applied: apply(ctx, s, effects), butterfly: true });
+    const applied = apply(ctx, s, effects);
+    s.log.push({ kind: "leak", round: s.round, origin: stash.origin, id: "leak", ...LEAK, text: LEAK.body, applied, swings: swayActors(ctx, s, applied), butterfly: true });
   } else {
     if (!s.flags.includes("buried")) s.flags.push("buried");
     s.log.push({ kind: "buried", round: s.round, origin: stash.origin, id: "buried", ...BURIED, text: BURIED.body, applied: [] });
@@ -287,12 +396,14 @@ function rollWildcard(ctx: Ctx, s: SimState, key: string, force: boolean) {
 /** Runs whatever happens between decisions: delayed consequences, leaks, then maybe a wildcard. */
 function gap(ctx: Ctx, s: SimState) {
   const last = s.round >= ctx.scenario.rounds.length;
+  burn(ctx, s);
   const due = s.queue.filter((q) => q.at <= s.round || last);
   s.queue = s.queue.filter((q) => !due.includes(q));
   for (const q of due) {
     if (q.event === "__leak") leakCheck(ctx, s);
     else fireEvent(ctx, s, q.event, q.origin, "event");
   }
+  react(ctx, s);
   if (!last) rollWildcard(ctx, s, String(s.round), false);
 }
 
@@ -308,6 +419,38 @@ export function useForesight(ctx: Ctx, s0: SimState): SimState {
   return s;
 }
 
+/** Spends one intel on the current decision: reveals exact effects, reactions and delayed consequences. */
+export function useIntel(ctx: Ctx, s0: SimState): SimState {
+  const s = structuredClone(s0);
+  if (isOver(ctx, s) || s.intel <= 0 || s.intelRounds.includes(s.round)) throw new EngineError("No intel to spend");
+  s.intel--;
+  s.intelRounds.push(s.round);
+  s.foresightRound = s.round;
+  return s;
+}
+
+export const hasIntel = (s: SimState) => s.intelRounds.includes(s.round) || s.foresightRound === s.round;
+
+/** What a move would do right now (for intel): the stat changes and stance swings, without rolling any dice. */
+export function preview(ctx: Ctx, s0: SimState, choiceId: string, outcome: "win" | "fail" = "win"): { applied: Applied[]; swings: Swing[] } {
+  const s = structuredClone(s0);
+  const view = currentBeat(ctx, s);
+  const choice = view?.choices.find((c) => c.choice.id === choiceId)?.choice;
+  if (!choice) return { applied: [], swings: [] };
+  const effects = outcome === "fail" && choice.odds ? choice.odds.fail.effects : baseEffects(ctx, s, choice);
+  const applied = apply(ctx, s, effects);
+  const swings = swayActors(ctx, s, applied, outcome === "fail" && choice.odds ? choice.odds.fail.sway : choice.sway);
+  return { applied, swings };
+}
+
+function baseEffects(ctx: Ctx, s: SimState, choice: Choice): Effect[] {
+  const m = me(ctx, s);
+  return choice.effects.map((e) => {
+    if (choice.scale && e.delta > 0) return scaled(e, 0.6 + (m.traits[choice.scale] / 100) * 0.8);
+    return { ...e };
+  });
+}
+
 export function canUseAbility(ctx: Ctx, s: SimState): boolean {
   const k = me(ctx, s).ability.kind;
   return !s.abilityUsed && k !== "deniable" && !isOver(ctx, s);
@@ -317,6 +460,13 @@ export function choose(ctx: Ctx, s0: SimState, p: Move): SimState {
   const s = structuredClone(s0);
   const view = currentBeat(ctx, s);
   if (!view) throw new EngineError("The scenario is over");
+  if (p.intel && !s.intelRounds.includes(s.round)) {
+    if (s.intel <= 0) throw new EngineError("No intel to spend");
+    s.intel--;
+    s.intelRounds.push(s.round);
+    s.foresightRound = s.round;
+  }
+  if (p.choice === FREEZE) return freeze(ctx, s, view.round.id, Boolean(p.intel));
   const cv = view.choices.find((c) => c.choice.id === p.choice);
   if (!cv) throw new EngineError(`No option ${p.choice} in ${view.round.id}`);
   if (!cv.available) throw new EngineError(`Option ${p.choice} is locked`);
@@ -340,11 +490,11 @@ export function choose(ctx: Ctx, s0: SimState, p: Move): SimState {
   const offRecord = Boolean(p.offRecord);
   if (offRecord && (s.offRecordUsed || choice.offRecord === false)) throw new EngineError("Can't go off the record here");
 
-  // 1. Base effects, scaled by the character's trait.
-  let effects: Effect[] = choice.effects.map((e) => {
-    if (choice.scale && e.delta > 0) return scaled(e, 0.6 + (m.traits[choice.scale] / 100) * 0.8);
-    return { ...e };
-  });
+  // 1. Base effects, scaled by the character's trait. Risky moves roll first; a failure swaps in its fallout.
+  const chance = chanceOf(ctx, s, choice);
+  const won = chance === undefined ? true : roll(s.seed, `odds:${s.round}`) < chance;
+  const failed = !won && choice.odds ? choice.odds.fail : null;
+  let effects: Effect[] = failed ? failed.effects.map((e) => ({ ...e })) : baseEffects(ctx, s, choice);
 
   // 2. Abilities.
   let gambleWon: boolean | null = null;
@@ -376,13 +526,31 @@ export function choose(ctx: Ctx, s0: SimState, p: Move): SimState {
 
   if (useAbility) s.abilityUsed = true;
   const applied = apply(ctx, s, effects);
-  for (const f of choice.flags ?? []) if (!s.flags.includes(f)) s.flags.push(f);
+  const swings = swayActors(ctx, s, applied, failed ? failed.sway : choice.sway);
+  for (const f of (failed ? failed.flags : choice.flags) ?? []) if (!s.flags.includes(f)) s.flags.push(f);
+  const doused = (choice.douse ?? []).filter((f) => s.fires.includes(f));
+  if (doused.length) {
+    s.fires = s.fires.filter((f) => !doused.includes(f));
+    s.doused.push(...doused);
+  }
   s.picked[view.round.id] = choice.id;
-  s.picks.push({ choice: choice.id, ...(offRecord ? { offRecord: true } : {}), ...(p.ability ? { ability: true } : {}) });
+  s.picks.push({ choice: choice.id, ...(offRecord ? { offRecord: true } : {}), ...(p.ability ? { ability: true } : {}), ...(p.intel ? { intel: true } : {}) });
   s.absurd += (choice.absurd ?? 0) + (offRecord ? 15 : 0);
 
-  const text = fill(choice.resultBy?.[s.character] ?? choice.result, ctx, s);
-  s.log.push({ kind: "choice", round: s.round, origin, id: choice.id, headline: choice.label, text, applied, hidden });
+  const text = fill(failed ? failed.result : (choice.resultBy?.[s.character] ?? choice.result), ctx, s);
+  s.log.push({
+    kind: "choice",
+    round: s.round,
+    origin,
+    id: choice.id,
+    headline: choice.label,
+    text,
+    applied,
+    swings,
+    hidden,
+    ...(chance !== undefined ? { roll: { chance, won } } : {}),
+    ...(doused.length ? { doused } : {}),
+  });
   if (useAbility) {
     const note =
       ability === "gamble"
@@ -393,8 +561,8 @@ export function choose(ctx: Ctx, s0: SimState, p: Move): SimState {
     s.log.push({ kind: "ability", round: s.round, origin, id: m.ability.kind, headline: m.ability.name, text: note, applied: [] });
   }
 
-  // 4. Delayed consequences (the butterfly effect). Hedge cancels them.
-  if (ability !== "hedge") {
+  // 4. Delayed consequences (the butterfly effect). Hedge cancels them, and so does a failed gamble.
+  if (ability !== "hedge" && !failed) {
     (choice.schedule ?? []).forEach((sc, i) => {
       const hit = sc.chance === undefined || roll(s.seed, `sched:${origin}:${i}`) < sc.chance;
       if (hit) s.queue.push({ event: sc.event, at: s.round + sc.in, origin });
@@ -407,6 +575,20 @@ export function choose(ctx: Ctx, s0: SimState, p: Move): SimState {
   }
 
   // 5. Next round.
+  s.round++;
+  gap(ctx, s);
+  return s;
+}
+
+/** The countdown ran out: the scenario's freeze fallout lands and the world moves on without you. */
+function freeze(ctx: Ctx, s: SimState, roundId: string, intel: boolean): SimState {
+  const f = ctx.scenario.freeze;
+  if (!f) throw new EngineError("This scenario has no countdown");
+  const applied = apply(ctx, s, f.effects);
+  s.picked[roundId] = FREEZE;
+  s.picks.push({ choice: FREEZE, ...(intel ? { intel: true } : {}) });
+  s.absurd += 10;
+  s.log.push({ kind: "freeze", round: s.round, origin: `${roundId}.${FREEZE}`, id: FREEZE, headline: fill(f.headline, ctx, s), text: fill(f.text, ctx, s), applied, swings: swayActors(ctx, s, applied) });
   s.round++;
   gap(ctx, s);
   return s;
@@ -445,9 +627,13 @@ export function finish(ctx: Ctx, s: SimState, seenEndings: string[] = []): Resul
   const secretDef = s.secret ? scenario.secrets?.find((x) => x.id === s.secret) : undefined;
   const secretDone = secretDef ? test(secretDef.when, cc) : false;
 
+  const actors = actorsIn(ctx, s);
+  const standing = actors.length ? actors.reduce((a, x) => a + (s.actors[x.id] ?? x.start), 0) / actors.length : 50;
   if (scenario.mode === "whatif") {
     breakdown.push({ label: "Strategic position", points: Math.round(avg * 6) });
+    if (actors.length) breakdown.push({ label: "World standing", points: Math.round((standing - 50) * 4) });
     if (red) breakdown.push({ label: "Risk left in the red", points: -40 * red });
+    if (s.intel) breakdown.push({ label: "Intel to spare", points: s.intel * 15 });
     breakdown.push({ label: "Ending", points: end.bonus });
   } else {
     const chaosDef = scenario.stats.find((d) => d.tags?.includes("chaos"));
@@ -455,6 +641,8 @@ export function finish(ctx: Ctx, s: SimState, seenEndings: string[] = []): Resul
     if (chaosDef) breakdown.push({ label: chaosDef.label, points: s.stats[chaosDef.key] * 3 });
     if (s.wildcards) breakdown.push({ label: "Wildcards survived", points: s.wildcards * 60 });
     breakdown.push({ label: "Still standing", points: Math.round(avg * 2) });
+    if (s.doused.length) breakdown.push({ label: "Fires put out", points: s.doused.length * 40 });
+    if (s.fires.length) breakdown.push({ label: "Fires still burning", points: s.fires.length * -50 });
     if (secretDef && secretDone) breakdown.push({ label: "Secret objective", points: secretDef.points });
     breakdown.push({ label: "Ending", points: end.bonus });
   }
@@ -469,6 +657,7 @@ export function finish(ctx: Ctx, s: SimState, seenEndings: string[] = []): Resul
   const labelOf = (origin: string) => {
     const [r, c] = origin.split(".");
     const round = scenario.rounds.find((x) => x.id === r);
+    if (c === FREEZE) return "Froze";
     for (const b of round?.beats ?? []) {
       const ch = b.choices.find((x) => x.id === c);
       if (ch) return ch.label;

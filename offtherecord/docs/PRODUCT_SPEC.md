@@ -1,4 +1,4 @@
-# Product spec: OFF THE RECORD
+# Product spec: WorldSwerve (built as OFF THE RECORD)
 
 ## The promise
 "Change the decision. Rewrite the world. Discover what happens next." A premium, mobile-first satire game you can

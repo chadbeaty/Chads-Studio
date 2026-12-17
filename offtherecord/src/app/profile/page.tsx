@@ -44,7 +44,7 @@ export default function Profile() {
         <section className="rise paper relative overflow-hidden rounded-[6px] p-4">
           <div className="flex items-start justify-between">
             <div>
-              <div className="text-[0.62rem] font-extrabold tracking-[0.2em] text-ink/60">PRESS CREDENTIAL · OFF THE RECORD</div>
+              <div className="text-[0.62rem] font-extrabold tracking-[0.2em] text-ink/60">PRESS CREDENTIAL · WORLDSWERVE</div>
               <h1 className="display mt-1 text-[2rem] leading-none font-extrabold italic">{me?.handle ?? (me ? "Unnamed reporter" : "Guest reporter")}</h1>
               <div className="mt-1 text-sm font-bold text-tally">{lvl.name.toUpperCase()}</div>
             </div>

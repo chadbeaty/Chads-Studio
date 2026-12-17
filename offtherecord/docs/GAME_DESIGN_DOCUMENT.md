@@ -1,9 +1,45 @@
-# Game design document
+# Game design document: WorldSwerve
+
+The game is called **WorldSwerve** (owner, 2026-12-16). The folder, Vercel project and code still say
+`offtherecord`; "Off the record" lives on as the once-a-game secret move.
 
 ## Core loop
-Brief → pick a character → 3 to 5 decisions (each: read the beat, see the world meters, pick one of 2 to 4 options,
-optionally go off the record or use your ability) → consequence reveal → … → ending → front page → replay with
-another character or chase another ending.
+Cold open (title card over the map) → choose your player (face-off against the counterpart) → intel briefing →
+3 to 5 calls. Each call: a crisis card with a portrait, 2 to 4 big action tiles (verb, odds, what it puts out,
+locks), optional intel, Off the Record or your special → the consequence sequence plays out on the map (odds roll,
+your move, backfires, rivals responding, butterflies from earlier calls, fires) → … → ending → front page with the
+world you made and the endings you've found → replay with another character or chase another ending.
+
+## The game screen (2026-12-17 redesign: "make the player play, not read")
+- **Full screen, no site chrome.** HUD on top (pause, decision pips, intel, fires, Chaos clock, mute), LED meters,
+  the world map in the middle, the table (crisis card, tiles, commit bar) at the bottom.
+- **World map.** Natural Earth 110m (public domain), projected at build time (`scripts/build-map.ts` →
+  `src/content/world-map.ts`). Each scenario has a `theater` (the view box), actors (named groups of countries with a
+  leader portrait) whose colour shows their stance towards you, hotspots and a "you are here" marker. Tap an actor
+  to see its stance, what it cares about and its leader.
+- **Verbs.** Every choice has a verb (negotiate, bluff, threaten, ally, leak, pressure, statement, conceal,
+  manipulate, act) shown as an icon tile; the commit button says the verb.
+- **Odds.** Some moves are gambles: `chance = clamp(base + (trait − 50)/100, 0.1, 0.9)`, rolled from the seed with
+  key `odds:<round>`. Failure applies `fail` effects, result text, flags and sway. The roll is animated as a needle.
+- **Actors and stance.** Stance 0 to 100. It moves through what the actor `cares` about (stat → weight) and through
+  direct `sway` from a choice or event. Actors whose countries are all the player's home are left out; the
+  player's home countries are removed from shared actors.
+- **Reactions.** Rivals act on their own between calls when their condition holds: at most one per gap, each once.
+  They show as "X RESPONDS" with the leader's portrait and change stats and stance.
+- **Intel.** 2 tokens a game (3 if Strategy ≥ 75). Spending one on a call shows each tile's exact effects and
+  stance swings instead of dots. Recorded in the moves so the server can replay it.
+- **Chaos clock.** Chaos scenarios set a `timer` (seconds per call). Run out and you freeze: the scenario's `freeze`
+  effects land instead of a move.
+- **Fires.** Chaos events can light a fire (`label`, `penalty`); every burning fire hits the stats each gap until a
+  choice that `douse`s it is played. Tiles show "Puts out …"; the HUD flame lists what's burning.
+- **Unlocks.** Hard scenarios open at level 2 (Strategist); the Daily Crisis is never locked.
+- **Results.** The front page, then "The world you made" (final map, each actor's start → end stance), "How you got
+  here" (every move and what followed from it, including butterflies from earlier calls) and the endings found
+  (locked ones show a teaser).
+- **Conspiracy board.** A light table: draggable red strings between pinned evidence cards (or tap pin, tap pin),
+  field-work leads, an interview room with portraits and typed answers, a lab scan with a stamp, and "Make the call"
+  with exhibit pins. Every action costs an hour from the deadline.
+- **Sound.** Synthesised in the browser (Web Audio), no audio files; mute is remembered.
 
 ## World variables
 Each scenario defines 3 to 5 stats, 0 to 100, with which end is good (`high`, `low`, or `mid` = the middle is best),
@@ -69,7 +105,7 @@ exhibits are solid, whether any is tainted, and connections. After the call the 
 
 ## Balance (from `scripts/balance.ts`, every path × every character × several seeds)
 Every ending in every scenario is reachable; no ending takes more than about 60% of runs. Rare endings (for example
-Billionaire "king" ~1%, Leader Swap "nobody" ~0.2%) are deliberate. Tests fail if an ending becomes unreachable or
+Billionaire "king" ~0.5%, Leader Swap "nobody" ~0.1%) are deliberate. Tests fail if an ending becomes unreachable or
 dominant (>65%), or if any case can't be solved within its budget.
 
 ## Content rules for writers (built-in, admin and player scenarios)

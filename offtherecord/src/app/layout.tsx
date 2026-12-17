@@ -11,10 +11,10 @@ const site =
 
 export const metadata: Metadata = {
   metadataBase: new URL(site),
-  title: { default: "Off the Record: change the decision, rewrite the world", template: "%s · Off the Record" },
+  title: { default: "WorldSwerve: change one decision, swerve the world", template: "%s · WorldSwerve" },
   description: "A satirical alternate-reality game. Make the call, rewrite history, crack fictional conspiracies, cause glorious chaos. Three-minute games, a new crisis every day.",
-  applicationName: "Off the Record",
-  appleWebApp: { capable: true, title: "Off the Record", statusBarStyle: "black-translucent" },
+  applicationName: "WorldSwerve",
+  appleWebApp: { capable: true, title: "WorldSwerve", statusBarStyle: "black-translucent" },
   formatDetection: { telephone: false },
   robots: { index: false, follow: false },
 };

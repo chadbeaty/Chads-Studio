@@ -51,6 +51,14 @@ export const LEVELS = [
   { name: "World Architect", xp: 5000 },
 ] as const;
 
+/** Progression unlocks: hard scenarios open once you reach Strategist (about two games). Today's crisis is always open. */
+export const UNLOCK_LEVEL: Record<"intro" | "standard" | "hard", number> = { intro: 0, standard: 0, hard: 1 };
+
+export function lockFor(difficulty: "intro" | "standard" | "hard", xp: number): string | null {
+  const need = UNLOCK_LEVEL[difficulty];
+  return levelFor(xp).index >= need ? null : `Reach ${LEVELS[need].name} to unlock`;
+}
+
 export function xpFor(runs: RunRecord[]): number {
   let xp = 0;
   const seen = new Set<string>();

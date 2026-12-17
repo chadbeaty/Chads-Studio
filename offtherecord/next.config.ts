@@ -34,6 +34,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Link-preview images read these fonts from disk; make sure they ship with the function.
+  outputFileTracingIncludes: { "/r/[scenario]/[ending]/opengraph-image": ["./assets/fonts/*.ttf"] },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

@@ -117,7 +117,7 @@ export default function Create() {
               </div>
             </div>
           ) : (
-            <DecisionGame ctx={ctx} state={preview} daily={false} onState={setPreview} />
+            <DecisionGame ctx={ctx} state={preview} daily={false} onState={setPreview} tag="TEST PLAY" onLeave={() => setPreview(null)} onRestart={() => setPreview(start(ctx, preview.character, newSeed()))} />
           )}
         </div>
       </Shell>
