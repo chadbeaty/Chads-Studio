@@ -51,7 +51,7 @@ export function FrontPage({ card, dateLabel }: { card: Card; dateLabel: string }
         </div>
       </div>
       <footer className="flex justify-between bg-ink px-4 py-1.5 text-[0.6rem] font-semibold tracking-[0.14em] text-paper/80">
-        <span>OFF THE RECORD</span>
+        <span>WORLDSWERVE</span>
         <span>SATIRE · NOT REAL NEWS</span>
       </footer>
     </article>
@@ -152,7 +152,7 @@ export async function renderCard(card: Card, dateLabel: string, url: string): Pr
   x.fillStyle = "#efe8d8";
   x.textAlign = "left";
   x.font = `italic 800 40px ${serif}`;
-  x.fillText("Off the Record", 80, H - 72);
+  x.fillText("WorldSwerve", 80, H - 72);
   x.font = `600 22px ${sans}`;
   x.textAlign = "right";
   x.fillText(url.replace(/^https?:\/\//, ""), W - 80, H - 90);

@@ -20,7 +20,7 @@ export default function About() {
         <div className="kicker">THE SMALL PRINT, IN LARGE PRINT</div>
         <h1 className="display mt-1 text-[2.5rem] leading-none font-extrabold italic">What this is</h1>
         <p className="mt-3 text-[1.05rem]">
-          Off the Record is a satirical strategy game. You make the calls in alternate realities, chase invented conspiracies, and cause glorious chaos. Games take about three minutes. There&apos;s a new crisis every day.
+          WorldSwerve is a satirical strategy game. You make the calls in alternate realities, chase invented conspiracies, and cause glorious chaos. Games take about three minutes. There&apos;s a new crisis every day.
         </p>
 
         <Block id="satire" title="Satire policy">

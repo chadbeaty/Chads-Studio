@@ -22,6 +22,8 @@ export interface ResultsProps {
   onReplay: () => void;
   altLabel?: string;
   onAlt?: () => void;
+  /** Game-specific recap (the final map, the decision chain, the ending collection). */
+  extra?: ReactNode;
 }
 
 const VERDICTS = [
@@ -43,10 +45,10 @@ export function Results(p: ResultsProps) {
 
   const share = async () => {
     track("share", { scenario: p.card.scenario });
-    const text = `${p.card.splash} — ${p.card.score} points on OFF THE RECORD.`;
+    const text = `${p.card.splash} — ${p.card.score} points on WorldSwerve.`;
     try {
       const blob = await renderCard(p.card, label, shareUrl.replace(/^https?:\/\//, "").split("?")[0]);
-      const file = blob ? new File([blob], "off-the-record.png", { type: "image/png" }) : null;
+      const file = blob ? new File([blob], "worldswerve.png", { type: "image/png" }) : null;
       if (file && navigator.canShare?.({ files: [file] })) {
         await navigator.share({ files: [file], text, url: shareUrl });
         return;
@@ -58,7 +60,7 @@ export function Results(p: ResultsProps) {
       if (blob) {
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
-        a.download = "off-the-record.png";
+        a.download = "worldswerve.png";
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 4000);
         setShareMsg("Front page saved as an image.");
@@ -88,6 +90,8 @@ export function Results(p: ResultsProps) {
           <Paras text={p.body} />
         </div>
       </section>
+
+      {p.extra}
 
       {p.notes.length > 0 && (
         <section className="mt-6 grid gap-2.5">

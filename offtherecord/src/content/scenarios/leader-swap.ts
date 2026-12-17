@@ -56,6 +56,7 @@ export const leaderSwap: DecisionScenario = {
           choices: [
             {
               id: "redecorate",
+              verb: "reshuffle",
               label: "Redecorate the office",
               detail: "Gold, neon, or both. Mostly both.",
               effects: fx({ chaos: 15, host: -8, memes: 10 }),
@@ -65,6 +66,8 @@ export const leaderSwap: DecisionScenario = {
             },
             {
               id: "binder",
+              verb: "stall",
+              douse: ["intern"],
               label: "Read the briefing binder",
               detail: "All four hundred pages. Responsibly.",
               effects: fx({ host: 10, chaos: -5, incidents: -3 }),
@@ -72,14 +75,24 @@ export const leaderSwap: DecisionScenario = {
             },
             {
               id: "presser",
+              verb: "gamble",
               label: "Hold a press conference now",
               detail: "No notes, no translator, no plan.",
               effects: fx({ memes: 15, chaos: 10, home: 4 }),
               absurd: 20,
               result: "You answer a question about agriculture with a story about your favourite sandwich. It's the most-watched press conference of the year.",
+              odds: {
+                trait: "perception",
+                base: 0.55,
+                fail: {
+                  effects: fx({ home: -8, memes: 8, incidents: 6 }),
+                  result: "You call the agriculture minister by the wrong name. Twice. Then you call the country by the wrong name. The clip has subtitles in forty languages by lunch.",
+                },
+              },
             },
             {
               id: "nap",
+              verb: "statement",
               label: "Declare a national nap day",
               detail: "Named after you. Starts immediately.",
               effects: fx({ host: 15, chaos: 12, incidents: 3 }),
@@ -102,6 +115,8 @@ export const leaderSwap: DecisionScenario = {
           choices: [
             {
               id: "fireworks",
+              verb: "invest",
+              sway: { europe: -8 },
               label: "Spend it all on fireworks",
               detail: "The biggest display in history. Visible from the neighbours.",
               effects: fx({ chaos: 20, host: 8, incidents: 4 }),
@@ -112,6 +127,8 @@ export const leaderSwap: DecisionScenario = {
             },
             {
               id: "balance",
+              verb: "stall",
+              douse: ["intern", "statue"],
               label: "Balance it, boringly",
               detail: "Spreadsheets. Prudence. A sensible lunch.",
               effects: fx({ host: 8, chaos: -10, memes: -5 }),
@@ -119,6 +136,7 @@ export const leaderSwap: DecisionScenario = {
             },
             {
               id: "statue",
+              verb: "invest",
               label: "Build a giant statue of yourself",
               detail: "In {them}'s capital. As a gift. To yourself.",
               effects: fx({ chaos: 15, host: -12, memes: 20 }),
@@ -128,6 +146,7 @@ export const leaderSwap: DecisionScenario = {
             },
             {
               id: "referendum",
+              verb: "statement",
               label: "Let the public vote on everything",
               detail: "Every decision, every day, by app.",
               effects: fx({ host: 12, chaos: 10, memes: 8 }),
@@ -162,6 +181,8 @@ export const leaderSwap: DecisionScenario = {
         choices: [
           {
             id: "cook",
+            verb: "ally",
+            douse: ["neighbours"],
             label: "Cook the dinner yourself",
             detail: "Apron on. Kitchen staff sent home.",
             effects: fx({ host: 10, memes: 12, chaos: 8 }),
@@ -170,6 +191,8 @@ export const leaderSwap: DecisionScenario = {
           },
           {
             id: "seating",
+            verb: "threaten",
+            sway: { europe: -10, asia: -6 },
             label: "Seat rivals next to each other",
             detail: "Rearrange the cards five minutes before dinner.",
             effects: fx({ incidents: 15, chaos: 18 }),
@@ -178,6 +201,8 @@ export const leaderSwap: DecisionScenario = {
           },
           {
             id: "costume",
+            verb: "statement",
+            sway: { latam: 8, africa: 6 },
             label: "Wear the national costume",
             detail: "Full traditional dress. Possibly backwards.",
             effects: fx({ memes: 18, host: 10, chaos: 6 }),
@@ -187,6 +212,9 @@ export const leaderSwap: DecisionScenario = {
           },
           {
             id: "toast",
+            verb: "ally",
+            douse: ["neighbours", "groupchat"],
+            sway: { europe: 6 },
             label: "Toast {them}",
             detail: "Raise a glass to the person running your country right now.",
             effects: fx({ home: 8, incidents: -5 }),
@@ -208,6 +236,8 @@ export const leaderSwap: DecisionScenario = {
           choices: [
             {
               id: "search",
+              verb: "strike",
+              douse: ["statue", "unreality"],
               label: "Lead the search personally",
               detail: "Torch, wellies, a helicopter you don't know how to fly.",
               effects: fx({ host: 15, memes: 10 }),
@@ -216,15 +246,26 @@ export const leaderSwap: DecisionScenario = {
             },
             {
               id: "blame",
+              verb: "bluff",
               label: "Blame {them}, back home",
               detail: "Very convenient. Very undiplomatic.",
               effects: fx({ incidents: 12, home: 6, chaos: 10 }),
               absurd: 30,
               flags: ["blame"],
               result: "You suggest {them} 'knows more than they're saying.' {them} posts a photo of themselves nowhere near a mascot. Nobody believes either of you.",
+              odds: {
+                trait: "perception",
+                base: 0.45,
+                fail: {
+                  effects: fx({ incidents: 16, home: -6, host: -6 }),
+                  result: "{them} posts a timestamped video of themselves at a bake sale. Bramble turns up the same afternoon, and the internet decides you hid it.",
+                  sway: { europe: -8, asia: -6 },
+                },
+              },
             },
             {
               id: "face",
+              verb: "reshuffle",
               label: "Replace it with your face",
               detail: "A new inflatable. Bigger. Yours.",
               effects: fx({ chaos: 20, host: -15, memes: 15 }),
@@ -233,6 +274,8 @@ export const leaderSwap: DecisionScenario = {
             },
             {
               id: "rocket",
+              verb: "gamble",
+              sway: { asia: -8, latam: 6 },
               label: "Launch a rocket to look for it",
               detail: "Satellite search, obviously. Only the most chaotic would.",
               effects: fx({ chaos: 25, memes: 20, incidents: 8 }),
@@ -240,6 +283,15 @@ export const leaderSwap: DecisionScenario = {
               requires: { trait: "chaos", gte: 90 },
               lockedReason: "Needs Chaos 90+",
               result: "A rocket launches at dusk with a camera pointed at the ground. It doesn't find Bramble. It does find a lost cruise ship, which counts.",
+              odds: {
+                trait: "risk",
+                base: 0.5,
+                fail: {
+                  effects: fx({ chaos: 25, incidents: 18, host: -10 }),
+                  result: "The rocket goes up. Then sideways. It lands, gently, in a neighbouring country's national park. Nobody is hurt. Everybody is furious.",
+                  sway: { europe: -10 },
+                },
+              },
             },
           ],
         },
@@ -258,6 +310,8 @@ export const leaderSwap: DecisionScenario = {
           choices: [
             {
               id: "graceful",
+              verb: "negotiate",
+              douse: ["neighbours", "groupchat", "unreality", "redecorated"],
               label: "Hand back the keys gracefully",
               detail: "A handshake, a thank-you note, a dignified exit.",
               effects: fx({ home: 10, host: 8, chaos: -10 }),
@@ -265,6 +319,7 @@ export const leaderSwap: DecisionScenario = {
             },
             {
               id: "refuse",
+              verb: "stall",
               label: "Refuse to leave",
               detail: "Lock the door. Order pizza.",
               effects: fx({ chaos: 25, incidents: 20, host: -6 }),
@@ -274,6 +329,7 @@ export const leaderSwap: DecisionScenario = {
             },
             {
               id: "dodge",
+              verb: "conceal",
               label: "Hold a press conference, answer nothing",
               detail: "Forty minutes. Zero answers. A masterclass.",
               effects: fx({ memes: 15, chaos: 10 }),
@@ -282,6 +338,7 @@ export const leaderSwap: DecisionScenario = {
             },
             {
               id: "permanent",
+              verb: "negotiate",
               label: "Propose a permanent swap",
               detail: "Only works if they actually like you here.",
               effects: fx({ chaos: 15, home: -10, host: 10 }),
@@ -305,6 +362,8 @@ export const leaderSwap: DecisionScenario = {
       effects: fx({ incidents: 10, chaos: 8 }),
       absurd: 20,
       butterfly: true,
+      fire: { label: "Fireworks feud", penalty: fx({ incidents: 4, host: -3 }) },
+      sway: { europe: -10 },
     },
     {
       id: "statue",
@@ -314,6 +373,7 @@ export const leaderSwap: DecisionScenario = {
       effects: fx({ host: -10, memes: 15 }),
       absurd: 30,
       butterfly: true,
+      fire: { label: "Statue protests", penalty: fx({ host: -4 }) },
     },
     {
       id: "groupchat",
@@ -322,6 +382,8 @@ export const leaderSwap: DecisionScenario = {
       body: "Meaning to text your assistant, you create a group chat with every head of state on earth and send a thumbs-up. Two hundred replies arrive in a minute.",
       effects: fx({ chaos: 15, incidents: 10, memes: 10 }),
       absurd: 40,
+      fire: { label: "Group chat from hell", penalty: fx({ incidents: 4 }) },
+      sway: { asia: -6, europe: -4 },
     },
     {
       id: "aipresser",
@@ -338,6 +400,8 @@ export const leaderSwap: DecisionScenario = {
       body: "To boost ratings, the UN General Assembly is now filmed as a reality series. You're voted 'Most Likely to Start a War Over Snacks.'",
       effects: fx({ chaos: 10, memes: 10, incidents: 5 }),
       absurd: 40,
+      fire: { label: "UN reality show", penalty: fx({ home: -3, incidents: 2 }) },
+      sway: { latam: 6, africa: 4 },
     },
     {
       id: "redecorated",
@@ -346,10 +410,69 @@ export const leaderSwap: DecisionScenario = {
       body: "Leaked photos show {them} has repainted your office in a colour described by experts as 'aggressive beige'.",
       effects: fx({ home: -8, chaos: 10 }),
       absurd: 25,
+      fire: { label: "Beige office scandal", penalty: fx({ home: -3 }) },
+    },
+    {
+      id: "intern",
+      kicker: "ALREADY BURNING",
+      headline: "The intern is live-tweeting everything",
+      body: "The intern who caused the swap has two million new followers and is posting every hour from inside your new office.",
+      effects: [],
+      fire: { label: "Intern live-tweeting", penalty: fx({ home: -2, incidents: 2, memes: 3 }) },
     },
   ],
   wildcards: ["groupchat", "aipresser", "unreality", "redecorated"],
-  wildcardChance: 0.35,
+  wildcardChance: 0.45,
+  timer: 15,
+  freeze: {
+    headline: "You froze on live television",
+    text: "Fifteen seconds of silence, broadcast in four time zones. The staff decide for you. The internet decides about you.",
+    effects: fx({ host: -8, home: -6, memes: 10, chaos: 4 }),
+  },
+  fires: ["intern"],
+  youAt: "host",
+  theater: [60, 40, 900, 430],
+  actors: [
+    {
+      id: "europe",
+      name: "Europe",
+      countries: ["france", "germany", "italy", "spain", "united-kingdom", "poland", "netherlands", "belgium", "austria", "switzerland", "czechia", "portugal", "greece", "denmark", "ireland", "sweden", "norway", "finland"],
+      start: 52,
+      cares: { incidents: -0.5, host: 0.2 },
+      wants: "Calm, paperwork, and nobody touching the seating chart.",
+    },
+    {
+      id: "latam",
+      name: "Latin America",
+      countries: ["brazil", "argentina", "mexico", "colombia", "chile", "peru", "venezuela", "bolivia", "ecuador", "uruguay", "paraguay"],
+      start: 50,
+      cares: { memes: 0.45, chaos: 0.2 },
+      wants: "A show. Give them something to watch and they'll cheer.",
+    },
+    {
+      id: "africa",
+      name: "African Union",
+      countries: ["nigeria", "south-africa", "kenya", "ethiopia", "egypt", "algeria", "morocco", "ghana", "tanzania", "angola", "dem-rep-congo", "senegal"],
+      start: 50,
+      cares: { memes: 0.3, incidents: -0.3, home: 0.1 },
+      wants: "Respect at the table, and a good story at the end of it.",
+    },
+    {
+      id: "asia",
+      name: "Asia-Pacific",
+      countries: ["japan", "south-korea", "australia", "indonesia", "philippines", "vietnam", "thailand", "malaysia", "new-zealand"],
+      start: 52,
+      cares: { incidents: -0.45, chaos: -0.15 },
+      wants: "Markets that stay open and summits that run on time.",
+    },
+  ],
+  reactions: [
+    { id: "eu-sanction", actor: "europe", when: { actor: "europe", lte: 28 }, headline: "Europe suspends your visa", text: "A strongly worded letter, then a weakly worded travel ban. You're not allowed in Belgium until further notice.", effects: fx({ incidents: 8, home: -5 }) },
+    { id: "latam-fans", actor: "latam", when: { actor: "latam", gte: 72 }, headline: "Latin America declares you a national treasure", text: "Your face is on a samba float, a telenovela and a very large mural. Nobody asked who you are. Nobody cares.", effects: fx({ memes: 12, chaos: 6 }) },
+    { id: "au-summit", actor: "africa", when: { actor: "africa", gte: 70 }, headline: "The African Union invites you to keynote", text: "You give a forty-minute speech with no notes. It's the most-shared summit clip of the decade.", effects: fx({ home: 8, memes: 8 }) },
+    { id: "asia-walkout", actor: "asia", when: { actor: "asia", lte: 30 }, headline: "Asia-Pacific walks out of the summit", text: "Nine delegations leave at once, politely, in single file. Markets dip. Your face is on the dip.", effects: fx({ host: -6, incidents: 6 }) },
+    { id: "eu-charmed", actor: "europe", when: { actor: "europe", gte: 72 }, headline: "Europe offers you an honorary passport", text: "It comes with a croissant and a very long form. You fill in neither.", effects: fx({ host: 6, incidents: -6 }) },
+  ],
   endings: [
     {
       id: "nobody",

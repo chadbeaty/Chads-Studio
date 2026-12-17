@@ -7,7 +7,8 @@ import { Shell } from "@/components/Shell";
 import { MODE_LINE, MODE_NAME } from "@/components/ui";
 import type { Mode } from "@/engine/types";
 import { useLibrary } from "@/lib/library";
-import { bestScores, endingsByScenario } from "@/lib/progress";
+import { bestScores, endingsByScenario, lockFor, xpFor } from "@/lib/progress";
+import { LockIcon } from "@/components/game/verbs";
 import { useHydrated, useSave } from "@/lib/store";
 
 const MODES: Mode[] = ["whatif", "conspiracy", "chaos"];
@@ -41,6 +42,22 @@ function PlayInner() {
       <ul className="mt-4 mb-10 grid gap-3">
         {list.map((s, i) => {
           const e = endings[s.id];
+          const lock = hydrated && s.id !== lib.daily.scenario ? lockFor(s.difficulty, xpFor(save.runs)) : null;
+          if (lock)
+            return (
+              <li key={s.id} className="deal" style={{ animationDelay: `${i * 50}ms` }}>
+                <div className={`m-${s.mode} flex items-center gap-4 rounded-[6px] border border-dashed border-line p-4 opacity-70`}>
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line text-dim">
+                    <LockIcon size={18} />
+                  </span>
+                  <span>
+                    <span className="kicker block">{MODE_NAME[s.mode]} · Hard</span>
+                    <span className="display block text-[1.3rem] leading-tight font-bold">{s.title}</span>
+                    <span className="mt-0.5 block text-[0.82rem] font-semibold text-brass">{lock}</span>
+                  </span>
+                </div>
+              </li>
+            );
           return (
             <li key={s.id} className="deal" style={{ animationDelay: `${i * 50}ms` }}>
               <Link href={`/play/${s.id}`} className={`m-${s.mode} grid grid-cols-[1fr_6rem] items-stretch overflow-hidden rounded-[6px] border border-line bg-soot transition hover:border-[var(--mode)]`}>

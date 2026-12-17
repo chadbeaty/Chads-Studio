@@ -1,23 +1,21 @@
 "use client";
-import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { ModeArt } from "@/components/Art";
 import { CaseGame } from "@/components/game/CaseGame";
+import { ColdOpen } from "@/components/game/ColdOpen";
 import { CharacterPicker } from "@/components/game/CharacterPicker";
 import { DecisionGame } from "@/components/game/DecisionGame";
+import { EndingSlots, WorldRecap } from "@/components/game/Recap";
 import { Results, type ResultsProps } from "@/components/game/Results";
-import { Portrait } from "@/components/Portrait";
-import { Report } from "@/components/Report";
 import { Shell } from "@/components/Shell";
-import { Button, MODE_NAME, Paras, Satire } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { accuse, startCase, type Accusation, type CaseState } from "@/engine/case";
 import { newSeed } from "@/engine/rng";
 import { fill, finish, isOver, start, type Ctx, type SimState } from "@/engine/sim";
 import { isCase, type CaseScenario, type DecisionScenario } from "@/engine/types";
 import { track } from "@/lib/analytics";
 import { useLibrary } from "@/lib/library";
-import { ACHIEVEMENTS, endingsByScenario, levelFor, xpFor } from "@/lib/progress";
+import { ACHIEVEMENTS, endingsByScenario, levelFor, lockFor, xpFor } from "@/lib/progress";
 import { getSave, save, useHydrated, useSave } from "@/lib/store";
 import { accessToken, cloudEnabled } from "@/lib/supabase/client";
 import type { RunRecord } from "@/lib/types";
@@ -102,6 +100,19 @@ function PlayScenario() {
       </div>
     );
 
+  const lock = hydrated && !wantsDaily && !(saved.current?.scenario === scenario.id) ? lockFor(scenario.difficulty, xpFor(saved.runs)) : null;
+  if (lock && phase === "intro")
+    return (
+      <div className="py-16 text-center">
+        <div className="kicker">LOCKED</div>
+        <h1 className="display mt-2 text-3xl font-bold italic">{scenario.title}</h1>
+        <p className="mt-2 text-paper-2">{lock}. A couple of games does it.</p>
+        <Button href="/play" className="mt-6">
+          Pick an open scenario
+        </Button>
+      </div>
+    );
+
   const persist = (patch: { sim?: SimState; case?: CaseState } | null) =>
     save((s) => {
       s.current = patch ? { scenario: scenario.id, daily: daily?.day, ...patch, at: new Date().toISOString() } : null;
@@ -135,7 +146,9 @@ function PlayScenario() {
       s.current = null;
     });
     track("game_complete", { scenario: scenario.id, mode: scenario.mode, ending: run.ending, score: run.score, daily: Boolean(run.day), nth: runs.length + 1 });
-    setResult({ ...view, unlocked, xp, runId: run.id, day: run.day });
+    const opened = lib.scenarios.filter((x) => lockFor(x.difficulty, xpFor(runs)) && !lockFor(x.difficulty, xpFor([...runs, run])));
+    const notes = opened.length ? [...view.notes, { label: "Unlocked", text: `New scenario${opened.length > 1 ? "s" : ""}: ${opened.map((x) => x.title).join(", ")}`, tone: "good" as const }] : view.notes;
+    setResult({ ...view, notes, unlocked, xp, runId: run.id, day: run.day });
     setPhase("result");
     window.scrollTo({ top: 0 });
     if (cloudEnabled) {
@@ -191,6 +204,12 @@ function PlayScenario() {
       breakdown: r.breakdown.map((b) => ({ ...b, label: t(b.label) })),
       notes,
       teaser: r.teaser ? t(r.teaser.teaser) : null,
+      extra: (
+        <>
+          <WorldRecap ctx={ctx!} state={s} />
+          <EndingSlots endings={sc.endings.map((e) => ({ ...e, title: t(e.title), teaser: t(e.teaser) }))} seen={seen} current={r.ending.id} />
+        </>
+      ),
     });
   };
 
@@ -232,6 +251,7 @@ function PlayScenario() {
       breakdown: r.breakdown,
       notes,
       teaser: r.teaser?.teaser ?? null,
+      extra: <EndingSlots endings={c.endings} seen={seen} current={r.ending.id} />,
     });
   };
 
@@ -252,141 +272,37 @@ function PlayScenario() {
   return (
     <div className={modeClass}>
       {phase === "intro" && (
-        <article className="rise pt-6 pb-10">
-          <div className="flex items-center justify-between">
-            <Link href="/play" className="text-sm text-dim">
-              ← All scenarios
-            </Link>
-            <span className="kicker">{daily ? "TODAY'S CRISIS" : MODE_NAME[scenario.mode]}</span>
-          </div>
-          <div className="mt-5 grid grid-cols-[1fr_auto] items-start gap-4">
-            <div>
-              <h1 className="display text-[2.6rem] leading-[0.98] font-extrabold">{scenario.title}</h1>
-              <p className="mt-2 text-[1.02rem] italic text-paper-2">{scenario.tagline}</p>
-            </div>
-            <ModeArt mode={scenario.mode} className="h-20 w-20 text-[var(--mode)]" />
-          </div>
-          <div className="mt-6 space-y-3 border-l-2 border-[var(--mode)] pl-4 text-[1.05rem] leading-relaxed">
-            <Paras text={scenario.hook} />
-          </div>
-          <div className="mt-6 rounded-[6px] border border-line p-4">
-            <div className="text-[0.68rem] font-extrabold tracking-[0.18em] text-dim">YOUR OBJECTIVE</div>
-            <p className="mt-1">{scenario.objective}</p>
-            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[0.8rem] text-dim">
-              <span>{scenario.minutes} min</span>
-              <span>{isCase(scenario) ? `${scenario.budget} actions` : `${scenario.rounds.length} decisions`}</span>
-              <span>{scenario.endings.length} endings · {seen.length} found</span>
-            </div>
-          </div>
-
-          {!saved.intro && !isCase(scenario) && (
-            <div className="mt-4 rounded-[6px] border border-dashed border-line p-4 text-[0.92rem] text-paper-2">
-              <b className="text-paper">How it works.</b> You make a few big calls. Some pay off right away; some come back later in ways you didn&apos;t see coming. Once a game you can go <b className="text-tally">off the record</b>: the public doesn&apos;t see the fallout… unless it leaks.
-            </div>
-          )}
-          {!saved.intro && isCase(scenario) && (
-            <div className="mt-4 rounded-[6px] border border-dashed border-line p-4 text-[0.92rem] text-paper-2">
-              <b className="text-paper">How it works.</b> You have a few actions: follow leads, question people, send evidence to the lab. Connect evidence on the light table for free. Then make the call. Some evidence is planted. Cite it and you&apos;re the story.
-            </div>
-          )}
-          {wantsDaily && playedDaily && <p className="mt-4 text-[0.88rem] text-amber">You&apos;ve already filed today&apos;s crisis. This one is practice and won&apos;t change your daily result.</p>}
-
-          {daily && fixedChar && (
-            <div className="mt-4 flex items-center gap-3 rounded-[6px] border border-line p-3">
-              <div className="halftone w-12 overflow-hidden rounded-[3px] bg-black">
-                <Portrait look={lib.characters[fixedChar].look} size={48} label={lib.characters[fixedChar].name} />
-              </div>
-              <p className="text-[0.9rem]">
-                Everyone plays today as <b>{lib.characters[fixedChar].name}</b>, so the results are comparable.
-              </p>
-            </div>
-          )}
-
-          <div className="sticky bottom-[calc(4.8rem+var(--safe-b))] mt-6 md:bottom-4">
-            <Button className="w-full" onClick={() => (isCase(scenario) ? begin() : fixedChar ? begin(fixedChar) : setPhase("cast"))}>
-              {isCase(scenario) ? "Open the file" : fixedChar ? `Play as ${lib.characters[fixedChar].short}` : "Choose your character"}
-            </Button>
-          </div>
-          <div className="mt-6">
-            <Satire text={scenario.disclaimer ?? ""} />
-          </div>
-          {scenario.id.startsWith("u-") && (
-            <div className="mt-3">
-              <Report type="scenario" id={scenario.id} />
-            </div>
-          )}
-        </article>
+        <ColdOpen
+          scenario={scenario}
+          daily={Boolean(daily)}
+          seen={seen.length}
+          firstTime={!saved.intro}
+          practice={wantsDaily && playedDaily}
+          fixed={fixedChar ? lib.characters[fixedChar] : undefined}
+          onGo={() => (isCase(scenario) ? begin() : fixedChar ? begin(fixedChar) : setPhase("cast"))}
+        />
       )}
 
-      {phase === "cast" && ctx && (
-        <div className="pt-6 pb-10">
-          <button onClick={() => setPhase("intro")} className="text-sm text-dim">
-            ← Back to the briefing
-          </button>
-          <div className="mt-4">
-            <CharacterPicker scenario={ctx.scenario} characters={lib.characters} onPick={(c) => begin(c)} />
-          </div>
-        </div>
-      )}
+      {phase === "cast" && ctx && <CharacterPicker scenario={ctx.scenario} characters={lib.characters} onPick={(c) => begin(c)} onBack={() => setPhase("intro")} />}
 
       {phase === "play" && sim && ctx && !isOver(ctx, sim) && (
-        <>
-          <div className="flex items-center justify-between pt-4 text-sm">
-            <span className="flex items-center gap-2">
-              <span className="halftone w-7 overflow-hidden rounded-[2px] bg-black">
-                <Portrait look={lib.characters[sim.character].look} size={28} label={lib.characters[sim.character].name} />
-              </span>
-              <span className="font-semibold">{lib.characters[sim.character].short}</span>
-              <span className="text-dim">vs {lib.characters[sim.counterpart]?.short}</span>
-            </span>
-            <button
-              onClick={() => {
-                persist(null);
-                setSim(null);
-                setPhase("intro");
-              }}
-              className="text-dim underline underline-offset-4"
-            >
-              Start over
-            </button>
-          </div>
-          {sim.secret && (
-            <div className="mt-3 rounded-[6px] border border-dashed border-tally/70 px-3 py-2 text-[0.85rem]">
-              <b className="text-tally">Secret objective:</b> {fill((scenario as DecisionScenario).secrets?.find((x) => x.id === sim.secret)?.text ?? "", ctx, sim)}
-            </div>
-          )}
-          <DecisionGame
-            ctx={ctx}
-            state={sim}
-            daily={Boolean(daily)}
-            onState={onSim}
-            predictions={predictions}
-            onPredict={(round, guess) => {
-              setPredictions((p) => ({ ...p, [round]: guess }));
-              track("predict", { scenario: scenario.id, round });
-            }}
-          />
-        </>
+        <DecisionGame
+          key={`${sim.seed}-${sim.character}`}
+          ctx={ctx}
+          state={sim}
+          daily={Boolean(daily)}
+          onState={onSim}
+          predictions={predictions}
+          onPredict={(round, guess) => {
+            setPredictions((p) => ({ ...p, [round]: guess }));
+            track("predict", { scenario: scenario.id, round });
+          }}
+          onRestart={restart}
+          onLeave={() => router.push("/play")}
+        />
       )}
 
-      {phase === "play" && cs && isCase(scenario) && (
-        <>
-          <div className="flex items-center justify-between pt-4 text-sm">
-            <span className="kicker">CASE FILE · {scenario.title}</span>
-            <button
-              onClick={() => {
-                persist(null);
-                setCs(null);
-                setPhase("intro");
-              }}
-              className="text-dim underline underline-offset-4"
-            >
-              Start over
-            </button>
-          </div>
-          <CaseGame scenario={scenario} state={cs} onState={onCase} onAccuse={onAccuse} />
-        </>
-      )}
+      {phase === "play" && cs && isCase(scenario) && <CaseGame scenario={scenario} state={cs} onState={onCase} onAccuse={onAccuse} onRestart={restart} onLeave={() => router.push("/play")} />}
 
       {phase === "result" && result && (
         <Results

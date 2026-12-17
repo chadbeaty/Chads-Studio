@@ -40,6 +40,8 @@ export const lastBillionaire: DecisionScenario = {
           choices: [
             {
               id: "tower",
+              verb: "invest",
+              sway: { europe: -6 },
               label: "Build a luxury shelter",
               detail: "Three storeys, a balcony and a sea view.",
               effects: fx({ coconuts: -10, ego: 10, votes: -5, chaos: 6 }),
@@ -49,6 +51,9 @@ export const lastBillionaire: DecisionScenario = {
             },
             {
               id: "share",
+              verb: "ally",
+              douse: ["storm", "crash"],
+              sway: { africa: 8, europe: 6 },
               label: "Share your coconuts",
               detail: "A welcome feast for the whole island.",
               effects: fx({ coconuts: -10, votes: 12, alliances: 6, ego: -5 }),
@@ -56,6 +61,15 @@ export const lastBillionaire: DecisionScenario = {
             },
             {
               id: "startup",
+              verb: "gamble",
+              odds: {
+                trait: "leverage",
+                base: 0.5,
+                fail: {
+                  effects: fx({ coconuts: -15, ego: 6 }),
+                  result: "The startup raises zero coconuts. The goat is your only investor, and it ate the term sheet.",
+                },
+              },
               label: "Start a company on day one",
               detail: "Coconut-as-a-service. Disruptive.",
               effects: fx({ coconuts: 15, ego: 8, chaos: 8 }),
@@ -66,6 +80,7 @@ export const lastBillionaire: DecisionScenario = {
             },
             {
               id: "goat",
+              verb: "ally",
               label: "Befriend the goat",
               detail: "It's the only one here who isn't judging you.",
               effects: fx({ votes: 4, chaos: 6, ego: -4 }),
@@ -88,6 +103,7 @@ export const lastBillionaire: DecisionScenario = {
           choices: [
             {
               id: "self",
+              verb: "reshuffle",
               label: "Do it yourself",
               detail: "Grit. Balance. Mild panic.",
               effects: fx({ votes: 8, ego: 6, chaos: 4 }),
@@ -96,6 +112,7 @@ export const lastBillionaire: DecisionScenario = {
             },
             {
               id: "pay",
+              verb: "invest",
               label: "Pay Brock to do it",
               detail: "Delegation is leadership.",
               effects: fx({ coconuts: -15, votes: -6, chaos: 10 }),
@@ -104,6 +121,16 @@ export const lastBillionaire: DecisionScenario = {
             },
             {
               id: "sabotage",
+              verb: "threaten",
+              odds: {
+                trait: "risk",
+                base: 0.5,
+                fail: {
+                  effects: fx({ votes: -15, alliances: -10, chaos: 6 }),
+                  result: "You're caught at dawn with a saw and a guilty face. Brock films the whole thing.",
+                  sway: { europe: -10, americas: -6 },
+                },
+              },
               label: "Sabotage the bridge",
               detail: "Loosen one knot. Just one.",
               effects: fx({ chaos: 20, alliances: -10, votes: -8 }),
@@ -113,6 +140,8 @@ export const lastBillionaire: DecisionScenario = {
             },
             {
               id: "stream",
+              verb: "statement",
+              sway: { americas: 8, asia: 6 },
               label: "Narrate it like a sportscaster",
               detail: "Commentate your own crossing for the cameras. Needs real stage presence.",
               effects: fx({ votes: 10, chaos: 10 }),
@@ -148,6 +177,7 @@ export const lastBillionaire: DecisionScenario = {
         choices: [
           {
             id: "shake",
+            verb: "ally",
             label: "Shake on it",
             detail: "A real alliance. Probably.",
             effects: fx({ alliances: 15, votes: 4 }),
@@ -158,6 +188,15 @@ export const lastBillionaire: DecisionScenario = {
           },
           {
             id: "backstab",
+            verb: "bluff",
+            odds: {
+              trait: "perception",
+              base: 0.5,
+              fail: {
+                effects: fx({ alliances: -18, votes: -6 }),
+                result: "Your plotting notes wash up on the beach, laminated. Everybody reads them. Twice.",
+              },
+            },
             label: "Shake on it, then plot",
             detail: "Agree now, betray later. Best kept off the record.",
             effects: fx({ alliances: 8, chaos: 12 }),
@@ -168,6 +207,9 @@ export const lastBillionaire: DecisionScenario = {
           },
           {
             id: "goatpact",
+            verb: "ally",
+            douse: ["drone"],
+            sway: { asia: 8, americas: 6 },
             label: "Ally with the goat instead",
             detail: "Gerald is loyal. Gerald never lies.",
             effects: fx({ chaos: 15, votes: 8 }),
@@ -178,6 +220,7 @@ export const lastBillionaire: DecisionScenario = {
           },
           {
             id: "solo",
+            verb: "stall",
             label: "Go it alone",
             detail: "Alliances are for people without a plan.",
             effects: fx({ ego: 10, alliances: -8, votes: -4 }),
@@ -199,6 +242,7 @@ export const lastBillionaire: DecisionScenario = {
           choices: [
             {
               id: "recruit",
+              verb: "ally",
               label: "Recruit PRONTO",
               detail: "If you can't beat the algorithm, join it.",
               effects: fx({ alliances: 10, chaos: 10 }),
@@ -207,6 +251,8 @@ export const lastBillionaire: DecisionScenario = {
             },
             {
               id: "unplug",
+              verb: "strike",
+              douse: ["drone"],
               label: "Unplug PRONTO",
               detail: "Find the cable. Pull it. Be a hero.",
               effects: fx({ votes: 8, chaos: -6, ego: 4 }),
@@ -214,6 +260,15 @@ export const lastBillionaire: DecisionScenario = {
             },
             {
               id: "tips",
+              verb: "gamble",
+              odds: {
+                trait: "leverage",
+                base: 0.5,
+                fail: {
+                  effects: fx({ coconuts: -18 }),
+                  result: "PRONTO's tips are three years old. You buy coconut futures at the very top.",
+                },
+              },
               label: "Ask PRONTO for stock tips",
               detail: "It has read every contract. It must know something.",
               effects: fx({ coconuts: 18, ego: 6 }),
@@ -222,6 +277,7 @@ export const lastBillionaire: DecisionScenario = {
             },
             {
               id: "debate",
+              verb: "statement",
               label: "Challenge PRONTO to a debate",
               detail: "Human versus machine, live on the beach.",
               effects: fx({ votes: 12, chaos: 10 }),
@@ -244,6 +300,9 @@ export const lastBillionaire: DecisionScenario = {
           choices: [
             {
               id: "humble",
+              verb: "statement",
+              douse: ["exposed", "hotmic"],
+              sway: { europe: 10 },
               label: "Give a humble speech",
               detail: "Admit your mistakes. Thank the goat.",
               effects: fx({ votes: 15, ego: -15 }),
@@ -252,6 +311,7 @@ export const lastBillionaire: DecisionScenario = {
             },
             {
               id: "yachts",
+              verb: "bluff",
               label: "Promise everyone a yacht",
               detail: "Four hundred yachts. Delivery date: unclear.",
               effects: fx({ votes: 20, coconuts: -25 }),
@@ -261,6 +321,9 @@ export const lastBillionaire: DecisionScenario = {
             },
             {
               id: "buyout",
+              verb: "invest",
+              douse: ["storm", "crash"],
+              sway: { europe: -10 },
               label: "Buy the island outright",
               detail: "Why win a vote when you can win a transaction?",
               effects: fx({ coconuts: -20, ego: 15, chaos: 15 }),
@@ -270,6 +333,7 @@ export const lastBillionaire: DecisionScenario = {
             },
             {
               id: "gerald",
+              verb: "gamble",
               label: "Let the goat give the speech",
               detail: "Gerald has earned this.",
               effects: fx({ chaos: 20, votes: 10 }),
@@ -317,6 +381,7 @@ export const lastBillionaire: DecisionScenario = {
       headline: "Your plotting goes out on air",
       body: "A hidden camera in a coconut caught every whisper. The episode airs. Every alliance you had becomes a former alliance.",
       effects: fx({ alliances: -12, votes: -8, chaos: 8 }),
+      fire: { label: "Plotting clips on loop", penalty: fx({ votes: -3 }) },
       absurd: 25,
       butterfly: true,
     },
@@ -326,6 +391,7 @@ export const lastBillionaire: DecisionScenario = {
       headline: "A storm flattens every shelter",
       body: "Everyone's shelter blows away overnight except Brock's, which, it turns out, was a boat the whole time.",
       effects: fx({ coconuts: -8, chaos: 8 }),
+      fire: { label: "Storm damage", penalty: fx({ coconuts: -4 }) },
       absurd: 25,
     },
     {
@@ -334,6 +400,7 @@ export const lastBillionaire: DecisionScenario = {
       headline: "The coconut market crashes",
       body: "A rumour that coconuts are 'basically just big nuts' wipes out half the island's wealth in an afternoon.",
       effects: fx({ coconuts: -15 }),
+      fire: { label: "Coconut crash", penalty: fx({ coconuts: -4 }) },
       absurd: 30,
     },
     {
@@ -342,6 +409,8 @@ export const lastBillionaire: DecisionScenario = {
       headline: "You ranked the islanders. Out loud.",
       body: "A mic hidden in a palm tree catches you ranking all four hundred islanders by usefulness. Number 400 is very upset.",
       effects: fx({ votes: -10, chaos: 10 }),
+      fire: { label: "Hot-mic ranking", penalty: fx({ votes: -3 }) },
+      sway: { europe: -8, asia: -4 },
       absurd: 35,
     },
     {
@@ -352,9 +421,38 @@ export const lastBillionaire: DecisionScenario = {
       effects: fx({ chaos: 10, alliances: -3 }),
       absurd: 40,
     },
+    {
+      id: "drone",
+      kicker: "ALREADY BURNING",
+      headline: "A paparazzi drone follows you everywhere",
+      body: "It buzzes over your hut at dawn and films you brushing your teeth. The clip has more views than the show.",
+      effects: [],
+      fire: { label: "Paparazzi drone", penalty: fx({ votes: -2, ego: 2 }) },
+    },
   ],
   wildcards: ["storm", "crash", "hotmic", "dolphins"],
   wildcardChance: 0.35,
+  timer: 15,
+  freeze: {
+    headline: "You froze at tribal council",
+    text: "Fifteen seconds of silence, one confused goat, and a host who fills the gap with your worst moments.",
+    effects: fx({ votes: -8, ego: 4, chaos: 6 }),
+  },
+  fires: ["drone"],
+  theater: [0, 30, 1000, 460],
+  actors: [
+    { id: "americas", name: "Americas", countries: ["united-states-of-america", "canada", "brazil", "mexico", "argentina"], start: 50, cares: { chaos: 0.3, ego: -0.2 }, wants: "Drama. Big swings. A villain to cheer against." },
+    { id: "europe", name: "Europe", countries: ["france", "germany", "italy", "spain", "united-kingdom", "poland", "netherlands", "belgium", "austria", "sweden", "denmark", "ireland", "portugal"], start: 50, cares: { votes: 0.3, ego: -0.4 }, wants: "Somebody humble to root for. Good luck." },
+    { id: "asia", name: "Asia", countries: ["china", "india", "japan", "south-korea", "indonesia"], start: 50, cares: { chaos: 0.3, alliances: 0.2 }, wants: "Clever alliances and a twist they didn't see coming." },
+    { id: "africa", name: "Africa", countries: ["nigeria", "south-africa", "kenya", "egypt", "ghana"], start: 50, cares: { votes: 0.3, chaos: 0.2 }, wants: "Someone who shares the coconuts." },
+  ],
+  reactions: [
+    { id: "americas-fav", actor: "americas", when: { actor: "americas", gte: 72 }, headline: "The Americas vote you fan favourite", text: "Your face is on a cereal box. The goat is on the other side of the box.", effects: fx({ votes: 10 }) },
+    { id: "americas-boycott", actor: "americas", when: { actor: "americas", lte: 25 }, headline: "The Americas boycott your episodes", text: "Ratings dip. The producers give you a worried thumbs-up.", effects: fx({ votes: -8, chaos: -4 }) },
+    { id: "europe-off", actor: "europe", when: { actor: "europe", lte: 25 }, headline: "European viewers switch off", text: "A whole continent changes the channel to a baking show. It's a good baking show.", effects: fx({ votes: -8 }) },
+    { id: "asia-trend", actor: "asia", when: { actor: "asia", gte: 72 }, headline: "You trend number one in Asia", text: "Forty million people make a dance out of your worst moment. It's catchy.", effects: fx({ chaos: 10, votes: 4 }) },
+    { id: "africa-party", actor: "africa", when: { actor: "africa", gte: 70 }, headline: "Lagos throws a watch party for you", text: "Ten thousand people, one big screen, and a chant with your name in it.", effects: fx({ votes: 8 }) },
+  ],
   endings: [
     {
       id: "goat",

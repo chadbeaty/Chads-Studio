@@ -19,6 +19,25 @@ function validateDecision(s: DecisionScenario, characters: Record<string, Charac
   const errs: string[] = [];
   const stats = new Set((s.stats ?? []).map((d) => d.key));
   const events = new Set((s.events ?? []).map((e) => e.id));
+  const actors = new Set((s.actors ?? []).map((a) => a.id));
+  const fires = new Set((s.events ?? []).filter((e) => e.fire).map((e) => e.id));
+  const checkSway = (sw: Record<string, number> | undefined, where: string) => {
+    for (const [k, v] of Object.entries(sw ?? {})) {
+      if (!actors.has(k)) errs.push(`${where}: unknown actor ${k}`);
+      if (Math.abs(v) > 40) errs.push(`${where}: sway must be between -40 and 40`);
+    }
+  };
+  for (const a of s.actors ?? []) {
+    if (!a.countries?.length) errs.push(`actor ${a.id} needs at least one country`);
+    if (a.start < 0 || a.start > 100) errs.push(`actor ${a.id} must start between 0 and 100`);
+    for (const k of Object.keys(a.cares ?? {})) if (!stats.has(k)) errs.push(`actor ${a.id}: unknown stat ${k}`);
+    if (a.leader && !characters[a.leader]) errs.push(`actor ${a.id}: unknown leader ${a.leader}`);
+  }
+  if (s.theater && (s.theater.length !== 4 || s.theater[2] <= 0 || s.theater[3] <= 0)) errs.push("theater must be [x, y, width, height]");
+  if (s.timer !== undefined && (s.timer < 5 || s.timer > 60)) errs.push("timer must be 5–60 seconds");
+  if (s.timer !== undefined && !s.freeze) errs.push("a scenario with a timer needs freeze fallout");
+  for (const e of s.freeze?.effects ?? []) if (!stats.has(e.stat)) errs.push(`freeze: unknown stat ${e.stat}`);
+  for (const f of s.fires ?? []) if (!fires.has(f)) errs.push(`starting fire ${f} is not an event with fire`);
   if (stats.size < 3) errs.push("needs at least 3 stats");
   for (const d of s.stats ?? []) if (d.start < 0 || d.start > 100) errs.push(`stat ${d.key} must start between 0 and 100`);
   if (!s.cast?.length) errs.push("cast must list at least one character");
@@ -33,7 +52,9 @@ function validateDecision(s: DecisionScenario, characters: Record<string, Charac
   const roundIds = new Set<string>();
   const choiceIds = new Set<string>();
   const checkCond = (c: Cond | undefined, where: string) => {
-    const r = refs(c, { stats: [], flags: [], chose: [], chars: [] });
+    const r = refs(c, { stats: [], flags: [], chose: [], chars: [], actors: [], fires: [] });
+    for (const a of r.actors ?? []) if (!actors.has(a)) errs.push(`${where}: unknown actor ${a}`);
+    for (const f of r.fires ?? []) if (!fires.has(f)) errs.push(`${where}: unknown fire ${f}`);
     for (const st of r.stats) if (!stats.has(st)) errs.push(`${where}: unknown stat ${st}`);
     for (const ch of r.chars) if (!characters[ch]) errs.push(`${where}: unknown character ${ch}`);
     for (const x of r.chose) if (!/^[\w-]+\.[\w-]+$/.test(x)) errs.push(`${where}: 'chose' must be round.choice`);
@@ -62,12 +83,30 @@ function validateDecision(s: DecisionScenario, characters: Record<string, Charac
           if (sc.in < 1) errs.push(`${r.id}.${c.id}: schedule.in must be at least 1`);
         }
         checkCond(c.requires, `${r.id}.${c.id}`);
+        checkSway(c.sway, `${r.id}.${c.id}`);
+        for (const f of c.douse ?? []) if (!fires.has(f)) errs.push(`${r.id}.${c.id}: douses unknown fire ${f}`);
+        if (c.odds) {
+          if (!(c.odds.base > 0 && c.odds.base < 1)) errs.push(`${r.id}.${c.id}: odds.base must be between 0 and 1`);
+          if (!c.odds.fail?.result?.trim()) errs.push(`${r.id}.${c.id}: a risky move needs a fail result`);
+          for (const e of c.odds.fail?.effects ?? []) if (!stats.has(e.stat)) errs.push(`${r.id}.${c.id}: fail has unknown stat ${e.stat}`);
+          checkSway(c.odds.fail?.sway, `${r.id}.${c.id} fail`);
+        }
+        if (c.id === "__freeze") errs.push(`${r.id}: __freeze is reserved`);
       }
     }
   }
   for (const e of s.events ?? []) {
     checkCond(e.when, `event ${e.id}`);
     for (const x of e.effects) if (!stats.has(x.stat)) errs.push(`event ${e.id}: unknown stat ${x.stat}`);
+    for (const x of e.fire?.penalty ?? []) if (!stats.has(x.stat)) errs.push(`fire ${e.id}: unknown stat ${x.stat}`);
+    checkSway(e.sway, `event ${e.id}`);
+    if (e.actor && !actors.has(e.actor)) errs.push(`event ${e.id}: unknown actor ${e.actor}`);
+  }
+  for (const r of s.reactions ?? []) {
+    if (!actors.has(r.actor)) errs.push(`reaction ${r.id}: unknown actor ${r.actor}`);
+    checkCond(r.when, `reaction ${r.id}`);
+    for (const x of r.effects) if (!stats.has(x.stat)) errs.push(`reaction ${r.id}: unknown stat ${x.stat}`);
+    checkSway(r.sway, `reaction ${r.id}`);
   }
   for (const w of s.wildcards ?? []) if (!events.has(w)) errs.push(`unknown wildcard ${w}`);
   const endings = s.endings ?? [];
@@ -80,6 +119,7 @@ function validateDecision(s: DecisionScenario, characters: Record<string, Charac
     ...(s.events ?? []).map((e) => e.when),
     ...endings.map((e) => e.when),
     ...(s.secrets ?? []).map((x) => x.when),
+    ...(s.reactions ?? []).map((x) => x.when),
   ];
   for (const c of allConds) for (const x of refs(c, { stats: [], flags: [], chose: [], chars: [] }).chose) if (!choiceIds.has(x)) errs.push(`condition refers to unknown choice ${x}`);
   if (s.mode === "chaos" && !(s.stats ?? []).some((d) => d.tags?.includes("chaos"))) errs.push("chaos scenarios need a stat tagged chaos");

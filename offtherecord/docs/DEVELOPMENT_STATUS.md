@@ -1,6 +1,6 @@
 # Development status
 
-Last updated: 2026-12-16.
+Last updated: 2026-12-17. The game is now called **WorldSwerve** (folder and Vercel project still `offtherecord` / `off-the-record`).
 
 - **Live:** https://off-the-record-ai-toolbox2.vercel.app (Vercel team "AI Toolbox", project `off-the-record`, root directory `offtherecord`). Pushes to `main` deploy to production; the `ignoreCommand` skips builds when `offtherecord/` hasn't changed.
 - **Cost:** $0/month. Nothing paid is switched on. See `COST_TRACKING.md`.
@@ -13,6 +13,7 @@ Last updated: 2026-12-16.
 | Game engine | Deterministic, seeded, data-driven. Decisions, delayed consequences, wildcards, Off-the-Record moves (stash, leak, bury), 10 ability kinds, character traits scale outcomes. Unit tests. |
 | Case engine (Conspiracy) | Leads, questions, lab checks, evidence credibility (confirmed, strong, weak, anonymous, misleading, planted), connections, Truth Meter, Official vs Hidden story, accusation with wrong-accusation endings. Unit tests. |
 | Content | 10 characters (fictionalised, satire-labelled, halftone silhouettes, no photos) and 8 MVP scenarios across What If?, Conspiracy and Chaos. Every ending reachable (`scripts/balance.ts`). |
+| Game screens | Full-screen game for What If? and Chaos (HUD, LED meters, live world map with actors, rival reactions, verb tiles with odds, intel, Chaos clock, fires, animated consequences). Conspiracy investigation board (drag string, field work, interview room, lab stamps, make the call). Cold open, Choose your player, results recap. |
 | Screens | Home, Play (scenario list), character pick, decision screen, consequence reveal, case desk / light table / make the call, results front page, Daily Crisis, Create (builder with test play), Community, Profile, About / satire policy, Sign in, Admin, shared-result pages, 404. |
 | Results | Front page, story, best/worst/surprise notes, score breakdown, XP and level, achievements, alternate-ending teaser, share card image, share link with preview image. |
 | Retention | Daily Crisis (one per day, fixed character, same for everyone), forgiving streak (one missed day allowed), levels Rookie → World Architect, 14 achievements, Predict the Majority. |
@@ -21,7 +22,7 @@ Last updated: 2026-12-16.
 | Database rules | Migration with RLS on every table, browsers have no direct write access, rate limits in the database. 12 tests against a real Postgres (`tests/db/rls.test.ts`). |
 | Player scenarios | Builder with validation and friendly errors, moderation filter (links, contacts, threats, slurs, "this is real" claims), test play, submit for review (5 a day, 3 pending max), admin approve/reject, reports and removal. |
 | Admin | Overview and analytics, review queue, reports, players (suspend, roles), content and characters (edit, publish, hide, revert), Daily Crisis schedule. Server-side role checks and an audit trail. |
-| Tests | 58 unit + database tests, 37 browser tests (phone and desktop), lint, typecheck, build. CI: `.github/workflows/offtherecord-ci.yml`. |
+| Tests | 67 unit + database tests, 39 browser tests (phone and desktop), lint, typecheck, build. CI: `.github/workflows/offtherecord-ci.yml`. |
 
 ## Built but not switched on
 
@@ -36,7 +37,8 @@ Last updated: 2026-12-16.
 3. **Legal review before public launch** (strongly recommended):
    - Right of publicity: the game uses real public figures' names as fictionalised characters. Satire is broadly protected in the US, but rules differ by state and country, and app stores have their own policies.
    - Defamation guardrails: Conspiracy mode only accuses invented people, every screen is labelled satire, and the moderation filter blocks "this is real" claims. A lawyer should still review the characters and scenarios.
-   - Name: "Off the Record" is a common phrase and is used by other products; check trademark before spending on marketing.
+   - Name: check "WorldSwerve" for trademarks before spending on marketing.
+4. **worldswerve.com.** Not bought. About $10–15 a year at any registrar; it would then be pointed at the Vercel project.
 
 ## Not done yet / next
 

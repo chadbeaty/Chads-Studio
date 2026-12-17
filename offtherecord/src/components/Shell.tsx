@@ -22,7 +22,7 @@ export function Shell({ children, bare = false }: { children: ReactNode; bare?: 
       {!bare && (
         <header className="sticky top-0 z-30 border-b border-line/60 bg-black/85 pt-[var(--safe-t)] backdrop-blur-none">
           <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4">
-            <Link href="/" aria-label="Off the Record, home">
+            <Link href="/" aria-label="WorldSwerve, home">
               <Wordmark size="sm" />
             </Link>
             <Tally on label="ON AIR" />

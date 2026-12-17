@@ -17,7 +17,7 @@ export const RunSchema = z.object({
   mode: z.enum(["whatif", "conspiracy", "chaos"]),
   character: id.optional(),
   seed: z.number().int().min(0).max(2 ** 32),
-  picks: z.array(z.object({ choice: id, offRecord: z.boolean().optional(), ability: z.boolean().optional() })).max(8).optional(),
+  picks: z.array(z.object({ choice: id, offRecord: z.boolean().optional(), ability: z.boolean().optional(), intel: z.boolean().optional() })).max(8).optional(),
   actions: z
     .array(
       z.union([

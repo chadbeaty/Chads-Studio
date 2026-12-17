@@ -7,6 +7,7 @@ import type { Character } from "@/engine/types";
 export const CHARACTERS: Character[] = [
   {
     id: "trump",
+    home: ["united-states-of-america"],
     name: "Donald Trump",
     short: "Trump",
     title: "The Closer",
@@ -23,6 +24,7 @@ export const CHARACTERS: Character[] = [
   },
   {
     id: "xi",
+    home: ["china"],
     name: "Xi Jinping",
     short: "Xi",
     title: "The Long Game",
@@ -39,6 +41,7 @@ export const CHARACTERS: Character[] = [
   },
   {
     id: "putin",
+    home: ["russia"],
     name: "Vladimir Putin",
     short: "Putin",
     title: "The Chessplayer",
@@ -55,6 +58,7 @@ export const CHARACTERS: Character[] = [
   },
   {
     id: "kim",
+    home: ["north-korea"],
     name: "Kim Jong Un",
     short: "Kim",
     title: "The Wildcard",
@@ -71,6 +75,7 @@ export const CHARACTERS: Character[] = [
   },
   {
     id: "zelenskyy",
+    home: ["ukraine"],
     name: "Volodymyr Zelenskyy",
     short: "Zelenskyy",
     title: "The Communicator",
@@ -87,6 +92,7 @@ export const CHARACTERS: Character[] = [
   },
   {
     id: "netanyahu",
+    home: ["israel"],
     name: "Benjamin Netanyahu",
     short: "Netanyahu",
     title: "The Survivor",
@@ -103,6 +109,7 @@ export const CHARACTERS: Character[] = [
   },
   {
     id: "modi",
+    home: ["india"],
     name: "Narendra Modi",
     short: "Modi",
     title: "The Swing Vote",
@@ -119,6 +126,7 @@ export const CHARACTERS: Character[] = [
   },
   {
     id: "macron",
+    home: ["france"],
     name: "Emmanuel Macron",
     short: "Macron",
     title: "The Grand Vision",
@@ -135,6 +143,7 @@ export const CHARACTERS: Character[] = [
   },
   {
     id: "huang",
+    home: ["united-states-of-america"],
     name: "Jensen Huang",
     short: "Huang",
     title: "The Compute King",
@@ -151,6 +160,7 @@ export const CHARACTERS: Character[] = [
   },
   {
     id: "musk",
+    home: ["united-states-of-america"],
     name: "Elon Musk",
     short: "Musk",
     title: "The Disruptor",

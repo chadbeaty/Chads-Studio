@@ -2,9 +2,9 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Off the Record",
-    short_name: "Off the Record",
-    description: "Change the decision. Rewrite the world. A satirical alternate-reality game.",
+    name: "WorldSwerve",
+    short_name: "WorldSwerve",
+    description: "Change one decision. Swerve the world. A satirical alternate-reality game.",
     start_url: "/",
     display: "standalone",
     orientation: "portrait",

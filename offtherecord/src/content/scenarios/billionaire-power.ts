@@ -35,6 +35,8 @@ export const billionairePower: DecisionScenario = {
           choices: [
             {
               id: "outbid",
+              verb: "invest",
+              sway: { china: -8, europe: -6 },
               label: "Outbid everyone",
               detail: "Win it outright with borrowed money.",
               tradeoff: "Huge share. The debt comes due later.",
@@ -44,6 +46,7 @@ export const billionairePower: DecisionScenario = {
             },
             {
               id: "consortium",
+              verb: "ally",
               label: "Partner with {them}",
               detail: "Split the bid, split the grid, split the blame.",
               tradeoff: "Solid start. Partners can turn.",
@@ -55,6 +58,8 @@ export const billionairePower: DecisionScenario = {
             },
             {
               id: "wifi",
+              verb: "statement",
+              sway: { africa: 10, latam: 10, india: 6 },
               label: "Promise free Wi-Fi for all",
               detail: "Win the crowd before you win the auction.",
               tradeoff: "The public loves you. The grid strains.",
@@ -65,6 +70,8 @@ export const billionairePower: DecisionScenario = {
             },
             {
               id: "lobby",
+              verb: "negotiate",
+              sway: { usa: 8, europe: -10 },
               label: "Buy the regulators lunch",
               detail: "A very long, very expensive lunch. Best done off the record.",
               tradeoff: "Influence soars. So does the heat, if anyone finds out.",
@@ -87,6 +94,7 @@ export const billionairePower: DecisionScenario = {
           choices: [
             {
               id: "fix",
+              verb: "invest",
               label: "Fix it free, on camera",
               detail: "Wear the hard hat. Hold the wrench. Smile.",
               tradeoff: "Approval and stability. Costs share.",
@@ -96,6 +104,8 @@ export const billionairePower: DecisionScenario = {
             },
             {
               id: "surge",
+              verb: "sanction",
+              sway: { latam: -10, africa: -10, india: -8 },
               label: "Charge surge pricing",
               detail: "Scarce bandwidth is expensive bandwidth.",
               tradeoff: "Share up. Everyone furious.",
@@ -104,6 +114,16 @@ export const billionairePower: DecisionScenario = {
             },
             {
               id: "blame",
+              verb: "bluff",
+              odds: {
+                trait: "perception",
+                base: 0.45,
+                fail: {
+                  effects: fx({ approval: -10, heat: 8 }),
+                  result: "{them} posts the satellite logs. Their satellites were fine. Yours rebooted during the storm because of a software update you approved.",
+                  sway: { usa: -8, europe: -6 },
+                },
+              },
               label: "Blame {them}'s satellites",
               detail: "It was their hardware. Probably.",
               tradeoff: "Deflects heat. Starts a feud.",
@@ -113,6 +133,7 @@ export const billionairePower: DecisionScenario = {
             },
             {
               id: "reroute",
+              verb: "strike",
               label: "Reroute through your own fleet",
               detail: "Your private satellites take the load. Only the deepest pockets can do it.",
               tradeoff: "Stability and share. Needs serious leverage.",
@@ -148,6 +169,7 @@ export const billionairePower: DecisionScenario = {
         choices: [
           {
             id: "charm",
+            verb: "statement",
             label: "Charm offensive",
             detail: "Remember every senator's dog's name.",
             tradeoff: "Heat down, approval up, if you're likeable.",
@@ -157,6 +179,16 @@ export const billionairePower: DecisionScenario = {
           },
           {
             id: "robot",
+            verb: "gamble",
+            odds: {
+              trait: "chaos",
+              base: 0.5,
+              fail: {
+                effects: fx({ approval: -12, heat: 10 }),
+                result: "The robot answers every question with a sales pitch, then falls down the committee-room stairs. On every channel.",
+                sway: { usa: -10 },
+              },
+            },
             label: "Send a robot to testify",
             detail: "It's technically you. Legally unclear.",
             tradeoff: "Viral, influential, and it annoys everyone in the room.",
@@ -165,6 +197,7 @@ export const billionairePower: DecisionScenario = {
           },
           {
             id: "split",
+            verb: "negotiate",
             label: "Offer to split the company",
             detail: "Volunteer to break it up before they force you.",
             tradeoff: "Heat crashes. Share takes a hit.",
@@ -174,6 +207,7 @@ export const billionairePower: DecisionScenario = {
           },
           {
             id: "noshow",
+            verb: "stall",
             label: "Don't show up",
             detail: "Send a statement. And a gift basket.",
             tradeoff: "Influence over consent. Heat rises.",
@@ -194,6 +228,7 @@ export const billionairePower: DecisionScenario = {
           choices: [
             {
               id: "accept",
+              verb: "reshuffle",
               label: "Accept the crown",
               detail: "Who says no to a palace?",
               tradeoff: "Influence soars. Everyone else gets nervous.",
@@ -204,6 +239,7 @@ export const billionairePower: DecisionScenario = {
             },
             {
               id: "decline",
+              verb: "statement",
               label: "Decline on live TV",
               detail: "Humility, broadcast in 4K.",
               tradeoff: "Approval up, a little influence lost.",
@@ -212,6 +248,8 @@ export const billionairePower: DecisionScenario = {
             },
             {
               id: "coop",
+              verb: "ally",
+              sway: { europe: 10, latam: 6 },
               label: "Make the grid a co-op",
               detail: "Counter-offer: everyone who uses it owns a slice.",
               tradeoff: "Approval and calm regulators. Your share shrinks.",
@@ -221,6 +259,7 @@ export const billionairePower: DecisionScenario = {
             },
             {
               id: "buyout",
+              verb: "invest",
               label: "Buy out {them}",
               detail: "Your consortium partner has a price. Everyone does.",
               tradeoff: "Big share, bigger heat.",
@@ -244,6 +283,7 @@ export const billionairePower: DecisionScenario = {
           choices: [
             {
               id: "ads",
+              verb: "statement",
               label: "Run ads everywhere",
               detail: "Every billboard, every feed, every elevator.",
               tradeoff: "Approval and a bit of share. Some heat.",
@@ -253,6 +293,7 @@ export const billionairePower: DecisionScenario = {
             },
             {
               id: "handover",
+              verb: "negotiate",
               label: "Hand over the keys",
               detail: "Give the grid to an independent trust. Walk away a legend.",
               tradeoff: "Share collapses. Approval and calm soar.",
@@ -262,6 +303,8 @@ export const billionairePower: DecisionScenario = {
             },
             {
               id: "threat",
+              verb: "threaten",
+              sway: { europe: -14, usa: -10, india: -10 },
               label: "Threaten a blackout",
               detail: "Remind everyone who holds the switch.",
               tradeoff: "Pure power. Pure villainy.",
@@ -271,6 +314,7 @@ export const billionairePower: DecisionScenario = {
             },
             {
               id: "post",
+              verb: "statement",
               label: "Post through it",
               detail: "Eleven posts, three polls, one meme. Only certain people would try this.",
               tradeoff: "Chaos with upside. And downside.",
@@ -346,6 +390,24 @@ export const billionairePower: DecisionScenario = {
   ],
   wildcards: ["shark", "hotmic", "fans"],
   wildcardChance: 0.2,
+  theater: [90, 50, 830, 380],
+  actors: [
+    { id: "usa", name: "US regulators", countries: ["united-states-of-america"], start: 45, cares: { heat: -0.4, grid: 0.3 }, wants: "A grid that works and somebody to blame when it doesn't." },
+    { id: "europe", name: "EU regulators", countries: ["france", "germany", "italy", "spain", "united-kingdom", "poland", "netherlands", "belgium", "austria", "sweden", "denmark", "ireland", "portugal"], start: 45, cares: { heat: -0.3, approval: 0.3, share: -0.25 }, wants: "Nobody owning all of it, least of all you." },
+    { id: "china", name: "Beijing", countries: ["china"], start: 40, cares: { share: -0.3, grid: 0.2 }, wants: "Its own network, thanks.", leader: "xi" },
+    { id: "india", name: "India", countries: ["india"], start: 55, cares: { grid: 0.4, approval: 0.2 }, wants: "A billion connections at a sensible price.", leader: "modi" },
+    { id: "latam", name: "Latin America", countries: ["brazil", "argentina", "mexico", "colombia", "chile", "peru"], start: 50, cares: { grid: 0.4, approval: 0.3 }, wants: "Signal in the mountains and the rainforest." },
+    { id: "africa", name: "Africa", countries: ["nigeria", "kenya", "south-africa", "ethiopia", "egypt", "ghana"], start: 50, cares: { grid: 0.4, share: 0.1, approval: 0.2 }, wants: "Cheap, fast internet that doesn't vanish when it rains." },
+  ],
+  reactions: [
+    { id: "eu-breakup", actor: "europe", when: { actor: "europe", lte: 25 }, headline: "Brussels opens a break-up case", text: "The case file is so heavy it has its own lift.", effects: fx({ heat: 12, share: -6 }) },
+    { id: "us-bill", actor: "usa", when: { actor: "usa", lte: 22 }, headline: "Washington drafts a break-up bill", text: "It has eleven co-sponsors and one very good nickname.", effects: fx({ heat: 10, influence: -6 }) },
+    { id: "china-ban", actor: "china", when: { actor: "china", lte: 20 }, headline: "Beijing bans your satellites", text: "Your dishes go dark across a fifth of the planet. Your rival's stock does a little dance.", effects: fx({ share: -10 }) },
+    { id: "india-deal", actor: "india", when: { actor: "india", gte: 70 }, headline: "India signs a ten-year contract", text: "Two hundred million new customers and a ceremony with a very large pair of scissors.", effects: fx({ share: 10, grid: 4 }) },
+    { id: "latam-parade", actor: "latam", when: { actor: "latam", gte: 72 }, headline: "Latin America throws you a parade", text: "Your face is on a float. The float has Wi-Fi.", effects: fx({ approval: 10 }) },
+    { id: "africa-hub", actor: "africa", when: { actor: "africa", gte: 70 }, headline: "Nairobi names a tech hub after you", text: "The plaque is already up. The spelling is mostly right.", effects: fx({ approval: 8, influence: 6 }) },
+    { id: "eu-model", actor: "europe", when: { actor: "europe", gte: 70 }, headline: "Brussels calls you a model citizen", text: "A first for any billionaire. Regulators frame the press release.", effects: fx({ heat: -10 }) },
+  ],
   endings: [
     {
       id: "people",

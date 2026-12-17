@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-17 — WorldSwerve: rebuilt as a game
+- Renamed to **WorldSwerve** (title, wordmark, home-screen app name, share cards, link previews). Domain not bought.
+- What If? and Chaos are now a full-screen game: HUD, LED meters, a live world map (public-domain Natural Earth),
+  actors that turn for or against you, rivals that respond on their own, verb action tiles with odds and bluffs that
+  can backfire, intel tokens, the Chaos clock and freeze, fires that burn until you put them out, and an animated
+  consequence sequence.
+- Conspiracy is now an investigation board: drag red string between evidence, field work, interview room, lab scan
+  with stamps, make the call.
+- New cold open, "Choose your player" face-off, intel briefing, results recap ("The world you made", "How you got
+  here", endings found), hard scenarios unlock at level 2, home page is a title screen with one Play button.
+- All five decision scenarios got actors, reactions, verbs and odds; both Chaos scenarios got fires and a clock.
+- Sound effects synthesised in the browser. No paid services, no AI.
+- Tests: 67 unit/database (9 new for the world layer, including the server replay of intel and freeze), 39 browser.
+
 ## 2026-12-16 — First deploy fixes
 - Shared-result preview image failed on Vercel (the image renderer can't draw a double border); drawn as two rules now, with a browser test that every preview image renders.
 - Link previews use the production address (`NEXT_PUBLIC_SITE_URL` on Vercel).

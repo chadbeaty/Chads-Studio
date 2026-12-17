@@ -1,4 +1,4 @@
-// OFF THE RECORD: data format for characters, decision scenarios (What If? and Chaos) and investigations
+// WorldSwerve: data format for characters, decision scenarios (What If? and Chaos) and investigations
 // (Conspiracy). Everything here is plain data, so scenarios can be stored as JSON and edited in the admin
 // without code changes. The engine (sim.ts, case.ts) is the only thing that decides outcomes.
 
@@ -44,6 +44,8 @@ export interface Character {
   /** Portrait recipe for the illustrated silhouette (see components/Portrait.tsx). */
   look: Look;
   real: boolean; // a real public figure (shown with the satire label)
+  /** Map countries this character's side controls (world-map ids), coloured as "you" on the map. */
+  home?: string[];
   unlock?: { xp: number }; // locked until the player has this much XP
 }
 
@@ -68,7 +70,10 @@ export type Cond =
   | { relation: "rival" | "ally" | "neutral" } // player character vs. counterpart
   | { chose: string } // "roundId.choiceId" was picked
   | { leaked: boolean } // an off-the-record move leaked
-  | { wildcards: { gte: number } };
+  | { wildcards: { gte: number } }
+  | { actor: string; gte?: number; lte?: number } // a map actor's stance toward the player
+  | { fire: string } // this fire is still burning
+  | { fires: { gte?: number; lte?: number } }; // how many fires are burning
 
 /* ───────────────────────── Decision scenarios ───────────────────────── */
 
@@ -97,8 +102,33 @@ export interface Scheduled {
   chance?: number;
 }
 
+/** What kind of move a choice is. Drives the action icon and colour on the decision screen. */
+export type Verb =
+  | "negotiate"
+  | "threaten"
+  | "bluff"
+  | "ally"
+  | "leak"
+  | "sanction"
+  | "statement"
+  | "conceal"
+  | "strike"
+  | "invest"
+  | "stall"
+  | "gamble"
+  | "reshuffle";
+
+/** A risky move: succeeds with a chance that depends on one of the player's traits. */
+export interface Odds {
+  trait: TraitKey;
+  /** Chance at trait 50 (0–1). Every trait point above or below 50 adds or removes 1%. */
+  base: number;
+  fail: { effects: Effect[]; result: string; flags?: string[]; sway?: Record<string, number> };
+}
+
 export interface Choice {
   id: string;
+  verb?: Verb;
   label: string; // the move, 2–6 words
   detail: string; // one sentence
   /** Shown before choosing: the visible trade-off. */
@@ -119,6 +149,12 @@ export interface Choice {
   offRecord?: boolean;
   /** Chaos mode: absurdity points for picking it. */
   absurd?: number;
+  /** Direct stance changes for map actors, on top of how they react to the stats. */
+  sway?: Record<string, number>;
+  /** A gamble or bluff that can fail. */
+  odds?: Odds;
+  /** Fires (event ids) this move puts out. */
+  douse?: string[];
 }
 
 export interface Beat {
@@ -151,6 +187,39 @@ export interface GameEvent {
   /** True for consequences scheduled by an earlier choice (the butterfly effect). */
   butterfly?: boolean;
   absurd?: number;
+  sway?: Record<string, number>;
+  /** Makes this event a fire: it stays burning, costing `penalty` every turn, until a move douses it. */
+  fire?: { label: string; penalty: Effect[] };
+  /** Map actor behind this event (for the portrait or flag shown with it). */
+  actor?: string;
+}
+
+/** A country or bloc on the map. Its stance toward the player moves with the stats it cares about. */
+export interface Actor {
+  id: string;
+  name: string;
+  /** World-map country ids it covers (see content/world-map.ts). */
+  countries: string[];
+  /** Stance toward the player, 0 (hostile) – 100 (firm ally). */
+  start: number;
+  /** Stance change per point of change in each stat, e.g. { escalation: -0.5 } dislikes escalation. */
+  cares: Record<string, number>;
+  /** One line: what they want. Shown when the player taps them. */
+  wants: string;
+  /** Character id who speaks for them, if any. */
+  leader?: string;
+}
+
+/** Something an actor does on its own when the world reaches a state, between the player's decisions. */
+export interface Reaction {
+  id: string;
+  actor: string;
+  when: Cond;
+  headline: string;
+  text: string;
+  effects: Effect[];
+  sway?: Record<string, number>;
+  flags?: string[];
 }
 
 export interface Ending {
@@ -196,6 +265,17 @@ export interface DecisionScenario {
   endings: Ending[];
   secrets?: SecretObjective[]; // Chaos mode: one is dealt per run
   disclaimer?: string;
+  /** The map view [x, y, width, height] over the 1000×520 world map. */
+  theater?: [number, number, number, number];
+  /** Where the player is on the map: their own country, or the person across the table's (a swap). Display only. */
+  youAt?: "home" | "host";
+  actors?: Actor[];
+  reactions?: Reaction[];
+  /** Seconds per decision (Chaos). When it runs out, the player freezes. */
+  timer?: number;
+  freeze?: { headline: string; text: string; effects: Effect[] };
+  /** Fires (event ids with `fire`) already burning when the game starts. */
+  fires?: string[];
 }
 
 /* ───────────────────────── Investigations ───────────────────────── */

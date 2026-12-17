@@ -1,6 +1,8 @@
-# OFF THE RECORD
+# WorldSwerve
 
-**Change the decision. Rewrite the world. Discover what happens next.**
+**Change one decision. Swerve the world.**
+
+(Built as "Off the Record"; the folder and Vercel project keep that name.)
 
 A satirical, mobile-first strategy game. Players make the calls in alternate realities (What If?), crack invented
 conspiracies (Conspiracy) and cause glorious chaos (Chaos). Games take about three minutes; there's a new Daily

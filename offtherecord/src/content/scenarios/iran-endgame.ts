@@ -39,6 +39,7 @@ export const iranEndgame: DecisionScenario = {
           choices: [
             {
               id: "secret",
+              verb: "negotiate",
               label: "Take the secret meeting",
               detail: "One table, no cameras. Real progress, if nobody finds out.",
               tradeoff: "Big deal progress. Looks weak if it gets out.",
@@ -51,6 +52,7 @@ export const iranEndgame: DecisionScenario = {
             },
             {
               id: "ultimatum",
+              verb: "threaten",
               label: "Issue a public ultimatum",
               detail: "Seventy-two hours, on live television. Strength plays well at home.",
               tradeoff: "Voters cheer. The region tenses.",
@@ -62,6 +64,7 @@ export const iranEndgame: DecisionScenario = {
             },
             {
               id: "sanctions",
+              verb: "sanction",
               label: "Squeeze with sanctions",
               detail: "Freeze the shipping insurers and the oil buyers. Make the price of 'no' unbearable.",
               tradeoff: "Leverage now. Someone will build a way around it.",
@@ -72,6 +75,7 @@ export const iranEndgame: DecisionScenario = {
             },
             {
               id: "convene",
+              verb: "ally",
               label: "Convene the swing powers",
               detail: "Get the middle powers into one room as guarantors. Only a born negotiator can pull it off.",
               tradeoff: "Strong allies, slower deal, domestic grumbling.",
@@ -109,6 +113,7 @@ export const iranEndgame: DecisionScenario = {
         choices: [
           {
             id: "escort",
+            verb: "strike",
             label: "Send a naval escort",
             detail: "Warships walk the tankers through. Calms markets, raises the temperature.",
             tradeoff: "Calm oil, hotter water.",
@@ -117,6 +122,7 @@ export const iranEndgame: DecisionScenario = {
           },
           {
             id: "call",
+            verb: "negotiate",
             label: "Quiet call to Kamali",
             detail: "Ask him to find the tanker before anyone else does. Costs you face if it leaks.",
             tradeoff: "Cools things fast. Looks soft at home.",
@@ -127,6 +133,7 @@ export const iranEndgame: DecisionScenario = {
           },
           {
             id: "reserves",
+            verb: "invest",
             label: "Release strategic reserves",
             detail: "Flood the market with your own oil. Prices fall now. The tank empties later.",
             tradeoff: "Cheap petrol today. A problem next week.",
@@ -136,10 +143,21 @@ export const iranEndgame: DecisionScenario = {
           },
           {
             id: "blame",
+            verb: "bluff",
             label: "Blame a rival power",
             detail: "Point the cameras at someone else's navy. Not true, but very effective.",
-            tradeoff: "Great headlines. Burns trust.",
+            tradeoff: "Great headlines if it sticks. Burns trust either way.",
             effects: fx({ approval: 8, alliance: -10, deal: -6, escalation: 4 }),
+            odds: {
+              trait: "perception",
+              base: 0.5,
+              fail: {
+                effects: fx({ approval: -10, alliance: -14, deal: -6 }),
+                result: "Satellite photos show the rival navy was in port the whole time. Your press secretary develops a sudden cold.",
+                flags: ["bluffcalled"],
+                sway: { europe: -8 },
+              },
+            },
             flags: ["blamed"],
             result: "{them}'s foreign ministry calls your statement 'creative fiction.' Your approval rating calls it a good day.",
           },
@@ -169,6 +187,7 @@ export const iranEndgame: DecisionScenario = {
         choices: [
           {
             id: "address",
+            verb: "statement",
             label: "Prime-time address",
             detail: "Twelve minutes, one flag, total sincerity.",
             tradeoff: "Approval up, a little more heat abroad.",
@@ -179,6 +198,7 @@ export const iranEndgame: DecisionScenario = {
           },
           {
             id: "purge",
+            verb: "reshuffle",
             label: "Fire the hawks",
             detail: "Clear out the people blocking the deal. They'll write books about you.",
             tradeoff: "Deal moves, approval drops.",
@@ -189,6 +209,7 @@ export const iranEndgame: DecisionScenario = {
           },
           {
             id: "leakdraft",
+            verb: "leak",
             label: "Leak the draft deal",
             detail: "Let the public see what's on the table before your enemies spin it.",
             tradeoff: "Locks in progress. Invites a backlash.",
@@ -199,6 +220,7 @@ export const iranEndgame: DecisionScenario = {
           },
           {
             id: "parade",
+            verb: "statement",
             label: "Promise a victory parade",
             detail: "Announce the win before it exists. Only a true showman would dare.",
             tradeoff: "Huge approval. The other side has to save face.",
@@ -225,6 +247,7 @@ export const iranEndgame: DecisionScenario = {
           choices: [
             {
               id: "crash",
+              verb: "threaten",
               label: "Crash their summit",
               detail: "Show up uninvited and make it about you.",
               tradeoff: "Great television. Real risk.",
@@ -233,6 +256,7 @@ export const iranEndgame: DecisionScenario = {
             },
             {
               id: "sidedeal",
+              verb: "negotiate",
               label: "Cut a side deal with {them}",
               detail: "Trade sanctions relief for a seat at their table.",
               tradeoff: "Deal moves. Allies feel used.",
@@ -242,6 +266,7 @@ export const iranEndgame: DecisionScenario = {
             },
             {
               id: "outlast",
+              verb: "stall",
               label: "Wait them out",
               detail: "Corridors leak. Summits end. Let theirs fail on its own.",
               tradeoff: "Saves face. Costs time.",
@@ -273,6 +298,7 @@ export const iranEndgame: DecisionScenario = {
               choices: [
                 {
                   id: "timeline",
+                  verb: "negotiate",
                   label: "Give ground on the timeline",
                   detail: "Let the limits phase in slower. Your critics will call it surrender.",
                   tradeoff: "Deal leaps. Approval dips.",
@@ -281,6 +307,7 @@ export const iranEndgame: DecisionScenario = {
                 },
                 {
                   id: "relief",
+                  verb: "negotiate",
                   label: "Give ground on sanctions",
                   detail: "Relief up front, inspections later. Markets love it. Allies don't.",
                   tradeoff: "Calmer oil, nervous allies.",
@@ -289,6 +316,7 @@ export const iranEndgame: DecisionScenario = {
                 },
                 {
                   id: "nothing",
+                  verb: "threaten",
                   label: "Concede nothing",
                   detail: "Hold every line. Make them blink.",
                   tradeoff: "Strong at home, stalled at the table.",
@@ -297,6 +325,7 @@ export const iranEndgame: DecisionScenario = {
                 },
                 {
                   id: "cosign",
+                  verb: "ally",
                   label: "Let {them} co-sign",
                   detail: "Share the credit for a stronger guarantee.",
                   tradeoff: "Stronger deal, smaller spotlight.",
@@ -322,6 +351,7 @@ export const iranEndgame: DecisionScenario = {
           choices: [
             {
               id: "sign",
+              verb: "negotiate",
               label: "Sign now, fix it later",
               detail: "Take the imperfect deal before it evaporates.",
               tradeoff: "Locks it in. Critics will find the holes.",
@@ -331,6 +361,7 @@ export const iranEndgame: DecisionScenario = {
             },
             {
               id: "walk",
+              verb: "gamble",
               label: "Walk out to raise the price",
               detail: "The oldest move there is. It works if the deal is already strong.",
               tradeoff: "Win big if there's enough on the table. Lose it all if there isn't.",
@@ -343,6 +374,7 @@ export const iranEndgame: DecisionScenario = {
             },
             {
               id: "camera",
+              verb: "statement",
               label: "Do it on live television",
               detail: "Bring the cameras in. Make it impossible to back out.",
               tradeoff: "Approval and momentum. No room for last-second fixes.",
@@ -352,10 +384,20 @@ export const iranEndgame: DecisionScenario = {
             },
             {
               id: "demand",
+              verb: "bluff",
               label: "Add one last demand",
               detail: "A final clause, sprung at midnight. Voters will love it.",
               tradeoff: "Approval up. Trust in the room collapses.",
-              effects: fx({ deal: -15, approval: 10, escalation: 6 }),
+              effects: fx({ deal: 6, approval: 12 }),
+              odds: {
+                trait: "leverage",
+                base: 0.4,
+                fail: {
+                  effects: fx({ deal: -15, approval: 6, escalation: 6 }),
+                  result: "Kamali caps his pen, stands up and leaves. The demand was one too many.",
+                  sway: { iran: -12 },
+                },
+              },
               result: "Kamali reads the new clause, folds it into a very small square and puts it in his pocket.",
             },
           ],
@@ -491,6 +533,16 @@ export const iranEndgame: DecisionScenario = {
       teaser: "Go off the record and get caught, and the story writes itself.",
     },
     {
+      id: "alone",
+      when: { all: [{ actor: "europe", lte: 40 }, { actor: "gulf", lte: 35 }] },
+      tone: "disaster",
+      title: "Party of One",
+      splash: "I WON EVERY ARGUMENT AND LOST EVERY ALLY.",
+      body: "You were right about everything, at full volume, to everyone. Now nobody in the region or in Europe takes your calls, and the deal is something other people are negotiating without you.",
+      bonus: 40,
+      teaser: "Treat every capital as an obstacle, and the map turns red around you.",
+    },
+    {
       id: "brink",
       when: { stat: "escalation", gte: 80 },
       tone: "disaster",
@@ -521,4 +573,140 @@ export const iranEndgame: DecisionScenario = {
     },
   ],
   disclaimer: SATIRE,
+  theater: [455, 88, 360, 200],
+  actors: [
+    {
+      id: "iran",
+      name: "Iran",
+      countries: ["iran"],
+      start: 28,
+      cares: { deal: 0.45, escalation: -0.35, approval: -0.15 },
+      wants: "A deal that lets it say it gave nothing away. Hates being cornered on live TV.",
+    },
+    {
+      id: "gulf",
+      name: "Gulf States",
+      countries: ["saudi-arabia", "united-arab-emirates", "qatar", "kuwait", "oman"],
+      start: 55,
+      cares: { oil: 0.5, escalation: -0.4 },
+      wants: "Calm seas and calm markets. Every tanker that stops costs them money.",
+    },
+    {
+      id: "israel",
+      name: "Israel",
+      countries: ["israel"],
+      start: 55,
+      cares: { alliance: 0.4, escalation: -0.25, deal: -0.1 },
+      wants: "Allies close, guarantees in writing, no surprises.",
+    },
+    {
+      id: "europe",
+      name: "Europe",
+      countries: ["france", "germany", "italy", "spain", "united-kingdom", "poland", "netherlands", "belgium", "austria", "switzerland", "czechia", "portugal", "greece", "denmark", "ireland"],
+      start: 58,
+      cares: { deal: 0.35, alliance: 0.35, escalation: -0.2 },
+      wants: "A signed deal with its name on it. Allergic to ultimatums.",
+    },
+    {
+      id: "russia",
+      name: "Russia",
+      countries: ["russia"],
+      start: 35,
+      cares: { oil: -0.4, alliance: -0.3, deal: -0.15 },
+      wants: "High oil prices and a West that's busy arguing with itself.",
+      leader: "putin",
+    },
+    {
+      id: "china",
+      name: "China",
+      countries: ["china"],
+      start: 45,
+      cares: { oil: 0.4, deal: 0.2, escalation: -0.2 },
+      wants: "The oil flowing east. Doesn't care who signs, as long as it's quiet.",
+      leader: "xi",
+    },
+    {
+      id: "india",
+      name: "India",
+      countries: ["india"],
+      start: 52,
+      cares: { oil: 0.45, escalation: -0.2 },
+      wants: "Cheap fuel for a billion people. Will talk to anyone.",
+      leader: "modi",
+    },
+  ],
+  reactions: [
+    {
+      id: "iran-coast",
+      actor: "iran",
+      when: { actor: "iran", lte: 18 },
+      headline: "Iran moves missile batteries to the coast",
+      text: "Tehran answers your pressure the only way it can be seen from space. The strait gets very quiet.",
+      effects: fx({ escalation: 12, oil: -8 }),
+    },
+    {
+      id: "iran-crew",
+      actor: "iran",
+      when: { actor: "iran", gte: 62 },
+      headline: "Tehran frees the tanker crew",
+      text: "Twenty-three sailors walk off a plane in Muscat holding flowers. It's a signal, and everyone reads it.",
+      effects: fx({ deal: 10, approval: 5, escalation: -6 }),
+    },
+    {
+      id: "gulf-cut",
+      actor: "gulf",
+      when: { actor: "gulf", lte: 30 },
+      headline: "Gulf producers cut output",
+      text: "You made their region nervous. They make your petrol stations nervous back.",
+      effects: fx({ oil: -12, approval: -5 }),
+    },
+    {
+      id: "europe-break",
+      actor: "europe",
+      when: { actor: "europe", lte: 28 },
+      headline: "Europe breaks ranks",
+      text: "Three foreign ministers hold a press conference about you, without you. The word 'unilateral' is used eleven times.",
+      effects: fx({ alliance: -12, deal: -4 }),
+    },
+    {
+      id: "israel-doubts",
+      actor: "israel",
+      when: { actor: "israel", lte: 30 },
+      headline: "Israel goes public with its doubts",
+      text: "A very senior official gives a very long interview. Your allies start asking for things in writing.",
+      effects: fx({ alliance: -8, approval: -4 }),
+    },
+    {
+      id: "russia-help",
+      actor: "russia",
+      when: { actor: "russia", gte: 50 },
+      headline: "Moscow offers to 'help'",
+      text: "A delegation lands in Tehran with a very generous offer and no fixed return date. The talks slow to a crawl.",
+      effects: fx({ deal: -8, escalation: 5 }),
+    },
+    {
+      id: "china-buyer",
+      actor: "china",
+      when: { actor: "china", lte: 30 },
+      headline: "Beijing keeps buying anyway",
+      text: "Your sanctions have a hole in them the size of the world's largest oil importer.",
+      effects: fx({ deal: -6, oil: 6 }),
+    },
+    {
+      id: "gulf-taps",
+      actor: "gulf",
+      when: { actor: "gulf", gte: 70 },
+      headline: "The Gulf opens the taps",
+      text: "Riyadh and Abu Dhabi pump extra barrels as a favour. Prices fall before your briefing ends.",
+      effects: fx({ oil: 12, approval: 4 }),
+    },
+    {
+      id: "europe-host",
+      actor: "europe",
+      when: { actor: "europe", gte: 70 },
+      headline: "Europe offers to guarantee the deal",
+      text: "Paris, Berlin and London put their names under yours. Kamali's lawyers suddenly have fewer questions.",
+      effects: fx({ deal: 8, alliance: 6 }),
+    },
+  ],
 };
