@@ -257,7 +257,7 @@ def check(jobs, base):
     """Dry run: lint every prompt and show what would be sent. Nothing is uploaded or charged."""
     bad = 0
     for j in jobs:
-        m = MODELS.get(j["model"], dict(id=j["model"]))
+        m = MODELS.get(j.get("model", "magi_2"), dict(id=j.get("model", "magi_2")))
         prompt = j.get("prompt") or (base / j["prompt_file"]).read_text()
         errors, warns = lint(j, m["id"], prompt)
         flag = "FIX" if errors else ("CHECK" if warns else "OK")
