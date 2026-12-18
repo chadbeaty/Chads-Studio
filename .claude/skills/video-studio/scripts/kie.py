@@ -7,7 +7,8 @@ for api.kie.ai and kieai.redpandaai.co (saved once as a network secret). Elsewhe
 Commands
   kie.py balance
   kie.py upload FILE [FILE ...]               -> prints a public URL per file (Kie deletes them after 24 h)
-  kie.py batch JOBS.json --out DIR             -> runs every job at once, waits, downloads into DIR
+  kie.py batch JOBS.json --out DIR             -> DRY RUN: checks every prompt, shows what would be sent
+  kie.py batch JOBS.json --out DIR --live      -> runs every job at once, waits, downloads into DIR
   kie.py raw MODEL INPUT.json --out DIR --name NAME   -> any Kie model, input passed as-is
   kie.py status TASK_ID
 
@@ -20,7 +21,7 @@ A jobs file is a list like:
 "prompt_file" may replace "prompt". Local ref paths are uploaded; http(s) URLs are used as-is.
 Outputs are saved as NAME_01.ext, NAME_02.ext ... and every task is logged to DIR/kie-log.jsonl.
 """
-import argparse, base64, json, mimetypes, os, sys, time, hashlib, pathlib, threading
+import argparse, base64, json, mimetypes, os, re, sys, time, hashlib, pathlib, threading
 from concurrent.futures import ThreadPoolExecutor
 import requests
 
@@ -154,6 +155,41 @@ def build_input(job, base):
     return mid, m.get("kind", job.get("kind", "video")), inp
 
 
+LIMITS = {"kling-4.0/reference-to-video": 8000, "minimax-h3/reference-to-video": 7000,
+          "nano-banana-pro": 20000, "google/nano-banana-edit": 5000, "kling-4.5-preview/image-to-video": 52000}
+STOP = {"the", "any", "and", "for", "with", "its", "his", "her", "their", "that", "this", "not", "put", "add", "on"}
+NEG = re.compile(r"(?:^|\n|\.\s)\s*(?:-\s*)?(?:banned:|do not (?:add|put|show|include|change|use)|don't|never|no |without )([^.\n]*)", re.I)
+
+
+def lint(job, mid, prompt):
+    """Catch prompt mistakes before credits are spent. Returns (errors, warnings)."""
+    errors, warns = [], []
+    left = re.findall(r"\{[a-z_]+\}", prompt)
+    if left:
+        errors.append(f"unfilled slots {sorted(set(left))}")
+    n_refs = len(job.get("refs", []))
+    used = {int(x) for x in re.findall(r"@image_(\d+)", prompt)}
+    if used and max(used) > n_refs:
+        errors.append(f"prompt names @image_{max(used)} but only {n_refs} refs are attached")
+    if mid == "kling-4.0/reference-to-video" and n_refs and not used:
+        warns.append("refs attached but the prompt never names @image_1..: the model may ignore them")
+    if len(prompt) > LIMITS.get(mid, 10 ** 9):
+        errors.append(f"prompt is {len(prompt)} characters; {mid} allows {LIMITS[mid]}")
+    # banned item that the prompt also asks for, e.g. "no logo on the hub caps" + "silver hub caps"
+    banned_spans = [(m.start(1), m.end(1)) for m in NEG.finditer(prompt)]
+    positive = prompt
+    for a, b in reversed(banned_spans):
+        positive = positive[:a] + " " + positive[b:]
+    positive = positive.lower()
+    for a, b in banned_spans:
+        for item in re.split(r",|;| or | and |/", prompt[a:b].lower()):
+            item = re.sub(r"^\s*(any|the|a|an|extra|other)\s+", "", item.strip()).strip(" .")
+            words = [w for w in re.findall(r"[a-z]+", item) if len(w) > 2 and w not in STOP]
+            if len(words) >= 2 and " ".join(words[-2:]) in positive:
+                errors.append(f"contradiction: bans '{item}' but also asks for '{' '.join(words[-2:])}'")
+    return errors, warns
+
+
 def create(model_id, inp):
     _rate_limit()
     j = _check(requests.post(f"{API}/api/v1/jobs/createTask", headers=H,
@@ -217,6 +253,27 @@ def run_one(job, idx, out, base):
         return dict(name=name, ok=False, error=str(e), credits=0)
 
 
+def check(jobs, base):
+    """Dry run: lint every prompt and show what would be sent. Nothing is uploaded or charged."""
+    bad = 0
+    for j in jobs:
+        m = MODELS.get(j["model"], dict(id=j["model"]))
+        prompt = j.get("prompt") or (base / j["prompt_file"]).read_text()
+        errors, warns = lint(j, m["id"], prompt)
+        flag = "FIX" if errors else ("CHECK" if warns else "OK")
+        print(f"[{flag}] {j['name']} x{j.get('count', 1)}  {m['id']}  refs={len(j.get('refs', []))}  "
+              f"{len(prompt)} chars")
+        for e in errors:
+            print(f"    error: {e}")
+        for w in warns:
+            print(f"    warning: {w}")
+        bad += bool(errors)
+    total = sum(int(j.get("count", 1)) for j in jobs)
+    print(f"\nDRY RUN: {total} generations, nothing sent. "
+          + ("Fix the errors above, then add --live." if bad else "Add --live to fire."))
+    return bad == 0
+
+
 def batch(jobs, out, base):
     out.mkdir(parents=True, exist_ok=True)
     work = [(j, i + 1) for j in jobs for i in range(int(j.get("count", 1)))]
@@ -237,6 +294,8 @@ def main():
     sub.add_parser("balance")
     u = sub.add_parser("upload"); u.add_argument("files", nargs="+")
     b = sub.add_parser("batch"); b.add_argument("jobs"); b.add_argument("--out", required=True)
+    b.add_argument("--live", action="store_true", help="actually generate (default is a dry run)")
+    b.add_argument("--skip-lint", action="store_true", help="fire even if the checker found problems")
     r = sub.add_parser("raw"); r.add_argument("model"); r.add_argument("input")
     r.add_argument("--out", required=True); r.add_argument("--name", default="raw")
     s = sub.add_parser("status"); s.add_argument("task")
@@ -249,7 +308,13 @@ def main():
             print(f, upload(f))
     elif a.cmd == "batch":
         p = pathlib.Path(a.jobs)
-        res = batch(json.loads(p.read_text()), pathlib.Path(a.out), p.parent.resolve())
+        jobs, base = json.loads(p.read_text()), p.parent.resolve()
+        passed = check(jobs, base)
+        if not a.live:
+            sys.exit(0 if passed else 1)
+        if not passed and not a.skip_lint:
+            sys.exit("Not firing: fix the errors above (or add --skip-lint).")
+        res = batch(jobs, pathlib.Path(a.out), base)
         sys.exit(0 if all(x["ok"] for x in res) else 1)
     elif a.cmd == "raw":
         out = pathlib.Path(a.out); out.mkdir(parents=True, exist_ok=True)

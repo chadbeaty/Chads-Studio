@@ -45,8 +45,9 @@ is, who buys it (ICP: often not the user, e.g. mom buys for the kid), the angle 
 shot list of their video. Never re-upload or re-cut a competitor's video: everything is made from scratch.
 
 ### 2. Clean reference image (the base of every clip)
-`prompts/ref-product-clean.md`. Ask (AskUserQuestion, with the defaults first): background, angle, aspect,
-copies. Generate 2, show both, owner picks. Point out what to check (part count, colour). If it's off, they say
+`prompts/ref-product-clean.md`: write the parts inventory and geometry first (that detail is what makes it
+come out right). Ask (AskUserQuestion, recommended option first, with a one-line reason each): background,
+angle, aspect, copies. Dry-run, fix anything the checker flags, then `--live`. Generate 2, show both, owner picks. Point out what to check (part count, colour). If it's off, they say
 what's wrong; fix that part of the prompt and rerun only that.
 
 ### 3. Show and tell → shot plan
@@ -60,9 +61,11 @@ settings. Decide which extra references are needed: other product state (`ref-pr
 
 ### 4. Generate everything at once
 Write `jobs.json` (see `scripts/kie.py` header): every hook and B-roll, `count: 2`, 9:16, 1080p, 5-6 s.
-Before running, show the list and the **cost estimate** and get a yes. Kie reports real credits per task in
+Dry-run first: `python3 scripts/kie.py batch jobs.json --out clips/` checks every prompt (unfilled slots,
+missing references, banned-vs-asked contradictions, length) and sends nothing. Fix what it flags.
+Then show the list and the **cost estimate** and get a yes. Kie reports real credits per task in
 `kie-log.jsonl`; use the last run's numbers for estimates (1 credit ≈ $0.005). Then:
-`python3 scripts/kie.py batch jobs.json --out clips/` (run in the background; it saves `NAME_01.mp4`, `NAME_02.mp4`).
+`python3 scripts/kie.py batch jobs.json --out clips/ --live` (run in the background; it saves `NAME_01.mp4`, `NAME_02.mp4`).
 Default video model `kling4-ref` (Kling 4.0 reference-to-video: product + cast images, no start frame). Alternatives:
 `h3-ref` (MiniMax H3), `kling45-i2v` (start frame). If Kie adds Seedance (Jake's people-moving model), test it with
 `kie.py raw` and add it to `MODELS`. Record which model wins for which shot type in `references/lessons.md`.

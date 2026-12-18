@@ -5,8 +5,13 @@ dropshipping" (watched 2026-12-18). This is what the video-studio skill copies a
 video is reused; only the process.
 
 **His stack:** Claude Code (Opus, bypass permissions) in VS Code on a Mac, working out of a `dropshipping` folder
-that acts as memory (products tested, every video made, proven prompts, editing style, corrections). A
-`tools/kie-gen.py` script calls Kie.ai for reference images (2K, 2 copies) and video clips (Seedance for people
+that acts as memory (products tested, every video made, proven prompts, editing style, corrections). He
+talks to Claude; Claude writes the prompts and runs `tools/kie-img.py` (images) and `tools/kie-gen.py` (clips) on
+Kie.ai. He mentions Codex/ChatGPT for images out loud, but on screen every reference image went through Kie
+(2K, 1:1, 2 copies). The image script dry-runs by default and lints each prompt for contradictions before
+`--live` (it caught "no logo on the hub caps" vs "silver hub caps"). His image prompts open with a counted parts
+inventory ("exactly TWO black shoulder straps... exactly FOUR black wheels"), then "GEOMETRY, MEASURE, DON'T
+GUESS" proportions, then a list of DO NOTs. Video clips (Seedance for people
 moving, Kling for product showcase B-roll). Prompt templates per shot type with slots (`prompts/seedance-321-reveal.md`,
 `kling-showcase-broll.md`...). Topaz app to upscale. A Claude skill with `edit.py` and `verify_text.py` cuts the final
 videos with ffmpeg: 1080×1920 60 fps, B-roll 1.6 s (two beats), the song's drop lined up with the first B-roll cut,
