@@ -30,8 +30,23 @@ export function ButtonLink({
   size = "md",
   className = "",
   children,
+  hard = false,
   ...rest
-}: { href: string; variant?: "primary" | "ghost" | "quiet"; size?: "md" | "lg"; className?: string; children: React.ReactNode } & Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, "href">) {
+}: {
+  href: string;
+  variant?: "primary" | "ghost" | "quiet";
+  size?: "md" | "lg";
+  className?: string;
+  children: React.ReactNode;
+  /** A full page load, for pages outside the app router (the static site and the sample report at /sample). */
+  hard?: boolean;
+} & Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, "href">) {
+  if (hard)
+    return (
+      <a href={href} {...rest} className={`press inline-flex items-center justify-center gap-2 rounded-lg ${sizes[size]} ${variants[variant]} ${className}`}>
+        {children}
+      </a>
+    );
   return (
     <Link href={href} {...rest} className={`press inline-flex items-center justify-center gap-2 rounded-lg ${sizes[size]} ${variants[variant]} ${className}`}>
       {children}
@@ -225,7 +240,7 @@ export type SourceKind = "measured" | "estimate" | "slomo" | "sensor" | "none";
 export const SOURCE_DOT: Record<SourceKind, { cls: string; label: string; short: string }> = {
   measured: { cls: "bg-chalk", label: "Measured", short: "Measured" },
   estimate: { cls: "border border-chalk-2", label: "Estimated from body tracking", short: "Estimated" },
-  slomo: { cls: "bg-optic", label: "Measured from slo-mo video", short: "Slo-mo" },
+  slomo: { cls: "bg-optic", label: "Estimated from slo-mo video, with a ± range", short: "Slo-mo" },
   sensor: { cls: "bg-clay", label: "From your sensor or radar", short: "Sensor" },
   none: { cls: "border border-dashed border-line-2", label: "Not measured", short: "Not measured" },
 };

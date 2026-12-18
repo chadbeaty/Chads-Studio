@@ -47,6 +47,26 @@ export const SITE = {
   positioningRest: "Not baseball. Not fastpitch.",
   /** Who's swinging: the players the brand talks to. */
   audience: ["USSSA", "USA Softball", "Independent leagues", "Rec league", "Tournament teams"],
+  /**
+   * The one privacy sentence (Dec 2026 audit): said word for word on the site, setup, sign-up, live, settings and
+   * /privacy. True in code: video is analyzed and saved in the browser; sync (lib/sync.ts) sends swing records and
+   * tracked body points, never video. There is no video backup.
+   */
+  privacy: "Your video never leaves your device. If you sign in, your swing data syncs, but the video never does.",
+  /** What's free today. There is no paid tier; don't imply one. */
+  free: "Gapper is free today. No paid plan, no card. An account is optional and free too.",
+  /**
+   * The one honesty legend, used on the site, /how-it-works and in the app. Every number is one of these. Slo-mo speeds
+   * are estimates with a ± range; a typed-in radar or bat-sensor reading is labeled Sensor.
+   */
+  legend: {
+    measured: "Counted or timed directly, like your swing count or the moment the mic heard contact.",
+    estimated: "Worked out from body, bat or ball tracking, with a confidence or a ± range.",
+    notMeasured: "One camera can't support it. Gapper says why instead of guessing.",
+  },
+  /** The slow-pitch front-heel target and the window graded as on time (engine/gap.ts, lib/insights.ts). */
+  heelTarget: "about 0.2 seconds before contact",
+  heelWindow: "0.14 to 0.38 seconds",
   description:
     "Gapper is the performance analytics platform for the slow-pitch softball community. Record a swing on your phone, see your load-to-contact timing, front-foot landing, bat path and rotation, get the one fix and the drill for it, and track your progress. Exit velo and bat speed come only from slo-mo video, always with a ± range.",
 } as const;

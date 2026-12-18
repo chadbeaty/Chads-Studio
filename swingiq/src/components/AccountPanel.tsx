@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { SITE } from "@/brand/site";
 import { cloudEnabled, supabase } from "@/lib/supabase/client";
 import { forgetCloud } from "@/lib/sync";
 import { useSync } from "./SyncProvider";
@@ -31,7 +32,7 @@ export function AccountPanel() {
     return (
       <Panel className="p-4">
         <p className="text-[15px] text-chalk">No account needed</p>
-        <p className="mt-1 text-[13px] text-chalk-3">Sign-in isn&apos;t switched on yet. Everything you record is saved on this phone.</p>
+        <p className="mt-1 text-[13px] text-chalk-3">Sign-in isn&apos;t switched on yet. Everything you record is saved on this device.</p>
       </Panel>
     );
   }
@@ -43,7 +44,7 @@ export function AccountPanel() {
       <Panel variant="stage" className="p-5">
         <p className="title">Use Gapper on all your devices</p>
         <p className="mt-1 text-[14px] leading-relaxed text-chalk-2">
-          Sign in and your hitters, swings, scores and drills sync to every phone, tablet and computer you use. Free. Video stays on the phone that recorded it.
+          Sign in and your hitters, swings, scores and drills sync to every phone, tablet and computer you use. Free. {SITE.privacy}
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
           <ButtonLink href="/sign-up">Create account</ButtonLink>
@@ -106,7 +107,7 @@ export function AccountPanel() {
         )}
       </div>
       <p className="text-[13px] leading-relaxed text-chalk-3">
-        Your hitters, swings, scores, tags and drills sync to every device you sign in on. Video stays on the phone that recorded it; other devices replay the tracked skeleton.
+        Your hitters, swings, scores, tags and drills sync to every device you sign in on. {SITE.privacy} Other devices replay the tracked skeleton.
       </p>
       <div className="flex flex-wrap gap-3">
         <Button onClick={sync} disabled={busy || status === "syncing"}>{status === "syncing" ? "Syncing…" : "Sync now"}</Button>

@@ -9,7 +9,8 @@
   // A hitter set up on this device before the site existed has no cookie yet. If the app's database already holds
   // one, hand them to /start, which sets the cookie and sends them on to their app. Opening without a version never
   // creates the database: an upgrade means it did not exist, so that transaction is aborted.
-  try {
+  // Only on the landing page: the sample report (/sample) is for everyone, hitters included.
+  if (document.body.getAttribute('data-page') !== 'sample') try {
     var req = indexedDB.open('swingiq');
     req.onupgradeneeded = function () { req.transaction.abort(); };
     req.onsuccess = function () {
@@ -266,18 +267,16 @@
     }
   }
 
-  // The HUD over the hero: where the swing is, counted in frames from contact (the clip is slow motion of unknown
-  // speed, so frames, not seconds).
-  var hudPhase = document.querySelector('[data-hud-phase]'), hudMs = document.querySelector('[data-hud-ms]'), hudDot = document.querySelector('[data-hud-dot]');
+  // The HUD over the hero: which phase of the swing is on screen. No running frame counter: the fixed caption carries
+  // the one number that matters (front heel down 6 frames before contact), so nothing on screen disagrees with it.
+  var hudPhase = document.querySelector('[data-hud-phase]'), hudDot = document.querySelector('[data-hud-dot]');
   var lastHud = '';
   function hud(f) {
     if (!hudPhase) return;
     var phase = f < FOOT ? 'Loading' : f < CONTACT ? 'Heel down' : f < CONTACT + 3 ? 'Contact' : 'Finish';
-    var d = Math.round(f - CONTACT), txt = phase + '|' + d;
-    if (txt === lastHud) return;
-    lastHud = txt;
+    if (phase === lastHud) return;
+    lastHud = phase;
     hudPhase.textContent = phase;
-    hudMs.textContent = (d > 0 ? '+' : d < 0 ? '\u2212' : '') + Math.abs(d) + ' fr';
     hudDot.className = 'dot ' + (phase === 'Contact' || phase === 'Heel down' ? 'dot-lime' : 'dot-white');
   }
 

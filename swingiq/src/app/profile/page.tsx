@@ -1,6 +1,5 @@
 "use client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AccountPanel } from "@/components/AccountPanel";
 import { HittingProfile } from "@/components/HittingProfile";
@@ -15,7 +14,10 @@ import type { Player } from "@/lib/store/types";
 
 export default function ProfilePage() {
   const { ready, players, player, settings, updateSettings, savePlayer, removePlayer, setActive, refresh } = usePlayers();
-  const router = useRouter();
+  // Deletes ask first, in the page (not a browser pop-up), and say what happened after.
+  const [ask, setAsk] = useState<{ kind: "player"; id: string; name: string } | { kind: "wipe" } | null>(null);
+  const [done, setDone] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState<Player | "new" | null>(null);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [usage, setUsage] = useState<{ usedMB: number; quotaMB: number } | null>(null);
@@ -62,12 +64,59 @@ export default function ProfilePage() {
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
 
-  async function wipe() {
-    if (!confirm("Delete every hitter, session, swing and video on this phone? This can't be undone.")) return;
-    await db.wipe();
-    await refresh();
-    router.replace("/");
+  async function confirmDelete() {
+    if (!ask) return;
+    setBusy(true);
+    try {
+      if (ask.kind === "player") {
+        await removePlayer(ask.id);
+        setDone(`Deleted ${ask.name} and all their swings.`);
+      } else {
+        await db.wipe();
+        await refresh();
+        setDone("Done. Every hitter, session, swing and video on this device is deleted.");
+      }
+    } catch {
+      setDone("Couldn't delete that. Nothing was changed. Try again.");
+    } finally {
+      setBusy(false);
+      setAsk(null);
+    }
   }
+
+  function deleteConfirm(kind: "player" | "wipe") {
+    if (!ask || ask.kind !== kind) return null;
+    const text =
+      ask.kind === "player"
+        ? `Delete ${ask.name} and all their swings, sessions and videos on this device? This can't be undone.`
+        : "Delete every hitter, session, swing and video on this device? This can't be undone.";
+    return (
+      <div role="alertdialog" aria-label="Confirm delete" className="mt-3 rounded-xl border border-stitch/50 bg-stitch-wash px-4 py-3">
+        <p className="text-[14px] text-chalk">{text}</p>
+        <div className="mt-3 flex flex-wrap gap-3">
+          <Button variant="danger" onClick={confirmDelete} disabled={busy}>{busy ? "Deleting…" : "Yes, delete"}</Button>
+          <Button variant="ghost" onClick={() => setAsk(null)} disabled={busy}>Cancel</Button>
+        </div>
+      </div>
+    );
+  }
+
+  const doneNote = done && (
+    <p role="status" className="mb-3 flex items-start justify-between gap-3 rounded-xl border border-optic/40 bg-night-3 px-4 py-3 text-[14px] text-chalk">
+      <span>
+        {done}
+        {players.length === 0 && (
+          <>
+            {" "}
+            {/* "/" is the landing page once no hitter is left: a full page load. */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a href="/" className="font-semibold text-optic underline">Start over</a>
+          </>
+        )}
+      </span>
+      <button type="button" onClick={() => setDone(null)} className="text-chalk-3 hover:text-chalk" aria-label="Dismiss">✕</button>
+    </p>
+  );
 
   return (
     <div className="animate-rise pb-8">
@@ -78,6 +127,7 @@ export default function ProfilePage() {
       <h2 className="display mb-1 mt-14 text-[1.7rem] text-chalk md:text-[2rem]">Settings</h2>
       <SectionTitle right={<button type="button" onClick={() => setEditing("new")} className="text-sm text-optic">Add hitter</button>}>Hitters</SectionTitle>
       <p className="-mt-1 mb-3 text-[13px] text-chalk-3">Share a phone with a teammate or your hitting partner? Each of you gets your own hitter, swings and stats.</p>
+      {done && !done.startsWith("Done.") && doneNote}
       {editing === "new" && (
         <Panel className="mb-3 p-4">
           <PlayerForm
@@ -117,7 +167,10 @@ export default function ProfilePage() {
                     <button type="button" onClick={() => setEditing(p)} className="min-h-10 rounded-lg border border-line px-3 text-sm text-chalk-2">Edit</button>
                     <button
                       type="button"
-                      onClick={() => confirm(`Delete ${p.name} and all their swings?`) && removePlayer(p.id)}
+                      onClick={() => {
+                        setDone(null);
+                        setAsk({ kind: "player", id: p.id, name: p.name });
+                      }}
                       className="min-h-10 rounded-lg border border-line px-3 text-sm text-stitch"
                       aria-label={`Delete ${p.name}`}
                     >
@@ -126,6 +179,7 @@ export default function ProfilePage() {
                   </div>
                 </div>
               )}
+              {ask?.kind === "player" && ask.id === p.id && deleteConfirm("player")}
             </li>
           ))}
           {players.length === 0 && <li className="px-4 py-4 text-sm text-chalk-3">No hitters yet.</li>}
@@ -213,13 +267,15 @@ export default function ProfilePage() {
       <SectionTitle>Your data</SectionTitle>
       <Panel className="space-y-4 p-4">
         <p className="text-[14px] text-chalk-2">
-          Everything is stored on this phone{usage ? ` (${usage.usedMB.toFixed(0)} MB used)` : ""}. You own it: export it or delete it any time.
+          Everything is stored on this device{usage ? ` (${usage.usedMB.toFixed(0)} MB used)` : ""}. You own it: export it or delete it any time.
         </p>
         <div className="flex flex-wrap gap-3">
           <Button variant="ghost" onClick={exportData} disabled={players.length === 0}>Export my data</Button>
           <Button variant="ghost" onClick={exportValidation} disabled={players.length === 0}>Export for accuracy testing (CSV)</Button>
-          <Button variant="danger" onClick={wipe}>Delete everything on this phone</Button>
+          <Button variant="danger" onClick={() => { setDone(null); setAsk({ kind: "wipe" }); }}>Delete everything on this device</Button>
         </div>
+        {deleteConfirm("wipe")}
+        {ask === null && done?.startsWith("Done.") && doneNote}
       </Panel>
 
       <div className="mt-10 space-y-2 text-[13px] text-chalk-3">

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { SITE } from "@/brand/site";
 import { METRICS } from "@/engine/catalog";
 import type { SetupCheck } from "@/engine/setup";
 import { readyToBat } from "@/engine/setup";
@@ -34,7 +35,13 @@ export function LiveSession() {
   const { ready, player, players, settings, updateSettings, savePlayer, setActive } = usePlayers();
   const [stage, setStage] = useState<Stage>("prep");
   const [error, setError] = useState<string | null>(null);
-  const [view, setView] = useState<CameraView>(settings.lastView);
+  // Shared with /record: the view picked there carries over here, and a pick here is remembered.
+  const [viewPick, setViewPick] = useState<CameraView | null>(null);
+  const view = viewPick ?? settings.lastView;
+  const setView = (v: CameraView) => {
+    setViewPick(v);
+    updateSettings({ lastView: v }).catch(() => {});
+  };
   const facing = settings.cameraFacing?.[view] ?? defaultFacing(view);
   const setFacing = (f: CameraFacing) => updateSettings({ cameraFacing: { ...settings.cameraFacing, [view]: f } });
   const [bats, setBats] = useState<Bat[]>([]);
@@ -431,7 +438,7 @@ export function LiveSession() {
               <Button size="lg" className="mt-6 w-full" onClick={startCamera}>
                 Turn on camera
               </Button>
-              <p className="mt-3 text-center text-[13px] text-chalk-3">Hitting as {player.name}. Video stays on this phone.</p>
+              <p className="mt-3 text-center text-[13px] text-chalk-3">Hitting as {player.name}. {SITE.privacy}</p>
             </>
           )}
         </div>
@@ -451,9 +458,13 @@ export function LiveSession() {
         <div className="relative mx-auto max-w-[34rem] px-4 pt-24 text-center">
           <h1 className="display text-2xl">Camera didn&apos;t start</h1>
           <p className="mx-auto mt-3 max-w-sm text-[15px] text-chalk-2">{error}</p>
-          <div className="mt-6 flex justify-center gap-3">
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Button onClick={() => setStage("prep")}>Try again</Button>
-            <Link href="/guide" className="inline-flex min-h-11 items-center rounded-xl border border-line px-4 text-[15px]">Setup guide</Link>
+            <Link href="/record?mode=upload" className="inline-flex min-h-11 items-center rounded-xl border border-line px-4 text-[15px]">Upload a video instead</Link>
+          </div>
+          <div className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-1 text-[15px]">
+            <Link href="/guide" className="inline-flex min-h-11 items-center text-optic">Setup guide</Link>
+            <Link href="/" className="inline-flex min-h-11 items-center text-chalk-2 hover:text-chalk">Back to Home</Link>
           </div>
         </div>
       )}

@@ -47,16 +47,33 @@ test("first run: the landing page, then setup, then home shows the live session 
   expect(errors).toEqual([]);
 });
 
-test("landing page: see how it works, the tracked swing draws, the sample is labelled, and it ends on the button", async ({ page }) => {
+test("landing page: one tap to the sample report, the tracked swing draws, every number is labelled", async ({ page }) => {
   const errors = errorsOf(page);
   await page.goto("/");
   await noSideScroll(page);
-  await page.getByRole("link", { name: /See how it works/ }).click();
-  await expect(page.locator("#how")).toBeInViewport();
-  // The sample read is Gapper's real output on a stock clip, and says so.
-  await expect(page.getByText("Sample read")).toBeVisible();
-  await expect(page.getByText(/A stock clip of a real hitter, run through Gapper/)).toBeVisible();
+  // The hero caption carries the example's one number, spelled out.
+  await expect(page.getByText(/Front heel down\s*6\s*frames before contact/)).toBeVisible();
+  // The sample read on the page is Gapper's real output on a stock clip, and says so.
+  await expect(page.getByText("Sample read")).toBeAttached();
+  await expect(page.getByText(/A stock clip of a real hitter, run through Gapper/)).toBeAttached();
   await expect(page.locator("[data-frames]")).toHaveText("6");
+  // Every measurement carries one of the three labels, and hip turn is honestly not measured.
+  await expect(page.getByRole("row", { name: /Bat speed/ })).toContainText("Estimated");
+  await expect(page.getByRole("row", { name: /Exit velocity/ })).toContainText("Slo-mo only");
+  await expect(page.getByRole("row", { name: /Hip and shoulder turn/ })).toContainText("Not measured");
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await expect(page.locator(".close .cta")).toHaveAttribute("href", "/start");
+  await expect(page.getByRole("link", { name: "Contact" })).toBeVisible();
+  await expect(page.getByText(/Gapper is free today/)).toBeVisible();
+
+  // One tap from the hero, no setup.
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.getByRole("link", { name: /See a sample report/ }).click();
+  await expect(page).toHaveURL(/\/sample$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Sample swing report" })).toBeVisible();
+  await expect(page.getByText("Example report")).toBeVisible();
+  await noSideScroll(page);
+  for (const t of ["Is 72 good?", "One strength", "The one fix", "Drill: Hands-at-the-shoulder holds.", "Next step"]) await expect(page.getByText(t, { exact: true }).first()).toBeVisible();
   // The tracked skeleton actually draws on the canvas.
   const read = page.locator('canvas[data-swing="read"]');
   await read.scrollIntoViewIfNeeded();
@@ -68,13 +85,51 @@ test("landing page: see how it works, the tracked swing draws, the sample is lab
       return lit;
     }))
     .toBeGreaterThan(200);
-  // Every measurement on the page carries a measured / estimated label.
-  await expect(page.getByRole("row", { name: /Bat speed/ })).toContainText("Estimate");
-  await expect(page.getByRole("row", { name: /Exit velocity/ })).toContainText("Slo-mo");
-  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
-  await expect(page.locator(".close .cta")).toBeVisible();
-  await expect(page.locator(".close .cta")).toHaveAttribute("href", "/start");
+  await expect(page.locator(".rep-turn").getByRole("link", { name: /Analyze your swing/ })).toHaveAttribute("href", "/start");
   expect(errors).toEqual([]);
+});
+
+test("setup can be skipped to see the sample report first", async ({ page }) => {
+  await page.goto("/start");
+  await page.getByRole("link", { name: /Skip for now/ }).click();
+  await expect(page).toHaveURL(/\/sample$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Sample swing report" })).toBeVisible();
+});
+
+test("Upload a video lands on Upload a video, and the camera view carries into the live session", async ({ page }) => {
+  await page.goto("/start");
+  await page.getByLabel("Name").fill("Pat");
+  await page.getByRole("button", { name: "Let's hit" }).click();
+  await page.getByRole("link", { name: /Upload a video/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Upload a video" })).toBeVisible();
+  // The clip questions and what a good clip looks like come before the file picker.
+  const about = await page.getByText("About this clip").boundingBox();
+  const picker = await page.locator('label[for="up-input"]').boundingBox();
+  expect(about!.y).toBeLessThan(picker!.y);
+  await expect(page.getByText("What a good clip looks like")).toBeVisible();
+  await page.getByRole("radio", { name: /Behind/ }).click();
+  await expect(page.getByRole("radio", { name: /Behind/ })).toHaveAttribute("aria-checked", "true");
+  // Then on to the live session the way a hitter would: the Record button, then Hit live.
+  await page.getByRole("button", { name: /Record a swing/ }).filter({ visible: true }).first().click();
+  await page.getByRole("dialog").getByRole("link", { name: /Hit live/ }).click();
+  await expect(page).toHaveURL(/\/live$/);
+  await expect(page.getByRole("radio", { name: /Behind/ })).toHaveAttribute("aria-checked", "true");
+});
+
+test("deleting a hitter asks in the page first and confirms after", async ({ page }) => {
+  await page.goto("/start");
+  await page.getByLabel("Name").fill("Pat");
+  await page.getByRole("button", { name: "Let's hit" }).click();
+  await expect(page.getByRole("link", { name: /Upload a video/ })).toBeVisible();
+  await page.goto("/profile");
+  await page.getByRole("button", { name: "Delete Pat" }).click();
+  const ask = page.getByRole("alertdialog", { name: "Confirm delete" });
+  await expect(ask).toContainText("can't be undone");
+  await ask.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByText("Pat").first()).toBeVisible();
+  await page.getByRole("button", { name: "Delete Pat" }).click();
+  await page.getByRole("button", { name: "Yes, delete" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Deleted Pat and all their swings." })).toBeVisible();
 });
 
 test("a returning hitter without the cookie is sent from the site to the app", async ({ page, context }) => {
@@ -128,7 +183,7 @@ test("profile: add a bat, change settings, add a second hitter", async ({ page }
   expect(errors).toEqual([]);
 });
 
-for (const path of ["/swings", "/progress", "/guide", "/how-it-works", "/privacy", "/sign-in", "/live", "/record", "/bats", "/compare"]) {
+for (const path of ["/swings", "/progress", "/guide", "/how-it-works", "/privacy", "/terms", "/contact", "/sign-in", "/live", "/record", "/bats", "/compare", "/profile"]) {
   test(`renders ${path}`, async ({ page }) => {
     const errors = errorsOf(page);
     await page.goto("/start");
@@ -147,7 +202,8 @@ test("how-it-works is honest about bat speed and exit velo", async ({ page }) =>
   // Not from live mode; from slo-mo video, bat speed is labeled an estimate.
   const bat = page.getByRole("row", { name: /Bat speed/ });
   await expect(bat).toContainText("No");
-  await expect(bat).toContainText("Estimate");
+  await expect(bat).toContainText("Estimated");
+  await expect(page.getByRole("row", { name: /Hip turn/ })).toContainText("Not measured");
   await expect(page.getByRole("row", { name: /Exit velocity/ })).toContainText("±");
   await expect(page.getByRole("heading", { name: /Exit velo and bat speed from slo-mo/ })).toBeVisible();
 });

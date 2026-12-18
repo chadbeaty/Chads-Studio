@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { SITE } from "@/brand/site";
 import { ArcScore } from "@/components/ArcScore";
 import { GapMark } from "@/components/Logo";
 import { usePlayers } from "@/components/PlayerProvider";
@@ -43,7 +44,7 @@ function SwingActions() {
           <span className="block text-[13px] font-semibold leading-snug opacity-75">Prop up your phone. Feedback after every swing.</span>
         </span>
       </Link>
-      <Link href="/record" className="press flex min-h-[5rem] items-center gap-3.5 rounded-xl border border-line-2 bg-night-2 px-4 py-3 hover:border-clay/60">
+      <Link href="/record?mode=upload" className="press flex min-h-[5rem] items-center gap-3.5 rounded-xl border border-line-2 bg-night-2 px-4 py-3 hover:border-clay/60">
         <svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="true" className="shrink-0 text-chalk">
           <path d="M15 20V5M9 11l6-6 6 6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="square" />
           <path d="M4 19v7h22v-7" fill="none" stroke="currentColor" strokeWidth="2.6" />
@@ -325,15 +326,16 @@ export default function Home() {
               Bats {player.hand === "R" ? "right" : "left"} · {Math.floor(player.heightIn / 12)}′{player.heightIn % 12}″ · your Gapper Score shows up after your first swing
             </p>
           </section>
-          <Panel boxed className="mt-4 p-5">
-            <PillarStrip active="record" className="mb-3" />
+          {/* The two ways in come first, above the fold on a phone; the setup sketch follows. */}
+          <SwingActions />
+          <Panel boxed className="mt-4 p-4">
+            <PillarStrip active="record" className="mb-2" />
             <h2 className="title">Your first swing</h2>
             <p className="mt-1 text-[14px] text-chalk-2">Set the phone up like this, whole body in the picture, shoes included.</p>
-            <div className="mt-4">
+            <div className="mx-auto mt-3 max-w-[22rem]">
               <CageDiagram />
             </div>
           </Panel>
-          <SwingActions />
           <SwingGoal player={player} />
           <Link href="/guide" className="mt-4 inline-block text-[15px] text-optic">
             Full camera setup guide →
@@ -346,6 +348,10 @@ export default function Home() {
         <Link href="/how-it-works" className="hover:text-chalk-2">How Gapper measures</Link>
         <Link href="/bats" className="hover:text-chalk-2">Bat DNA</Link>
         <Link href="/guide" className="hover:text-chalk-2">Camera setup guide</Link>
+        <Link href="/privacy" className="hover:text-chalk-2">Privacy</Link>
+        <Link href="/terms" className="hover:text-chalk-2">Terms</Link>
+        <Link href="/contact" className="hover:text-chalk-2">Contact</Link>
+        <span className="basis-full">{SITE.free}</span>
       </div>
     </div>
   );

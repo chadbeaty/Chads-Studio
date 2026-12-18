@@ -93,7 +93,7 @@ function NewSwingSheet({ open, onClose }: { open: boolean; onClose: () => void }
           </Link>
         </li>
         <li>
-          <Link href="/record" onClick={onClose} className="press flex items-center gap-4 rounded-xl border border-line-2 bg-night-3 px-4 py-4 hover:border-clay/60">
+          <Link href="/record?mode=upload" onClick={onClose} className="press flex items-center gap-4 rounded-xl border border-line-2 bg-night-3 px-4 py-4 hover:border-clay/60">
             <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
               <path d="M15 20V5M9 11l6-6 6 6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="square" />
               <path d="M4 19v7h22v-7" fill="none" stroke="currentColor" strokeWidth="2.6" />
@@ -239,6 +239,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="space-y-1 text-[13px] text-chalk-3">
             <Link href="/guide" className="block hover:text-chalk-2">Camera setup guide</Link>
             <Link href="/how-it-works" className="block hover:text-chalk-2">How Gapper measures</Link>
+            <Link href="/contact" className="block hover:text-chalk-2">Contact and support</Link>
           </div>
         </div>
       </nav>

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { CueLine } from "@/components/Metrics";
 import { PlayerForm } from "@/components/PlayerForm";
 import { usePlayers } from "@/components/PlayerProvider";
@@ -36,10 +37,49 @@ function SpeedLine({ m }: { m: SwingRecord["analysis"]["metrics"] }) {
   );
 }
 
-export default function RecordPage() {
+/** What a clip needs, before the file picker: accepted files, length, and a drawn example of a good frame. */
+function GoodClip() {
+  return (
+    <div className="grid gap-4 rounded-2xl border border-line bg-night-2 p-4 sm:grid-cols-[9rem_1fr] sm:items-center">
+      <svg viewBox="0 0 144 112" className="mx-auto w-full max-w-[12rem]" role="img" aria-label="A good clip: phone held sideways and still, the whole hitter in the frame from head to shoes, filmed from the side with room in front of the plate.">
+        <rect x="2" y="2" width="140" height="108" rx="8" fill="var(--color-night)" stroke="var(--color-line-2)" strokeWidth="2" />
+        <path d="M10 92h124" stroke="var(--color-chalk-3)" strokeOpacity="0.5" />
+        <path d="M14 14h10M14 14v10M130 14h-10M130 14v10M14 98h10M14 98v-10M130 98h-10M130 98v-10" stroke="var(--color-optic)" strokeWidth="2" />
+        <circle cx="58" cy="28" r="7" fill="none" stroke="var(--color-chalk)" strokeWidth="2" />
+        <path d="M58 35v26M58 42l12-4 8-10M58 61l-8 15-2 14M58 61l10 13 8 16" fill="none" stroke="var(--color-chalk)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M76 90l6 0M46 90l6 0" stroke="var(--color-optic)" strokeWidth="3" strokeLinecap="round" />
+        <path d="M78 28l14-16" stroke="var(--color-chalk-2)" strokeWidth="3" strokeLinecap="round" />
+        <path d="M92 88h12v4l-6 4-6-4z" fill="var(--color-chalk-2)" />
+      </svg>
+      <div>
+        <p className="head text-[15px]">What a good clip looks like</p>
+        <ul className="mt-2 space-y-1.5 text-[14px] text-chalk-2">
+          <li>Whole body in the picture, head to shoes, the whole swing.</li>
+          <li>Phone still, on a fence or tripod, about waist high.</li>
+          <li>Side view gives the most numbers. Set the view above to match your clip.</li>
+          <li>Short is best: one to a few swings.</li>
+        </ul>
+        <p className="mt-3 text-[13px] text-chalk-3">
+          Files: any video your phone&apos;s camera makes (MP4 or MOV). The first {MAX_VIDEO_SECONDS} seconds get analyzed. Your video never leaves your device.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function RecordInner() {
   const { ready, player, settings, savePlayer, updateSettings } = usePlayers();
   const [stage, setStage] = useState<Stage>("choose");
-  const [view, setView] = useState<CameraView>(settings.lastView);
+  // The camera view is shared with the live session: a pick here is remembered and carries over to /live.
+  const [viewPick, setViewPick] = useState<CameraView | null>(null);
+  const view = viewPick ?? settings.lastView;
+  const setView = (v: CameraView) => {
+    setViewPick(v);
+    updateSettings({ lastView: v }).catch(() => {});
+  };
+  // Arrived from an "Upload a video" button: the page is headed that way.
+  const uploadIntent = useSearchParams().get("mode") === "upload";
+  const title = uploadIntent ? "Upload a video" : "Record a swing";
   const [bats, setBats] = useState<Bat[]>([]);
   const [batId, setBatId] = useState<string>("");
   const [slowMo, setSlowMo] = useState<"1" | "4" | "8">("1");
@@ -70,7 +110,6 @@ export default function RecordPage() {
     if (!retried) setNote(null);
     setStage("processing");
     setProgress({ f: 0, stage: "Opening your video…" });
-    await updateSettings({ lastView: view });
     const ac = new AbortController();
     abortRef.current = ac;
     try {
@@ -193,7 +232,7 @@ export default function RecordPage() {
   if (!player) {
     return (
       <div className="animate-rise pb-8">
-        <PageTitle title="Record a swing" pillar="record" />
+        <PageTitle title={title} pillar="record" />
         <Panel className="p-5">
           <h2 className="head mb-4 text-lg">First, who&apos;s hitting?</h2>
           <PlayerForm onSave={savePlayer} submitLabel="Save and continue" />
@@ -204,7 +243,11 @@ export default function RecordPage() {
 
   return (
     <div className="animate-rise pb-8">
-      <PageTitle title="Record a swing" pillar="record" sub="Film it or upload it. Gapper goes through every frame for the most accurate read." />
+      <PageTitle
+        title={title}
+        pillar="record"
+        sub={uploadIntent ? "Pick a clip from your camera roll. Gapper goes through every frame, right on your device." : "Film it or upload it. Gapper goes through every frame for the most accurate read."}
+      />
 
       {stage === "camera" && cam && <NativeCapture plugin={cam} onDone={onNativeDone} onCancel={() => setStage("choose")} say={(t) => speak(t, settings)} />}
 
@@ -226,32 +269,7 @@ export default function RecordPage() {
               </span>
             </button>
           )}
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label htmlFor="up-input" className="press flex min-h-[5.5rem] cursor-pointer items-center gap-4 rounded-2xl bg-optic px-5 py-4 text-optic-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.45),0_14px_34px_-18px_rgb(196_241_53/0.22)]">
-              <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
-                <path d="M15 20V5M9 11l6-6 6 6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M4 19v5a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2v-5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-              </svg>
-              <span>
-                <span className="display block text-[1.35rem] leading-tight">Upload a video</span>
-                <span className="block text-[13px] font-semibold opacity-75">Slo-mo clips also get exit velo and bat speed · up to {MAX_VIDEO_SECONDS} s</span>
-              </span>
-            </label>
-            <input id="up-input" type="file" accept="video/*" className="sr-only" onChange={onPick} aria-label="Upload a video" />
-            <label htmlFor="rec-input" className="press surface flex min-h-[5.5rem] cursor-pointer items-center gap-4 rounded-2xl px-5 py-4 hover:border-chalk-3">
-              <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
-                <rect x="2" y="7" width="19" height="16" rx="3" fill="none" stroke="currentColor" strokeWidth="2.4" />
-                <path d="M21 13l7-4v12l-7-4z" fill="currentColor" />
-              </svg>
-              <span>
-                <span className="display block text-[1.35rem] leading-tight">Record with camera</span>
-                <span className="block text-[13px] text-chalk-3">Opens your phone&apos;s camera at normal speed</span>
-              </span>
-            </label>
-            <input id="rec-input" type="file" accept="video/*" capture="environment" className="sr-only" onChange={onPick} />
-          </div>
-
-          <SectionTitle>About the clip</SectionTitle>
+          <SectionTitle>About this clip</SectionTitle>
           <div>
             <span className="mb-2 block text-sm text-chalk-2">Where was the camera?</span>
             <ViewPicker value={view} onChange={setView} hand={player.hand} />
@@ -295,7 +313,36 @@ export default function RecordPage() {
             </div>
           )}
 
-          <SectionTitle>Filming tips</SectionTitle>
+
+          <SectionTitle>Before you pick a video</SectionTitle>
+          <GoodClip />
+
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <label htmlFor="up-input" className="press flex min-h-[5.5rem] cursor-pointer items-center gap-4 rounded-2xl bg-optic px-5 py-4 text-optic-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.45),0_14px_34px_-18px_rgb(196_241_53/0.22)]">
+              <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+                <path d="M15 20V5M9 11l6-6 6 6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M4 19v5a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2v-5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+              </svg>
+              <span>
+                <span className="display block text-[1.35rem] leading-tight">Upload a video</span>
+                <span className="block text-[13px] font-semibold opacity-75">From your camera roll. Slo-mo clips also get exit velo and bat speed</span>
+              </span>
+            </label>
+            <input id="up-input" type="file" accept="video/*" className="sr-only" onChange={onPick} aria-label="Upload a video" />
+            <label htmlFor="rec-input" className="press surface flex min-h-[5.5rem] cursor-pointer items-center gap-4 rounded-2xl px-5 py-4 hover:border-chalk-3">
+              <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+                <rect x="2" y="7" width="19" height="16" rx="3" fill="none" stroke="currentColor" strokeWidth="2.4" />
+                <path d="M21 13l7-4v12l-7-4z" fill="currentColor" />
+              </svg>
+              <span>
+                <span className="display block text-[1.35rem] leading-tight">Record with camera</span>
+                <span className="block text-[13px] text-chalk-3">Opens your phone&apos;s camera at normal speed</span>
+              </span>
+            </label>
+            <input id="rec-input" type="file" accept="video/*" capture="environment" className="sr-only" onChange={onPick} />
+          </div>
+
+          <SectionTitle>More filming tips</SectionTitle>
           <div className="grid gap-3 md:grid-cols-2">
           <Panel className="p-4">
             <p className="head text-[15px]">For the best read</p>
@@ -310,7 +357,7 @@ export default function RecordPage() {
           <Panel boxed className="p-4">
             <p className="head text-[15px] text-optic">For exit velo and bat speed</p>
             <ul className="mt-2 space-y-1.5 text-[14px] text-chalk-2">
-              <li>Film in the Camera app&apos;s Slo-mo mode, then tap Upload a video here (the Record button above can&apos;t shoot slo-mo).</li>
+              <li>Film in the Camera app&apos;s Slo-mo mode, then tap Upload a video here (Record with camera can&apos;t shoot slo-mo).</li>
               <li>Phone on a stand or fence, not in your hand.</li>
               <li>Side view, 10 to 15 feet from the plate, about waist high.</li>
               <li>Get the pitch coming in and 4 to 6 feet in front of the plate in the shot.</li>
@@ -424,5 +471,13 @@ export default function RecordPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function RecordPage() {
+  return (
+    <Suspense>
+      <RecordInner />
+    </Suspense>
   );
 }

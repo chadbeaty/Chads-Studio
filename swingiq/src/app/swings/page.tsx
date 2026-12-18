@@ -44,7 +44,13 @@ function SwingsInner() {
     return (
       <>
         <PageTitle title="My Swings" pillar="analyze" />
-        <Empty title="No hitter yet">Set one up on the Home screen first.</Empty>
+        <Empty title="No swings yet">
+          <p>Your analyzed swings show up here. Not sure what you&apos;ll get? See an example report first, no setup needed.</p>
+          <div className="mt-5 flex flex-wrap justify-center gap-3">
+            <ButtonLink href="/sample" hard>See a sample report</ButtonLink>
+            <ButtonLink href="/start" variant="ghost">Set up your hitter</ButtonLink>
+          </div>
+        </Empty>
       </>
     );
 
@@ -69,10 +75,10 @@ function SwingsInner() {
       {sessions === null && <PageSkeleton />}
       {sessions !== null && grouped.length === 0 && (
         <Empty title="No swings yet">
-          <p>Start a live session and every swing you take shows up here, with video and a frame-by-frame breakdown.</p>
+          <p>Hit live or upload a video, and every swing shows up here with a frame-by-frame breakdown.</p>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
-            <ButtonLink href="/record">Record a swing</ButtonLink>
-            <ButtonLink href="/live" variant="ghost">Start live session</ButtonLink>
+            <ButtonLink href="/live">Hit live</ButtonLink>
+            <ButtonLink href="/record?mode=upload" variant="ghost">Upload a video</ButtonLink>
           </div>
         </Empty>
       )}
