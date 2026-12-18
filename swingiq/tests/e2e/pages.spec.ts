@@ -183,7 +183,7 @@ test("profile: add a bat, change settings, add a second hitter", async ({ page }
   expect(errors).toEqual([]);
 });
 
-for (const path of ["/swings", "/progress", "/guide", "/how-it-works", "/privacy", "/terms", "/contact", "/sign-in", "/live", "/record", "/bats", "/compare", "/profile"]) {
+for (const path of ["/swings", "/progress", "/guide", "/how-it-works", "/privacy", "/terms", "/contact", "/sign-in", "/live", "/record", "/bats", "/compare", "/profile", "/lab/belt", "/lab/hips"]) {
   test(`renders ${path}`, async ({ page }) => {
     const errors = errorsOf(page);
     await page.goto("/start");

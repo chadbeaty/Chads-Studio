@@ -193,3 +193,64 @@ test("slo-mo video filmed at 8x but uploaded as normal speed gets fixed automati
   expect(ev).toBeGreaterThan(76);
   expect(ev).toBeLessThan(94);
 });
+
+test("hip turn lab: the belt phone catches a swing and the lab compares it with a saved swing", async ({ page }) => {
+  test.skip(!existsSync(video), "Run scripts/fetch-test-video.sh to download the test clip.");
+  test.setTimeout(300_000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await newHitter(page, "Lab");
+  await uploadSwing(page);
+
+  // The belt phone: feed it a hip turn through the motion sensor (stance, coil back, open about 140°).
+  await page.context().grantPermissions(["accelerometer", "gyroscope"]);
+  await page.goto("/lab/belt");
+  await expect(page.getByRole("heading", { name: "Belt sensor test" })).toBeVisible();
+  await page.getByRole("button", { name: "Start" }).click();
+  await expect(page.getByText("Swings caught")).toBeVisible();
+  await page.evaluate(
+    () =>
+      new Promise<void>((done) => {
+        const at = (t: number) =>
+          t < 2000 ? 0 : t < 2300 ? (-20 * (t - 2000)) / 300 : t < 2500 ? -20 + (120 * (t - 2300)) / 200 : t < 2800 ? 100 + (40 * (t - 2500)) / 300 : 140;
+        const t0 = performance.now();
+        const id = setInterval(() => {
+          const t = performance.now() - t0;
+          const rate = (at(t + 1) - at(t - 1)) * 500;
+          window.dispatchEvent(
+            new DeviceMotionEvent("devicemotion", {
+              rotationRate: { alpha: rate, beta: 0, gamma: 0 },
+              accelerationIncludingGravity: { x: 0, y: 0, z: 9.81 },
+              interval: 16,
+            }),
+          );
+          if (t > 4600) {
+            clearInterval(id);
+            done();
+          }
+        }, 16);
+      }),
+  );
+  await expect(page.getByText(/Last swing: hips turned 1[3-6]\d°/)).toBeVisible({ timeout: 5000 });
+  await page.getByRole("button", { name: "Stop" }).click();
+  await expect(page.getByText("1 swing recorded")).toBeVisible();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Share the file" }).click();
+  const file = await (await download).path();
+
+  // The lab: estimates for the saved swing, then the belt file matched to it.
+  await page.goto("/lab/hips");
+  await expect(page.getByRole("heading", { name: "Hip turn lab" })).toBeVisible();
+  const row = page.locator("tbody tr").filter({ hasText: "Front" }).first();
+  await expect(row).toContainText("°");
+  await page.setInputFiles('input[type="file"]', file);
+  await expect(page.getByText(/1 belt swing from/)).toBeVisible();
+  // The upload's clock time is when it was processed, not filmed: match by order.
+  const byOrder = page.getByRole("button", { name: /Match by order instead/ });
+  if (await byOrder.isVisible()) await byOrder.click();
+  await expect(page.getByText("How close is the camera to the belt?")).toBeVisible();
+  await row.click();
+  await expect(page.getByRole("img", { name: "Hip turn curves" })).toBeVisible();
+  await expect(page.getByText("Belt (truth)")).toBeVisible();
+  expect(errors).toEqual([]);
+});
