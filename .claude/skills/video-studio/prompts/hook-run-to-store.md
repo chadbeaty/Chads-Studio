@@ -1,7 +1,7 @@
 # Hook: run to the store / "coffee drop" (video)
-USE WHEN: "you need to run to Target for this" energy. She sees it on the shelf and drops what she's holding.
+USE WHEN: "you need to run to the store for this" energy. She sees it on the shelf and drops what she's holding.
 MODEL: kling4-ref, 9:16, 1080p, 5-6 s, count 2. REFS: @image_1 product, @image_2 cast, @image_4 box.
-SLOTS: {store} e.g. "a Target aisle in the baby section, red shelf labels, bright store lighting"
+SLOTS: {store} the aisle where this product would sit, e.g. "a big-box store kitchen aisle" / "a pharmacy beauty aisle"
        {person} · {holding} default "an iced coffee"
 
 PROMPT:

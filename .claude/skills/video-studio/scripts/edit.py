@@ -12,12 +12,12 @@ EDL (paths are relative to the EDL file):
   "max_broll": 2.0,                    # B-roll shots are never longer than this (owner's rule)
   "shots": [
     {"clip": "clips/hook-321_01.mp4", "in": 0.0, "dur": 5.8},
-    {"clip": "clips/broll-jetbridge_02.mp4", "in": 0.5, "dur": 1.6},
+    {"clip": "clips/broll-kitchen_02.mp4", "in": 0.5, "dur": 1.6},
     ...
   ],
   "texts": [
-    {"text": "Don't show this to a travel mom 😮", "start": 0, "end": 3},
-    {"text": "Comment ROLL if you want one 🛞", "start": "last", "end": "end", "y": 0.30}
+    {"text": "Don't show this to a {niche person} 😮", "start": 0, "end": 3},
+    {"text": "Comment {WORD} if you want one 👇", "start": "last", "end": "end", "y": 0.30}
   ]
 }
 Text defaults (from references/style.md): TikTok Sans ExtraBold, white with a black outline, centred, top of
