@@ -30,7 +30,7 @@ export default function RouteError({ error, reset }: { error: Error & { digest?:
           </>
         }
       >
-        Something went wrong while drawing it. Your swings are saved on this phone and are safe. Try again, and if it keeps
+        Something went wrong while drawing it. Your swings are saved on this device and are safe. Try again, and if it keeps
         happening, head back home.
       </ErrorState>
     </div>

@@ -258,7 +258,7 @@ export function analyzeSwing(frames: PoseFrame[], win: SwingWindow, ctx: Analyze
   m.batSpeed = unavailable("batSpeed", "Film the swing in slo-mo and upload it on the Record screen to get bat speed.");
   m.exitVelocity = unavailable("exitVelocity", "Film the swing in slo-mo and upload it on the Record screen to get exit velo.");
   m.launchAngle = unavailable("launchAngle", "Film the swing in slo-mo and upload it on the Record screen to get launch angle.");
-  m.attackAngle = unavailable("attackAngle", "Needs a bat sensor (one camera can't see the barrel's path at contact).");
+  m.attackAngle = unavailable("attackAngle", "Needs Gapper's 240 fps camera in the iPhone app (it knows which way is level), or enter a bat-sensor reading.");
 
   // ---------- Legs and feet ----------
   const feetReason = lb.reason ?? "Your feet weren't visible. Move the phone back so you're in the picture head to toe.";

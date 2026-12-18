@@ -49,7 +49,11 @@ const nextConfig: NextConfig = {
   // set by PlayerProvider (src/lib/hitterCookie.ts).
   async rewrites() {
     return {
-      beforeFiles: [{ source: "/", missing: [{ type: "cookie", key: "gapper_hitter" }], destination: "/site/index.html" }],
+      beforeFiles: [
+        { source: "/", missing: [{ type: "cookie", key: "gapper_hitter" }], destination: "/site/index.html" },
+        // The sample swing report: one tap from the site, no setup, for hitters and visitors alike.
+        { source: "/sample", destination: "/site/sample.html" },
+      ],
       afterFiles: [],
       fallback: [],
     };

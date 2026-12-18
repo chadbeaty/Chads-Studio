@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { SITE } from "@/brand/site";
 import { cloudEnabled } from "@/lib/supabase/client";
 import type { Player } from "@/lib/store/types";
 import { Positioning, SportTag } from "./brand";
@@ -27,13 +28,13 @@ export function Setup({ onSave, storageOk }: { onSave: (p: Player) => Promise<vo
             Step in<span className="text-optic">.</span>
           </h1>
           <p className="mt-4 max-w-sm text-[16px] leading-relaxed text-chalk-2">
-            Gapper is the performance analytics platform for the slow-pitch softball community. Set up your hitter and record your first swing. Takes a minute. No account needed; sign in any time to use it on your other devices too.
+            Gapper is the performance analytics platform for the slow-pitch softball community. Set up your hitter and record your first swing. Takes a minute. No account needed; sign in any time to use it on your other devices too. {SITE.privacy}
           </p>
           <p className="mt-6 max-w-sm text-[15px] font-semibold leading-snug text-chalk">
             <Positioning />
           </p>
           <p className="mt-2 max-w-sm text-[13px] leading-relaxed text-chalk-3">
-            Timed to the arc, coached for the slow-pitch swing: land the front heel about 0.2 s before contact, stay back, let it travel. Every number says whether it was measured or estimated.{" "}
+            Timed to the arc, coached for the slow-pitch swing: land the front heel {SITE.heelTarget} ({SITE.heelWindow} counts as on time), stay back, let it travel. Every number says whether it was measured or estimated.{" "}
             <Link href="/how-it-works" className="text-chalk-2 underline">
               Here&apos;s the honest version.
             </Link>
@@ -48,6 +49,10 @@ export function Setup({ onSave, storageOk }: { onSave: (p: Player) => Promise<vo
           <h2 className="head text-[19px]">Set up your hitter</h2>
           <p className="mb-5 mt-1 text-[14px] text-chalk-3">Name, which side you hit from, and your height (it turns pixels into inches).</p>
           <PlayerForm onSave={onSave} submitLabel="Let's hit" />
+          {/* The sample report is a static page behind a rewrite, so a plain link (full page load). */}
+          <a href="/sample" className="mt-4 flex min-h-11 items-center justify-center rounded-xl border border-line-2 px-4 text-center text-[14px] font-semibold text-chalk-2 hover:text-chalk">
+            Skip for now — I&apos;ll set up my hitter after I see it
+          </a>
           {cloudEnabled && (
             <p className="mt-5 border-t border-line pt-4 text-[14px] text-chalk-2">
               Already use Gapper on another device?{" "}

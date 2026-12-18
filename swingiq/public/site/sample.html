@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sample swing report · Gapper</title>
+<meta name="description" content="An example Gapper report from a real tracked swing: the Gapper Score, the six parts behind it, one strength, the one fix, the drill and the next step. No setup needed to see it.">
+<meta name="theme-color" content="#0b0c0e">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-icon">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gapper">
+<meta property="og:title" content="Sample swing report · Gapper">
+<meta property="og:description" content="See exactly what a Gapper swing report looks like before you set anything up.">
+<meta property="og:image" content="/opengraph-image">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/site/fonts/chivo-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/site/fonts/chivo-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site/site.css">
+</head>
+<body data-page="sample">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
+  <a href="/" class="bar-logo" aria-label="Gapper home"><img src="/brand/gapper-lockup.svg" alt="Gapper" width="150" height="40"></a>
+  <div class="bar-acct">
+    <a class="bar-signin" href="/">Home</a>
+    <a class="btn btn-sm" href="/start">Analyze your swing</a>
+  </div>
+</header>
+
+<main id="main" class="sample wrap">
+  <p class="example-pill"><i class="dot dot-lime"></i>Example report</p>
+  <h1 class="sample-h1">Sample swing report</h1>
+  <p class="sample-lede">This is what you get after every swing. It&rsquo;s built from a stock clip of a real hitter, run through Gapper: real tracking, real output. Only the background behind the hitter is illustrated. Your report is built the same way from your own swing.</p>
+
+  <!-- 1. The score -->
+  <section class="rep read" aria-labelledby="r-score">
+    <div class="read-head">
+      <div>
+        <p class="rep-k" id="r-score">Gapper Score</p>
+        <p class="rep-big"><b>72</b><span>out of 100</span></p>
+        <p class="rep-note">A grade of the mechanics Gapper could check on this clip, not a prediction of how hard the ball was hit. The six parts below show where the points were won and lost.</p>
+      </div>
+      <div class="score"><svg class="gauge" viewBox="0 0 200 120" aria-hidden="true" data-gauge="72"></svg><span class="jumbo" aria-hidden="true">72</span><span class="score-k">out of 100</span></div>
+    </div>
+    <!-- TODO(owner): a "typical score" band (e.g. by level: Rec, League, C/D, A/B, Senior). Setup already collects level, but
+         Gapper has no real slow-pitch swing data to say what's typical yet. Don't invent one; add it once real data exists. -->
+    <p class="rep-q"><b>Is 72 good?</b> Gapper doesn&rsquo;t publish a &ldquo;typical&rdquo; range yet: it needs more real slow-pitch swings before it can say what&rsquo;s normal for your level, and it won&rsquo;t guess. What 72 tells you here: two parts scored high and two pulled the score down. Track your own number from swing to swing.</p>
+  </section>
+
+  <!-- 2. The swing and the six parts -->
+  <section class="rep read" aria-labelledby="r-parts">
+    <p class="rep-k" id="r-parts">The six parts behind the score</p>
+    <p class="rep-note">Each part is scored out of 100.</p>
+    <div class="read-grid">
+      <canvas class="swing swing-sm" data-swing="read" aria-label="The sample hitter's tracked swing, replayed from load to contact, with the front leg in lime."></canvas>
+      <div>
+        <p class="gapline"><span class="jumbo sm">6</span><span>frames from front heel down to contact<em>Load-to-contact timing, counted frame by frame. The clip is slow motion of unknown speed, so it&rsquo;s counted in frames, not seconds. Estimated.</em></span></p>
+        <ul class="bars">
+          <li><span>Balance</span><i style="--v:100"></i><b>100</b></li>
+          <li><span>Follow-through</span><i style="--v:97"></i><b>97</b></li>
+          <li><span>Rotation</span><i style="--v:89"></i><b>89</b></li>
+          <li class="low"><span>Timing</span><i style="--v:46"></i><b>46</b><em>Still landing when the hands started.</em></li>
+          <li class="low"><span>Bat path</span><i style="--v:30"></i><b>30</b><em>The hands dropped during the load.</em></li>
+          <li class="na"><span>Contact</span><i></i><b>n/a</b><em>Reads from a side view. This clip was filmed from the front, so Gapper won&rsquo;t guess.</em></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. One strength -->
+  <section class="rep rep-good" aria-labelledby="r-good">
+    <p class="fix-k"><i class="dot dot-lime"></i><span id="r-good">One strength</span></p>
+    <p class="fix-h">Balanced finish</p>
+    <p class="fix-t">Balance scored 100 out of 100. Every balance check Gapper could read on this clip passed: quiet head, staying back, planted front foot, level shoulders. Keep that.</p>
+  </section>
+
+  <!-- 4. The one fix, the drill, the challenge -->
+  <section class="fix rep-fix" aria-labelledby="r-fix">
+    <p class="fix-k"><i class="dot dot-red"></i><span id="r-fix">The one fix</span></p>
+    <p class="fix-h">Hands dropping in the load</p>
+    <p class="fix-t">The hands dropped during the load. Keep them at shoulder height as you start the swing.</p>
+    <p class="fix-d"><b>Drill: Hands-at-the-shoulder holds.</b> Take your stance, load, and freeze for two seconds at launch with your hands still at shoulder height. Ten reps, then swing for real.</p>
+    <p class="fix-c"><span>10-swing challenge</span><b>Hand drop under 3 inches</b></p>
+  </section>
+
+  <!-- 5. Next step -->
+  <section class="rep read" aria-labelledby="r-next">
+    <p class="rep-k" id="r-next">Next step</p>
+    <p class="rep-next">Do the drill, then take the 10-swing challenge. Gapper checks each swing against the target and your Hitting Profile shows whether Bat path climbs.</p>
+  </section>
+
+  <section class="rep-turn" aria-labelledby="r-turn">
+    <h2 id="r-turn" class="close-h">Your turn<b class="ball" aria-hidden="true"></b></h2>
+    <p class="close-sub lime">Built for slowpitch.</p>
+    <p class="close-p">Set up takes about a minute: a name, which side you hit from and your height. No account, no download. Your video never leaves your device. If you sign in, your swing data syncs, but the video never does.</p>
+    <div class="ctas">
+      <a class="btn btn-lg" href="/start">Analyze your swing <span aria-hidden="true">→</span></a>
+      <a class="btn btn-lg btn-ghost" href="/guide">How to film a swing</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot wrap">
+  <img src="/brand/gapper-mark.svg" alt="" width="44" height="30">
+  <p>Gapper. <span class="lime">Built for slowpitch.</span> Gapper is free today. No paid plan, no card. An account is optional and free too.</p>
+  <nav aria-label="Footer"><a href="/how-it-works">How Gapper measures</a><a href="/guide">Camera setup guide</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a></nav>
+</footer>
+
+<script src="/site/site.js"></script>
+</body>
+</html>

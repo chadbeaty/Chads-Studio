@@ -62,7 +62,7 @@ export const METRICS: Record<MetricKey, MetricInfo> = {
     unit: "miles per hour",
     suffix: "mph",
     explain: "Speed of the barrel's sweet spot at contact.",
-    method: "From a slo-mo video: worked out from your measured exit velo and pitch speed with the collision physics bats are certified by, assuming a sweet-spot hit (so a mishit reads low). Live mode can't measure it. You can also enter a sensor reading.",
+    method: "From a slo-mo video: the bat itself is tracked frame by frame and the sweet spot's peak speed is read from one rigid swing, using your bat's length as the ruler. If the bat isn't clear enough, it falls back to a number worked out from exit velo and pitch speed, and says so. Live mode can't measure it. You can also enter a sensor reading.",
     better: "higher",
     decimals: 1,
     group: "power",
@@ -92,7 +92,7 @@ export const METRICS: Record<MetricKey, MetricInfo> = {
     unit: "degrees",
     suffix: "°",
     explain: "Whether the barrel moves up or down through contact.",
-    method: "Needs a bat sensor: from one camera the barrel points at the lens at contact, so its path can't be measured. You can enter a sensor reading.",
+    method: "Only with Gapper's own 240 fps camera in the iPhone app: the same bat tracking as bat speed, plus the phone's level to know which way is up. Other videos can't tell level, so it's left out there. You can also enter a bat-sensor reading.",
     better: "neither",
     decimals: 0,
     group: "contact",
@@ -307,7 +307,7 @@ export const METRICS: Record<MetricKey, MetricInfo> = {
     unit: "degrees",
     suffix: "°",
     explain: "How far your hips rotate from the loaded position to contact.",
-    method: "3D estimate from one camera (body tracking world points). Depth is the weakest direction for a single camera, so treat it as rough.",
+    method: "Not measured. Hip turn needs depth, and one camera reads depth too roughly for an honest number. Gapper reports whether your hips start before your hands instead.",
     better: "neither",
     decimals: 0,
     group: "body",
@@ -356,7 +356,7 @@ export const METRICS: Record<MetricKey, MetricInfo> = {
 
 export const SOURCE_LABEL = {
   measured: "Measured",
-  cv_estimated: "Camera estimate",
+  cv_estimated: "Estimated",
   sensor: "Sensor",
   unavailable: "Not available",
 } as const;

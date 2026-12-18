@@ -113,30 +113,27 @@ export function HittingProfile({ player }: { player: Player }) {
       </div>
 
       {/* The season line */}
-      <SectionTitle right={<InfoTip label="the season line">Totals from every swing on this phone. Front foot on time is estimated from body tracking; line-drive rate and tendencies come from the hits you tag; exit velo only from slo-mo video or your own radar.</InfoTip>}>Season line</SectionTitle>
-      <div className="surface overflow-x-auto rounded-2xl">
-        <table className="w-full min-w-[34rem] text-left">
-          <thead>
-            <tr className="label border-b border-line">
-              {["Swings", "Sessions", "Avg", "Best", "Foot on time", "Repeat", "Line drives", "Top EV"].map((h) => (
-                <th key={h} scope="col" className="whitespace-nowrap px-3 py-2.5 font-bold first:pl-4">{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            <tr className="num text-[1.35rem]">
-              <td className="px-3 py-3 first:pl-4">{profile?.swings ?? "—"}</td>
-              <td className="px-3 py-3">{profile?.sessions ?? "—"}</td>
-              <td className="px-3 py-3">{profile?.avgScore ?? "—"}</td>
-              <td className="px-3 py-3 text-optic">{profile?.bestScore ?? "—"}</td>
-              <td className="px-3 py-3">{profile?.footOnTime == null ? "—" : `${profile.footOnTime}%`}</td>
-              <td className="px-3 py-3">{profile?.repeatability ?? "—"}</td>
-              <td className="px-3 py-3">{profile?.lineDriveRate == null ? "—" : `${profile.lineDriveRate}%`}</td>
-              <td className="px-3 py-3">{profile?.topEv ? <>{Math.round(profile.topEv.v)}<span className="ml-1 text-[12px] font-semibold text-chalk-3">mph</span></> : "—"}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <SectionTitle right={<InfoTip label="the season line">Totals from every swing on this device. Front foot on time is estimated from body tracking; line-drive rate and tendencies come from the hits you tag; exit velo only from slo-mo video or your own radar.</InfoTip>}>Season line</SectionTitle>
+      {/* Label and value travel together, so nothing loses its label when the grid wraps on a phone. */}
+      <dl className="surface grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-line sm:grid-cols-4">
+        {(
+          [
+            ["Swings", profile?.swings ?? "—", null],
+            ["Sessions", profile?.sessions ?? "—", null],
+            ["Avg score", profile?.avgScore ?? "—", null],
+            ["Best score", profile?.bestScore ?? "—", "optic"],
+            ["Foot on time", profile?.footOnTime == null ? "—" : `${profile.footOnTime}%`, null],
+            ["Repeatability", profile?.repeatability ?? "—", null],
+            ["Line drives", profile?.lineDriveRate == null ? "—" : `${profile.lineDriveRate}%`, null],
+            ["Top exit velo", profile?.topEv ? <>{Math.round(profile.topEv.v)}<span className="ml-1 text-[12px] font-semibold text-chalk-3">mph</span></> : "—", null],
+          ] as [string, React.ReactNode, string | null][]
+        ).map(([k, v, tone]) => (
+          <div key={k} className="bg-night-2 px-4 py-3">
+            <dt className="label whitespace-nowrap">{k}</dt>
+            <dd className={`num mt-1 text-[1.35rem] ${tone === "optic" ? "text-optic" : ""}`}>{v}</dd>
+          </div>
+        ))}
+      </dl>
       <div className="mt-2.5"><SourceLegend kinds={["measured", "estimate", "slomo", "sensor"]} /></div>
 
       {/* History */}

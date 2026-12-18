@@ -19,7 +19,7 @@
 <link rel="preload" href="/site/fonts/chivo-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site/site.css">
 </head>
-<body>
+<body data-page="home">
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="bar">
@@ -49,10 +49,11 @@
         <p class="hero-sub lime">Built for slowpitch.</p>
         <p class="hero-p">The next generation of slow-pitch softball swing analytics. Understand your mechanics, measure your progress and build a more consistent swing.</p>
         <div class="ctas">
-          <a class="btn btn-lg" href="/start">Analyze your swing <span aria-hidden="true">→</span></a>
-          <a class="btn btn-lg btn-ghost" href="#how">See how it works <span aria-hidden="true">↓</span></a>
+          <a class="btn btn-lg" href="/sample">See a sample report <span aria-hidden="true">→</span></a>
+          <a class="btn btn-lg btn-ghost hero-analyze" href="/start">Analyze your swing</a>
+          <a class="btn btn-lg btn-ghost hero-how" href="#how">See how it works <span aria-hidden="true">↓</span></a>
         </div>
-        <p class="not"><b>The performance analytics platform for the slow-pitch community.</b> Not baseball. Not fastpitch. No account needed; sign in to sync your swings across your devices.</p>
+        <p class="not"><b>The performance analytics platform for the slow-pitch community.</b> Not baseball. Not fastpitch. No account needed. Your video never leaves your device. If you sign in, your swing data syncs, but the video never does.</p>
         <p class="signin"><a href="/sign-up">Create a free account</a> to sync your swings across devices, or <a href="/sign-in">sign in</a>.</p>
       </div>
 
@@ -66,19 +67,19 @@
           </svg>
           <canvas class="swing" data-swing="hero" aria-hidden="true"></canvas>
           <div class="hud" aria-hidden="true">
-            <span class="hud-phase"><i class="dot dot-white" data-hud-dot></i><b data-hud-phase>Load</b></span>
-            <span class="hud-ms" data-hud-ms>&minus;52 fr</span>
+            <span class="hud-phase"><i class="dot dot-white" data-hud-dot></i><b data-hud-phase>Loading</b></span>
+            <span class="hud-ms">Example</span>
           </div>
-          <div class="hud-read" aria-hidden="true">
-            <span class="hud-k">Front heel down</span>
-            <span class="hud-v"><b>6</b> frames to contact</span>
+          <div class="hud-read">
+            <span class="hud-k">Example: <b class="hud-score">72</b> Gapper Score</span>
+            <span class="hud-v">Front heel down <b>6</b> frames before contact</span>
           </div>
         </div>
         <figcaption class="stage-cap">
           <span><i class="dot dot-lime"></i>Hands&rsquo; path</span>
           <span><i class="dot dot-lime"></i>Front leg</span>
           <span><i class="dot dot-ring"></i>Heel down</span>
-          <span class="muted">A real swing, tracked by Gapper (sample clip). Background illustrated. Its full read is further down.</span>
+          <span class="muted">Example: a real swing from a stock clip, tracked by Gapper. Background illustrated. <a href="/sample" class="lime">See its full report</a>.</span>
         </figcaption>
       </figure>
     </div>
@@ -104,8 +105,8 @@
       </li>
       <li class="reveal">
         <span class="big">0.2<small>s</small></span>
-        <svg class="fact-art" viewBox="0 0 220 90" aria-hidden="true"><path d="M10 46h196" stroke="#30353b" stroke-width="2"/><rect x="104" y="36" width="70" height="20" rx="4" fill="#c4f135" fill-opacity="0.1" stroke="#c4f135" stroke-opacity="0.35" stroke-dasharray="2 3"/><path d="M134 46h62" stroke="#c4f135" stroke-width="3" stroke-linecap="round"/><circle cx="134" cy="46" r="6" fill="none" stroke="#c4f135" stroke-width="1.8"/><circle cx="196" cy="46" r="6" fill="#c4f135"/><text x="112" y="76" fill="#c6cace" font-size="10">heel down</text><text x="178" y="76" fill="#c4f135" font-size="10" font-weight="700">contact</text><text x="106" y="26" fill="#8d939a" font-size="9.5">the slow-pitch window</text></svg>
-        <div><h3>Land the front heel, then swing.</h3><p>Skilled slow-pitch hitters plant the front heel about 0.2 seconds before contact. Gapper grades your front-foot landing on that slow-pitch window, not baseball&rsquo;s &ldquo;get your foot down early.&rdquo;</p></div>
+        <svg class="fact-art" viewBox="0 0 220 90" aria-hidden="true"><path d="M10 46h196" stroke="#30353b" stroke-width="2"/><rect x="104" y="36" width="70" height="20" rx="4" fill="#c4f135" fill-opacity="0.1" stroke="#c4f135" stroke-opacity="0.35" stroke-dasharray="2 3"/><path d="M134 46h62" stroke="#c4f135" stroke-width="3" stroke-linecap="round"/><circle cx="134" cy="46" r="6" fill="none" stroke="#c4f135" stroke-width="1.8"/><circle cx="196" cy="46" r="6" fill="#c4f135"/><text x="112" y="76" fill="#c6cace" font-size="10">heel down</text><text x="178" y="76" fill="#c4f135" font-size="10" font-weight="700">contact</text><text x="106" y="26" fill="#8d939a" font-size="9.5">on time: 0.14–0.38 s</text></svg>
+        <div><h3>Land the front heel, then swing.</h3><p>The target: front heel down about 0.2 seconds before contact, where skilled slow-pitch hitters land it. Anywhere from 0.14 to 0.38 seconds still counts as on time. That&rsquo;s the slow-pitch window, not baseball&rsquo;s &ldquo;get your foot down early.&rdquo;</p></div>
       </li>
       <li class="reveal">
         <span class="big">3<small>gaps</small></span>
@@ -127,7 +128,7 @@
         <p class="pillar-lead">Prop your phone on a fence or tripod, 10 to 15 feet away, waist high, whole body in the picture. Shoes included.</p>
         <ul class="ticks">
           <li><b>Hit live.</b> Gapper catches every swing by itself and gives you feedback before the next pitch.</li>
-          <li><b>Upload a video.</b> Any clip from your camera roll. Every frame gets analyzed.</li>
+          <li><b>Upload a video.</b> Any clip from your camera roll. Every frame gets analyzed right on your device.</li>
           <li><b>Film in slo-mo.</b> At 120 to 240 fps Gapper also measures exit velo, launch angle and pitch speed.</li>
         </ul>
         <svg class="cage" viewBox="0 0 360 150" role="img" aria-label="Phone position: across the plate, 10 to 15 feet away, facing the hitter, at waist height.">
@@ -154,14 +155,14 @@
           <div class="read-head">
             <div>
               <p class="read-k">Sample read</p>
-              <p class="read-note">A stock clip of a real hitter, run through Gapper. Real output. Background illustrated.</p>
+              <p class="read-note">A stock clip of a real hitter, run through Gapper. Real output. Background illustrated. <a href="/sample" class="lime">See the full sample report</a>.</p>
             </div>
             <div class="score"><svg class="gauge" viewBox="0 0 200 120" aria-hidden="true" data-gauge="72"></svg><span class="jumbo" data-count="72">72</span><span class="score-k">Gapper Score</span></div>
           </div>
           <div class="read-grid">
             <canvas class="swing swing-sm" data-swing="read" aria-hidden="true"></canvas>
             <div>
-              <p class="gapline"><span class="jumbo sm" data-frames>6</span><span>frames from front heel down to contact<em>Load-to-contact timing, counted frame by frame. Slow-motion clip of unknown speed, so frames, not seconds.</em></span></p>
+              <p class="gapline"><span class="jumbo sm" data-frames>6</span><span>frames from front heel down to contact<em>Load-to-contact timing, counted frame by frame. Slow-motion clip of unknown speed, so frames, not seconds. Estimated.</em></span></p>
               <ul class="bars">
                 <li><span>Balance</span><i style="--v:100"></i><b>100</b></li>
                 <li><span>Follow-through</span><i style="--v:97"></i><b>97</b></li>
@@ -199,20 +200,28 @@
   <!-- Honest numbers. -->
   <section class="measures wrap" id="measures" aria-labelledby="m-title">
     <h2 id="m-title" class="h2">What Gapper measures, and how sure it is.</h2>
-    <p class="lede">Every number carries a label. Solid means measured. A ring means estimated from body tracking. Gapper never fills a blank with a guess, and it never invents a speed.</p>
+    <p class="lede">Every number carries one of three labels. Gapper never fills a blank with a guess, and it never invents a speed.</p>
+    <ul class="legend" aria-label="Labels">
+      <li><span class="tag"><i class="dot dot-white"></i>Measured</span> Counted or timed directly, like your swing count or the moment the mic heard contact.</li>
+      <li><span class="tag"><i class="dot dot-ring"></i>Estimated</span> Worked out from body, bat or ball tracking, with a confidence or a ± range.</li>
+      <li><span class="tag"><i class="dot dot-dash"></i>Not measured</span> One camera can&rsquo;t support it. Gapper says why instead of guessing.</li>
+    </ul>
+    <p class="legend-note">Got a radar or bat sensor? Type its reading into any swing and it&rsquo;s labeled Sensor. Hits you tag (line drive, pull side and so on) are labeled as your tags.</p>
     <div class="table-wrap">
       <table class="mtable">
         <thead><tr><th scope="col">What</th><th scope="col">How</th><th scope="col">Label</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Load-to-contact timing</th><td>Hands back, hands forward, contact, timed frame by frame from your video.</td><td><span class="tag"><i class="dot dot-white"></i>Measured</span></td></tr>
-          <tr><th scope="row">Front-foot landing</th><td>When your front heel stops, compared with contact. Typical error: one to two frames.</td><td><span class="tag"><i class="dot dot-ring"></i>Estimated</span></td></tr>
-          <tr><th scope="row">Rotational mechanics</th><td>Hip turn, shoulder turn and their separation from body tracking. One camera reads depth roughly.</td><td><span class="tag"><i class="dot dot-ring"></i>Estimated</span></td></tr>
-          <tr><th scope="row">Bat path</th><td>Read from your hand path through contact (side view); on high-speed video the barrel itself is tracked too.</td><td><span class="tag"><i class="dot dot-ring"></i>Estimated</span></td></tr>
-          <tr><th scope="row">Exit velocity</th><td>The ball tracked frame by frame after contact. Slo-mo video only.</td><td><span class="tag"><i class="dot dot-lime"></i>Slo-mo · ± range</span></td></tr>
-          <tr><th scope="row">Launch angle</th><td>The same ball tracking as exit velo. Slo-mo video only.</td><td><span class="tag"><i class="dot dot-lime"></i>Slo-mo · ± range</span></td></tr>
-          <tr><th scope="row">Bat speed</th><td>The bat tracked frame by frame: peak speed of the sweet spot, 6&Prime; from the end of the barrel. High-speed video only, never live mode.</td><td><span class="tag"><i class="dot dot-ring"></i>Estimate · ± range</span></td></tr>
+          <tr><th scope="row">Load-to-contact timing</th><td>Hands back, hands forward, contact, timed frame by frame from your video.</td><td><span class="tag"><i class="dot dot-ring"></i>Estimated</span></td></tr>
+          <tr><th scope="row">Front-foot landing</th><td>When your front heel stops, compared with contact. Target about 0.2 s before contact; 0.14 to 0.38 s counts as on time. Typical error: one to two frames.</td><td><span class="tag"><i class="dot dot-ring"></i>Estimated</span></td></tr>
+          <tr><th scope="row">Rotation</th><td>Whether your front side firms up and your hips start before your hands (hip timing needs 60 fps or faster).</td><td><span class="tag"><i class="dot dot-ring"></i>Estimated</span></td></tr>
+          <tr><th scope="row">Hip and shoulder turn, in degrees</th><td>Needs depth, and one camera reads depth too roughly to give an honest number.</td><td><span class="tag"><i class="dot dot-dash"></i>Not measured</span></td></tr>
+          <tr><th scope="row">Bat path</th><td>Read from your hand path through contact (side view).</td><td><span class="tag"><i class="dot dot-ring"></i>Estimated</span></td></tr>
+          <tr><th scope="row">Exit velocity</th><td>The ball tracked frame by frame after contact. Slo-mo video only (120&ndash;240 fps).</td><td><span class="tag"><i class="dot dot-ring"></i>Estimated</span><small class="tag-sub">Slo-mo only · ± range</small></td></tr>
+          <tr><th scope="row">Launch angle</th><td>The same ball tracking as exit velo. Slo-mo video only.</td><td><span class="tag"><i class="dot dot-ring"></i>Estimated</span><small class="tag-sub">Slo-mo only · ± range</small></td></tr>
+          <tr><th scope="row">Bat speed</th><td>The bat itself tracked frame by frame: peak speed of the sweet spot, 6&Prime; from the end of the barrel. If the bat isn&rsquo;t clear enough, it falls back to a number worked out from exit velo and says so. Slo-mo video only, never live mode.</td><td><span class="tag"><i class="dot dot-ring"></i>Estimated</span><small class="tag-sub">Slo-mo only · ± range</small></td></tr>
+          <tr><th scope="row">Attack angle</th><td>From the same bat tracking plus the phone&rsquo;s level, so only with Gapper&rsquo;s 240 fps camera in the iPhone app. Otherwise, type in a bat-sensor reading.</td><td><span class="tag"><i class="dot dot-ring"></i>Estimated</span><small class="tag-sub">iPhone app camera only</small></td></tr>
           <tr><th scope="row">Pull side / opposite field, line drives</th><td>From the hits you tag. A cage net stops the ball, so Gapper doesn&rsquo;t pretend to see where it landed.</td><td><span class="tag"><i class="dot dot-alloy"></i>Your tags</span></td></tr>
-          <tr><th scope="row">Swing repeatability</th><td>How much your score and timing move from swing to swing.</td><td><span class="tag"><i class="dot dot-white"></i>Measured</span></td></tr>
+          <tr><th scope="row">Swing repeatability</th><td>How much your score and timing move from swing to swing, worked out from your own scores.</td><td><span class="tag"><i class="dot dot-ring"></i>Estimated</span></td></tr>
         </tbody>
       </table>
     </div>
@@ -237,7 +246,8 @@
 <footer class="foot wrap">
   <img src="/brand/gapper-mark.svg" alt="" width="44" height="30">
   <p>Gapper. <span class="lime">Built for slowpitch.</span> The performance analytics platform for slow-pitch softball.</p>
-  <nav aria-label="Footer"><a href="/how-it-works">How Gapper measures</a><a href="/guide">Camera setup guide</a><a href="/privacy">Privacy</a></nav>
+  <p class="foot-free">Gapper is free today. No paid plan, no card. An account is optional and free too.</p>
+  <nav aria-label="Footer"><a href="/sample">Sample report</a><a href="/how-it-works">How Gapper measures</a><a href="/guide">Camera setup guide</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a></nav>
 </footer>
 
 <script src="/site/site.js"></script>

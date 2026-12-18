@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { SITE } from "@/brand/site";
 import { setHitterCookie } from "@/lib/hitterCookie";
 import { db } from "@/lib/store/db";
 import { cloudEnabled, supabase } from "@/lib/supabase/client";
@@ -20,7 +21,7 @@ const COPY: Record<Mode, { title: string; button: string; lead: string }> = {
   "sign-up": {
     title: "Create your account",
     button: "Create account",
-    lead: "Free. Your swings sync to every device you sign in on. Video stays on the phone that recorded it.",
+    lead: `Free. Your swings sync to every device you sign in on. ${SITE.privacy}`,
   },
   forgot: { title: "Reset your password", button: "Send reset link", lead: "We'll email you a link to choose a new one." },
   reset: { title: "Choose a new password", button: "Save password", lead: "At least 10 characters." },
@@ -50,7 +51,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
       <div className="mx-auto max-w-sm pt-10">
         <LogoMark size={44} />
         <h1 className="display t-m mt-6">Accounts aren&apos;t switched on yet</h1>
-        <p className="mt-3 text-[15px] text-chalk-2">Gapper works fully without an account. Your swings are saved on this phone.</p>
+        <p className="mt-3 text-[15px] text-chalk-2">Gapper works fully without an account. Your swings are saved on this device.</p>
         <Link href="/" className="mt-6 inline-block text-optic">Back home</Link>
       </div>
     );

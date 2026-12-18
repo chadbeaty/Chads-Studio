@@ -27,7 +27,7 @@ export function displayValue(mv: MetricValue): string {
   return formatMetric(mv.key, mv.value);
 }
 
-/** Speeds and angles from tracking the ball in a slo-mo clip: a measurement with a ± range (lime dot). */
+/** Speeds and angles from tracking the ball in a slo-mo clip: an estimate with a ± range (lime dot). */
 const BALL_TRACKED = new Set<MetricKey>(["exitVelocity", "launchAngle", "pitchSpeed", "descentAngle"]);
 
 /** Where a number came from, in the same dots as everywhere else in Gapper. Confidence shows as three pips. */
@@ -36,7 +36,7 @@ function SourceBadge({ mv }: { mv: MetricValue }) {
   const slomoEstimate = mv.source === "cv_estimated" && mv.plusMinus !== undefined && !slomo;
   const kind = mv.source === "unavailable" ? "none" : mv.source === "sensor" ? "sensor" : mv.source === "measured" ? "measured" : slomo ? "slomo" : "estimate";
   const dot = { measured: "bg-chalk", sensor: "bg-clay", slomo: "bg-optic", estimate: "border border-chalk-2", none: "border border-dashed border-line-2" }[kind];
-  const text = slomo ? "Slo-mo video · ± range" : slomoEstimate ? "Slo-mo estimate · ± range" : SOURCE_LABEL[mv.source] === "Camera estimate" ? "Estimate" : SOURCE_LABEL[mv.source];
+  const text = slomo || slomoEstimate ? "Estimated · slo-mo · ± range" : SOURCE_LABEL[mv.source];
   const level = confidenceLabel(mv.confidence);
   const pips = level === "High" ? 3 : level === "Medium" ? 2 : 1;
   return (

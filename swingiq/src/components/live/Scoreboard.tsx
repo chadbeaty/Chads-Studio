@@ -67,7 +67,7 @@ export function Scoreboard({ n, score, gap, cue, onClose }: { n: number; score: 
               </span>
             </div>
             <p className="mt-[1vh] text-[min(3.4vw,2vh)] text-chalk-3 landscape:truncate landscape:text-[min(1.5vw,3.4vh)]">
-              Estimate ± {gap.plusMinus.toFixed(2)} s · {confidenceLabel(gap.confidence)} confidence · {SOURCE_LABEL[gap.source]} · one frame at {gap.fps} fps
+              {SOURCE_LABEL[gap.source]} ± {gap.plusMinus.toFixed(2)} s · {confidenceLabel(gap.confidence)} confidence · one frame at {gap.fps} fps
             </p>
           </>
         )}

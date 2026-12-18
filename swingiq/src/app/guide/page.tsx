@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Camera setup guide" };
 function CageDiagram() {
   // Top-down: cage, plate, hitter (righty), pitcher, phone positions for the three views.
   return (
-    <svg viewBox="0 0 320 260" className="w-full" role="img" aria-label="Top-down cage diagram: side view phone across the plate facing the hitter's chest; behind view phone behind the plate; front view phone behind the pitcher's screen.">
+    <svg viewBox="0 0 320 260" className="mx-auto h-44 w-auto max-w-full md:h-56" role="img" aria-label="Top-down cage diagram: side view phone across the plate facing the hitter's chest; behind view phone behind the plate; front view phone behind the pitcher's screen.">
       <rect x="20" y="10" width="280" height="240" rx="6" fill="none" stroke="var(--color-chalk-3)" strokeDasharray="3 5" />
       <text x="28" y="26" fontSize="10" fill="var(--color-chalk-3)">Cage net</text>
       {/* Pitcher + screen */}
@@ -55,7 +55,11 @@ export default function GuidePage() {
       <Link href="/live" className="-ml-2 inline-block rounded-lg px-2 py-2 text-[15px] text-chalk-2 hover:text-chalk">← Live session</Link>
       <h1 className="display mt-3 text-[2.15rem] leading-[1.02] md:text-[2.6rem]">Camera setup</h1>
       <p className="mt-2 text-[15px] text-chalk-2">For the cage or the field with a slow-pitch toss or an arc machine. Two minutes of setup makes every number better. The app checks all of this live and tells you what to fix.</p>
-      <div className="mt-6 rounded-2xl border border-line bg-night-2 p-4">
+      <div className="mt-4 grid grid-cols-2 gap-3">
+        <Link href="/live" className="btn-label press inline-flex min-h-11 items-center justify-center rounded-lg bg-optic px-3 text-[14px] text-optic-ink hover:bg-optic-2">Hit live</Link>
+        <Link href="/record?mode=upload" className="btn-label press inline-flex min-h-11 items-center justify-center rounded-lg border border-line-2 px-3 text-[14px] text-chalk hover:bg-white/[0.03]">Upload a video</Link>
+      </div>
+      <div className="mt-5 rounded-2xl border border-line bg-night-2 p-3">
         <CageDiagram />
       </div>
       <dl className="mt-6 divide-y divide-line">
@@ -68,7 +72,7 @@ export default function GuidePage() {
       </dl>
       <h2 id="speed" className="mt-8 head text-lg">Filming for exit velo and bat speed</h2>
       <p className="mt-2 text-[15px] leading-relaxed text-chalk-2">
-        Speeds come from a slo-mo video you record or upload on the <Link href="/record" className="text-optic underline">Record</Link> screen. No extra gear.
+        Speeds come from a slo-mo video you record or upload on the <Link href="/record?mode=upload" className="text-optic underline">Upload a video</Link> screen. No extra gear.
       </p>
       <ol className="mt-3 list-decimal space-y-2 pl-5 text-[15px] leading-relaxed text-chalk-2">
         <li><span className="text-chalk">Turn on Slo-mo</span> in the iPhone Camera app (swipe to SLO-MO). Settings › Camera › Record Slo-mo: 240 fps is best, 120 works.</li>

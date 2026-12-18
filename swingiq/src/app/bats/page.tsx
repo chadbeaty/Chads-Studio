@@ -95,26 +95,44 @@ export default function BatsPage() {
       {adding && (
         <Panel className="mb-5 p-4">
           <form onSubmit={add} className="grid grid-cols-2 gap-3">
-            <input aria-label="Brand" placeholder="Brand (Miken, Easton…)" className={`${input} col-span-2`} value={form.brand} onChange={(e) => setForm({ ...form, brand: e.target.value })} />
-            <input aria-label="Model" placeholder="Model" className={`${input} col-span-2`} value={form.model} onChange={(e) => setForm({ ...form, model: e.target.value })} />
-            <label className="flex items-center gap-2 rounded-xl border border-line-2 bg-night-3 px-3">
-              <input aria-label="Length in inches" inputMode="numeric" className="min-h-11 w-full bg-transparent text-[16px] focus:outline-none" value={form.lengthIn} onChange={(e) => setForm({ ...form, lengthIn: e.target.value })} />
-              <span className="text-sm text-chalk-3">in</span>
+            <label className="col-span-2 block">
+              <span className="mb-1.5 block text-sm text-chalk-2">Brand</span>
+              <input aria-label="Brand" placeholder="Miken, Easton…" className={input} value={form.brand} onChange={(e) => setForm({ ...form, brand: e.target.value })} />
             </label>
-            <label className="flex items-center gap-2 rounded-xl border border-line-2 bg-night-3 px-3">
-              <input aria-label="Weight in ounces" inputMode="decimal" placeholder="Weight" className="min-h-11 w-full bg-transparent text-[16px] placeholder:text-chalk-3 focus:outline-none" value={form.weightOz} onChange={(e) => setForm({ ...form, weightOz: e.target.value })} />
-              <span className="text-sm text-chalk-3">oz</span>
+            <label className="col-span-2 block">
+              <span className="mb-1.5 block text-sm text-chalk-2">Model</span>
+              <input aria-label="Model" className={input} value={form.model} onChange={(e) => setForm({ ...form, model: e.target.value })} />
             </label>
-            <select aria-label="Balance" className={`${input} col-span-2`} value={form.balance} onChange={(e) => setForm({ ...form, balance: e.target.value as BatBalance })}>
-              {(Object.keys(BALANCE_LABEL) as BatBalance[]).map((k) => (
-                <option key={k} value={k}>{BALANCE_LABEL[k]}</option>
-              ))}
-            </select>
-            <select aria-label="Certification" className={`${input} col-span-2`} value={form.certification} onChange={(e) => setForm({ ...form, certification: e.target.value })}>
-              {CERTS.map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </select>
+            <div>
+              <span className="mb-1.5 block text-sm text-chalk-2">Length</span>
+              <label className="flex items-center gap-2 rounded-xl border border-line-2 bg-night-3 px-3">
+                <input aria-label="Length in inches" inputMode="numeric" className="min-h-11 w-full bg-transparent text-[16px] focus:outline-none" value={form.lengthIn} onChange={(e) => setForm({ ...form, lengthIn: e.target.value })} />
+                <span className="text-sm text-chalk-3">in</span>
+              </label>
+            </div>
+            <div>
+              <span className="mb-1.5 block text-sm text-chalk-2">Weight</span>
+              <label className="flex items-center gap-2 rounded-xl border border-line-2 bg-night-3 px-3">
+                <input aria-label="Weight in ounces" inputMode="decimal" className="min-h-11 w-full bg-transparent text-[16px] placeholder:text-chalk-3 focus:outline-none" value={form.weightOz} onChange={(e) => setForm({ ...form, weightOz: e.target.value })} />
+                <span className="text-sm text-chalk-3">oz</span>
+              </label>
+            </div>
+            <label className="col-span-2 block">
+              <span className="mb-1.5 block text-sm text-chalk-2">Balance</span>
+              <select aria-label="Balance" className={input} value={form.balance} onChange={(e) => setForm({ ...form, balance: e.target.value as BatBalance })}>
+                {(Object.keys(BALANCE_LABEL) as BatBalance[]).map((k) => (
+                  <option key={k} value={k}>{BALANCE_LABEL[k]}</option>
+                ))}
+              </select>
+            </label>
+            <label className="col-span-2 block">
+              <span className="mb-1.5 block text-sm text-chalk-2">Certification <span className="text-chalk-3">(the stamp on the bat)</span></span>
+              <select aria-label="Certification" className={input} value={form.certification} onChange={(e) => setForm({ ...form, certification: e.target.value })}>
+                {CERTS.map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+            </label>
             <div className="col-span-2">
               <PhotoInput
                 photo={photo}
@@ -403,7 +421,7 @@ function PhotoInput({ photo, onPick, onClear }: { photo: Blob | null; onPick: (f
       ) : (
         <div className="text-[13px]">
           <PhotoButton label="Add a photo of your bat" onPick={onPick} />
-          <p className="mt-1 text-chalk-3">Optional. Take one now or pick from your camera roll. It stays on this phone.</p>
+          <p className="mt-1 text-chalk-3">Optional. Take one now or pick from your camera roll. It stays on this device.</p>
         </div>
       )}
     </div>
