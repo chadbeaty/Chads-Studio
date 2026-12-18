@@ -1,7 +1,7 @@
 # Hook: 3-2-1 reveal (video)
 USE WHEN: the product has a satisfying "ta-da" (folds out, transforms, pops open). Strong default hook.
 MODEL: kling4-ref, 9:16, 1080p, 5-6 s, count 2. REFS: @image_1 product, @image_2 cast, @image_3 folded/closed state.
-SLOTS: {person} from the cast · {kid_or_user} who it's for, watching · {place} e.g. "a busy airport terminal near the gate"
+SLOTS: {person} from the cast · {kid_or_user} who it's for, watching · {place} where the buyer would really use it, e.g. "a sunny kitchen" / "a gym floor" / "a campsite"
        {hidden_how} e.g. "draped under a soft pink blanket" · {reveal} what the product does when revealed
 
 PROMPT:

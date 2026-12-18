@@ -6,7 +6,7 @@ SLOTS: {product} short name · {background} default "plain light-grey seamless s
 
 STEP 1 (before writing the prompt): look hard at the screenshot and write the PARTS INVENTORY, the most
 important part of this prompt. Count everything and name colours exactly, darkest/most-likely-to-change parts
-first. Example: "THE BLACK PARTS FIRST: exactly TWO black shoulder straps running from the backrest down to ONE
+first. Example (a folding stroller; do the same for any product): "THE BLACK PARTS FIRST: exactly TWO black shoulder straps running from the backrest down to ONE
 black plastic buckle on the seat. Exactly FOUR black wheels with small silver hub caps. ONE round padded bumper bar
 across the front." Then the main colour and material of every other part.
 STEP 2: GEOMETRY, measure don't guess: the overall shape and proportions in plain ratios ("about as tall as it

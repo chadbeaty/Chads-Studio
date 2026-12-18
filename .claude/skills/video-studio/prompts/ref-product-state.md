@@ -1,5 +1,5 @@
 # Product in its other state (image): folded, closed, packed, in use...
-USE WHEN: a hook or B-roll shows the product in a second state (folded stroller, closed case). Makes that
+USE WHEN: a hook or B-roll shows the product in a second state (folded, closed, packed, filled, switched on). Makes that
 state come out right instead of the video model guessing.
 MODEL: nano-banana-pro, aspect 1:1, 2K, count 2. REFS: @image_1 clean reference (+ a competitor screenshot of that state if there is one).
 SLOTS: {product} · {state} e.g. "fully folded and latched, standing upright" · {background} same as the clean reference

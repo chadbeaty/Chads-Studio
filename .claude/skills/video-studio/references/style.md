@@ -12,9 +12,9 @@ the numbers below are what the EDL should use unless the owner says otherwise.
 
 ## Text
 - Font: TikTok Sans ExtraBold (`fonts/TikTokSans-800.ttf`), white with a thin black outline, centred, 78 px on 1080×1920.
-- Hook text: 0-3 s, top of the block at 30% of the height. Formula: "Don't show this to a {niche person} {emoji}".
+- Hook text: 0-3 s, top of the block at 30% of the height. Formula: pick from `references/hooks.md` text formulas, e.g. "Don't show this to a {niche person} {emoji}".
 - Call to action: on the last shot until the end: "Comment {WORD} if you want one {niche emoji}".
-  WORD is short and fits the niche (ROLL for a stroller). Comments drive reach; the owner replies with the link.
+  WORD is short and fits the niche (e.g. ROLL, GLOW, LINK: one word tied to the product). Comments drive reach; the owner replies with the link.
 - Sentence case, one emoji per line at most, no hashtags in the video.
 - Everything inside the safe zone (6-84% across, 10-78% down) so TikTok's buttons and caption never cover it.
 

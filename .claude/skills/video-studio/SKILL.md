@@ -53,9 +53,11 @@ what's wrong; fix that part of the prompt and rerun only that.
 ### 3. Show and tell → shot plan
 Owner sends a screenshot per competitor clip and says what happens in each, plus their own twists. Turn it into
 a shot plan table: for each shot, the template, slots, refs, and what's different from the competitor.
-Default package (Jake's): **3 hooks** (3-2-1 reveal, unboxing at home, run-to-store coffee drop) **+ 3-4 B-roll**
-(2 lifestyle in the niche setting, 1 how-it-works, 1 proof). Suggest niche-specific settings (travel product →
-packing for a trip). Ask only what's undecided, as multiple choice: cast look, store, brand name on the box,
+Default package: **3 hooks + 3-4 shared B-roll** (2 lifestyle in the niche setting, 1 how-it-works, 1 proof).
+Pick the 3 hooks that fit THIS product from `references/hooks.md` (Jake's 3-2-1 / unboxing / run-to-store are only
+one option) and propose them with a one-line reason each. Every product gets its own buyer, settings and words:
+work them out from the product, never reuse another product's. Suggest niche-specific settings (a travel product →
+packing for a trip; a kitchen gadget → a messy weeknight dinner). Ask only what's undecided, as multiple choice: cast look, store, brand name on the box,
 settings. Decide which extra references are needed: other product state (`ref-product-state.md`), cast
 (`ref-cast.md`), box (`ref-box.md`). Make them in one batch, 2 copies each, owner picks.
 
