@@ -29,6 +29,8 @@ As of December 22, 2026. "Done" means built and covered by a test that ran.
 - Tax year 2026
 
 ## Decisions for the owner
+Decided 2026-12-22: the app is for the owner only. It sits behind the owner's Vercel login and stays on-device, with no accounts or billing. The items below apply only if that changes.
+
 1. Cloud accounts need a database. Both free Supabase slots are in use, so either pause one project or pay for more.
 2. A tax professional (CPA or enrolled agent) should review the engine and forms before anyone else relies on them.
 3. A lawyer should review the legal items in `SECURITY.md` before this is offered to the public or charged for.
