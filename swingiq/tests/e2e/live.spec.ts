@@ -38,7 +38,7 @@ test("catches a real swing from the camera with no taps", async ({ page }) => {
   const gap = board.getByTestId("gap-value");
   await expect(gap).toHaveText(/^(\d\.\d\ds|—.+)$/);
   if (/^\d/.test((await gap.textContent()) ?? "")) {
-    await expect(board.getByText(/Estimated ± 0\.\d\d s · (High|Medium) confidence · one frame at \d+ fps/)).toBeVisible();
+    await expect(board.getByText(/Estimated ± 0\.\d\d s · (High|Medium) confidence · \d+ fps/)).toBeVisible();
     await expect(board.getByText("Skilled hitters ≈ 0.20")).toBeVisible();
   }
   await expect(board.getByTestId("scoreboard-score")).toHaveText(/^(\d{1,3}|—)$/);
