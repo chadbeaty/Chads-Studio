@@ -219,7 +219,7 @@
 
   // Loop: stance to finish, a beat held at contact. Frame numbers are the clip's own (25 per second of footage).
   var F0 = 62, F1 = 160, HOLD = 0.7, FPS = 26;
-  var FOOT = 108, CONTACT = 114;
+  var FOOT = 101, CONTACT = 115;
   function frameAt(sec) {
     var span = (F1 - F0) / FPS, total = span + HOLD, s = sec % total, beforeContact = (CONTACT - F0) / FPS;
     if (s < beforeContact) return F0 + s * FPS;
@@ -228,7 +228,7 @@
   }
 
   // The strobe: a ghost flashes on at each of these frames as the swing passes it (the last is the heel landing).
-  var GHOSTS = [72, 86, 98, FOOT];
+  var GHOSTS = [70, 82, 92, FOOT];
   function bones(ctx, fr, m, L, color, width) {
     ctx.strokeStyle = color; ctx.lineWidth = width;
     BONES.forEach(function (bn) {
@@ -268,12 +268,12 @@
   }
 
   // The HUD over the hero: which phase of the swing is on screen. No running frame counter: the fixed caption carries
-  // the one number that matters (front heel down 6 frames before contact), so nothing on screen disagrees with it.
+  // the one number that matters (front heel down 14 frames before contact), so nothing on screen disagrees with it.
   var hudPhase = document.querySelector('[data-hud-phase]'), hudDot = document.querySelector('[data-hud-dot]');
   var lastHud = '';
   function hud(f) {
     if (!hudPhase) return;
-    var phase = f < FOOT ? 'Loading' : f < CONTACT ? 'Heel down' : f < CONTACT + 3 ? 'Contact' : 'Finish';
+    var phase = f < FOOT ? 'Load' : f < CONTACT ? 'Heel down' : f < CONTACT + 3 ? 'Contact' : 'Finish';
     if (phase === lastHud) return;
     lastHud = phase;
     hudPhase.textContent = phase;
@@ -326,9 +326,9 @@
   // On the small read canvas: the frame clock between heel down and contact.
   function label(c, f) {
     var ctx = c.ctx, txt;
-    if (f < FOOT) txt = 'Loading';
-    else if (f < CONTACT) txt = 'Heel down · frame ' + Math.floor(f - FOOT + 1) + ' of 6';
-    else if (f < CONTACT + 0.5) txt = 'Contact · 6 frames';
+    if (f < FOOT) txt = 'Load';
+    else if (f < CONTACT) txt = 'Heel down · frame ' + Math.floor(f - FOOT + 1) + ' of ' + (CONTACT - FOOT);
+    else if (f < CONTACT + 0.5) txt = 'Contact · ' + (CONTACT - FOOT) + ' frames';
     else txt = 'Finish';
     ctx.font = '700 12px Chivo, sans-serif';
     ctx.fillStyle = f >= FOOT && f < CONTACT + 0.5 ? LIME : STEEL;

@@ -113,7 +113,7 @@ export const METRICS: Record<MetricKey, MetricInfo> = {
     suffix: "ms",
     explain:
       "How long before contact your front foot landed. Skilled slow-pitch hitters land about 0.2 s before contact: they start the step near the top of the arc and get the foot down as the ball comes in. Much less means you swung while still landing; much more means you landed and waited.",
-    method: "The front heel and ankle stop moving (body tracking, interpolated between frames), compared with contact. Typical timing error is one to two frames.",
+    method: "The moment the front heel comes down and stays down (body tracking), compared with contact. The ± range covers both ends. It's tightest when the hit was heard or the ball was tracked.",
     better: "neither",
     decimals: 0,
     group: "timing",

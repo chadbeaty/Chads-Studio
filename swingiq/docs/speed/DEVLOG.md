@@ -50,3 +50,16 @@ fewer than 50 paired swings. `tests/unit/speed-benchmark.test.ts` is a CI regres
 Update the same day: a GitHub Actions macOS runner (`gapper-ios.yml`) compiled it cleanly on the first try (unsigned,
 arm64), so compile errors are caught in CI from now on. Real-world accuracy of both engines is unknown until
 a radar/sensor session.
+
+## 2026-12-22: audit fixes (foot-down rule, file reader, ranges)
+- **Foot down** = the front heel comes down and stays down (`findFootPlant` in `src/engine/lowerbody.ts`), not the front
+  foot slowing. On the sample clip the old rule said 6 frames before contact; by eye it's about 12 and the new rule says
+  14 ± 4. Tracked at 12 to 30 fps it lands on frames 98 to 104 (by eye 102); the old rule wandered from 111 to 123.
+- **Every reading of foot-down timing has a ±** (landing plus contact). The verdict, score and cue only call a swing late
+  or early when the whole range is outside 0.14 to 0.38 s. Checks under 0.45 confidence show as hints and never score.
+- **Frames come from the file** (`src/live/frameReader.ts`, Mediabunny 1.66.8, MPL-2.0) so the same video gives the same
+  numbers. Browsers that can't decode it fall back to playback, and the swing page shows the share of frames tracked.
+  A file at 100 fps or more is real speed whatever the slo-mo setting says. Not yet tried with a real iPhone slo-mo file.
+- **Contact from the ball** when the ball tracker saw it leave the bat; otherwise from sound, then from the hands.
+- **Bat speed on flat swings**: when the camera sees the swing plane nearly edge-on (simulated misses up to 15 mph under
+  15 degrees) the ± widens, and below a cut-off it refuses. Advice is now a chest-high phone tipped slightly down.

@@ -162,7 +162,7 @@ test("slo-mo video: exit velo, launch angle, pitch speed and bat speed", async (
   // A true 240 fps file: "Normal speed" is right (the file itself runs at 240 frames a second).
   await page.setInputFiles("#up-input", speed240);
   await expect(page.getByRole("heading", { name: /1 swing analyzed/ })).toBeVisible({ timeout: 300_000 });
-  await expect(page.getByText(/Exit velo \d+ mph · bat \d+ mph/)).toBeVisible();
+  await expect(page.getByText(/Exit velo \d+ ± \d+ mph · Bat \d+ ± \d+ mph/)).toBeVisible();
   const { card, ev, bat } = await speedOnSwingPage(page);
   // Truth is 85 mph; the reading must land within about 10% and show its ± range.
   expect(ev).toBeGreaterThan(76);
@@ -253,4 +253,39 @@ test("hip turn lab: the belt phone catches a swing and the lab compares it with 
   await expect(page.getByRole("img", { name: "Hip turn curves" })).toBeVisible();
   await expect(page.getByText("Belt (truth)")).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+type Readout = { coverage: number; reader: string; fps: number; frames: number; metrics: unknown };
+const readout = (page: Page) => page.evaluate(() => (window as unknown as { __swingiqVideo: Readout }).__swingiqVideo);
+
+test("the same video gives the same numbers every time, from every frame", async ({ page }) => {
+  test.skip(!existsSync(video), "Run scripts/fetch-test-video.sh to download the test clip.");
+  test.setTimeout(300_000);
+  await newHitter(page, "Repeat");
+  const runs: Readout[] = [];
+  for (let i = 0; i < 2; i++) {
+    await uploadSwing(page);
+    runs.push(await readout(page));
+  }
+  for (const r of runs) {
+    expect(r.reader).toBe("file");
+    expect(r.coverage).toBe(1);
+  }
+  expect(runs[1].frames).toBe(runs[0].frames);
+  expect(runs[1].metrics).toEqual(runs[0].metrics);
+});
+
+test("a true 240 fps file is read at real speed even with the wrong slo-mo setting", async ({ page }) => {
+  test.skip(!existsSync(speed240), "Run scripts/fetch-test-video.sh to build the slo-mo test clip.");
+  test.setTimeout(420_000);
+  await newHitter(page, "Auto Speed");
+  await page.goto("/record");
+  await page.getByRole("radio", { name: /Front/ }).click();
+  await page.getByRole("radio", { name: /240 fps/ }).click();
+  await page.setInputFiles("#up-input", speed240);
+  await expect(page.getByRole("heading", { name: /1 swing analyzed/ })).toBeVisible({ timeout: 300_000 });
+  await expect(page.getByText(/runs at 240 frames a second, so no slow-motion setting was needed/)).toBeVisible();
+  const { ev } = await speedOnSwingPage(page);
+  expect(ev).toBeGreaterThan(76);
+  expect(ev).toBeLessThan(94);
 });

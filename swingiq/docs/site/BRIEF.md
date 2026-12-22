@@ -36,8 +36,8 @@ stands out.
    0.2 s before contact (Wu et al., in `docs/reports/Slow pitch lower body mechanics.md`), four outfielders and three
    gaps.
 4. **Record. Analyze. Improve.** (`#how`, the SEE HOW IT WORKS target): Record (phone setup, live/upload/slo-mo, the
-   cage diagram); Analyze (the real sample read: Gapper Score 72, Balance 100, Follow-through 97, Rotation 89, Timing
-   46, Bat path 30, Contact n/a with the reason, and 6 frames from heel down to contact, labelled "A stock clip of a
+   cage diagram); Analyze (the real sample read: Gapper Score 83, Balance 88, Follow-through 96, Rotation 100, Timing
+   100 (too close to call), Bat path 30, Contact n/a with the reason, and 14 ± 4 frames from heel down to contact, labelled "A stock clip of a
    real hitter, run through Gapper ... Background illustrated."; the tracked swing plays over an illustrated night field
    drawn in code (`scene()` in `site.js`) from the clip's real camera, out in front of the hitter looking back at the
    plate; owner's call 2026-11-26: only the background may be illustrated, never the hitter or the numbers); Improve (the real one fix and drill for that swing, then Hitting Profile,
@@ -48,13 +48,14 @@ stands out.
 
 ## v5 "Strobe" update (2026-11-25)
 - Hero: "STOP GUESSING." set as an outline (the ghost) over a solid "START HITTING." The figure is the real tracked swing
-  building up as a strobe: a ghost flashes on at frames 72, 86, 98 and 108 (heel down), the hands' path burns in as a
-  lime light trail, the heel ring lands, and the live skeleton plays over it. A HUD shows the phase (Loading, Heel
+  building up as a strobe: a ghost flashes on at frames 70, 82, 92 and 101 (heel down), the hands' path burns in as a
+  lime light trail, the heel ring lands, and the live skeleton plays over it. A HUD shows the phase (Load, Heel
   down, Contact, Finish) and the distance from contact **in frames** (the clip is slow motion of unknown speed), and a
-  callout reads "Front heel down · 6 frames to contact" (the analyzer's own count).
+  callout reads "Front heel down 14 ± 4 frames before contact" (the analyzer's own count; by eye it's about 12). Until
+  2026-12-22 the site said 6, from the old foot-landing rule.
 - "Built for one game" opens with "Not baseball. Not fastpitch." struck through in red, and each slow-pitch fact has a
   small drawing: the arc, the heel-to-contact window, the four-block outfield with the ball through left-center.
-- The sample read carries the outfield gauge for its score (72); the Improve step shows the one fix as the app does,
+- The sample read carries the outfield gauge for its score (83); the Improve step shows the one fix as the app does,
   with its 10-swing challenge (the app's coaching output for that cue).
 
 ## Evidence versus assumption
@@ -66,6 +67,7 @@ stands out.
 - Assumption: most visitors are on phones.
 
 ## Keeping it honest
-If the analyzer changes, rerun it on `tests/fixtures/video/source.mp4` and update the numbers in section 4 and
+If the analyzer changes, rerun it on `tests/fixtures/video/source.mp4` and with slo-mo set to 120 fps (4×),
+and update the numbers in section 4, `sample.html`, `site.js` (`FOOT`, `CONTACT`) and
 `assets/pose.json` together. The browser test `tests/e2e/pages.spec.ts` checks the sample label, the frame count,
 that the skeleton draws, and the measured/estimated labels.

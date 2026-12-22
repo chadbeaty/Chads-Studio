@@ -75,7 +75,7 @@ h1, h2, h3, p { margin: 0; }
 .btn-ghost { background: transparent; color: var(--white); border: 1px solid var(--line-2); box-shadow: none; }
 .btn-ghost:hover { background: rgb(255 255 255 / 0.04); border-color: rgb(185 191 197 / 0.6); }
 .btn-ghost:hover span { transform: translateY(3px); }
-.btn-sm { min-height: 38px; padding: 0 14px; font-size: 13px; }
+.btn-sm { min-height: 44px; padding: 0 14px; font-size: 13px; }
 .btn-lg { min-height: 56px; padding: 0 24px; font-size: 16px; }
 .ball { display: inline-block; width: 0.2em; height: 0.2em; border-radius: 50%; background: var(--lime); margin-left: 0.06em; vertical-align: baseline; }
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; }
@@ -102,6 +102,7 @@ h1, h2, h3, p { margin: 0; }
   background: rgb(11 12 14 / 0.86); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
 }
 .bar::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, rgb(214 220 226 / 0.25) 30%, rgb(214 220 226 / 0.08) 80%, transparent); }
+.bar-logo { display: inline-flex; align-items: center; min-height: 44px; }
 .bar-logo img { height: 30px; width: auto; }
 .bar-nav { display: none; gap: 24px; margin-left: auto; font-size: 14px; color: var(--text-2); }
 .bar-nav a { text-decoration: none; }
@@ -109,13 +110,13 @@ h1, h2, h3, p { margin: 0; }
 /* Account links sit top right on every screen size; the Analyze button joins them from tablet width up (the hero
    carries it on phones). */
 .bar-acct { display: flex; align-items: center; gap: 14px; margin-left: auto; }
-.bar-signin { font-size: 14px; font-weight: 700; color: var(--white); text-decoration: none; white-space: nowrap; }
+.bar-signin { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 700; color: var(--white); text-decoration: none; white-space: nowrap; }
 .bar-signin:hover { color: var(--lime); }
 .bar-acct .btn { white-space: nowrap; }
 .bar-cta { display: none; }
 @media (min-width: 640px) { .bar-cta { display: inline-flex; } }
 @media (min-width: 860px) { .bar-nav { display: flex; } .bar-acct { margin-left: 8px; } }
-@media (max-width: 380px) { .bar { gap: 10px; } .bar-acct { gap: 10px; } .bar-acct .btn { font-size: 12px; padding: 0 10px; } .bar-signin { font-size: 13px; } .bar-logo img { height: 24px; } }
+@media (max-width: 380px) { .bar { gap: 10px; } .bar-acct { gap: 10px; } .bar-acct .btn { font-size: 12px; padding: 0 10px; } .bar-signin { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; } .bar-logo img { height: 24px; } }
 
 /* ------------------------------------------------------------ hero */
 .hero { position: relative; padding: 28px 0 0; overflow: hidden; }
@@ -290,8 +291,9 @@ h1, h2, h3, p { margin: 0; }
 .close-p { margin-top: 18px; color: var(--text-2); font-size: 17px; max-width: 46ch; }
 .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; padding-top: 32px; padding-bottom: calc(32px + env(safe-area-inset-bottom)); color: var(--steel); font-size: 13px; }
 .foot img { height: 26px; width: auto; }
-.foot nav { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-left: auto; }
+.foot nav { display: flex; flex-wrap: wrap; gap: 0 20px; margin-left: auto; }
 .foot a { text-decoration: none; }
+.foot nav a { display: inline-flex; align-items: center; min-height: 44px; }
 .foot a:hover { color: var(--white); }
 @media (max-width: 639px) { .swing-sm { aspect-ratio: auto; height: 260px; } }
 

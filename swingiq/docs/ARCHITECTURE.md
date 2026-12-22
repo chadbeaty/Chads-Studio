@@ -122,7 +122,7 @@ Owner's call: no extra hardware, everything in the app. So speeds come from **sl
 | Contact vs. miss, contact time | Yes (mic) | Yes (mic) | measured | Needs mic permission |
 | Swing time (launch → contact) | Estimate ±33 ms | ±5–10 ms | cv_estimated | With mic contact, the end point is much sharper |
 | Load, stride, launch, contact, finish phases | Yes | Yes | cv_estimated | |
-| Front-foot events: timing move (toe tap / stride / leg lift), foot down vs. contact | Yes (feet visible) | Sharper | cv_estimated | The most reliable lower-body signal: ~1–2 frames error |
+| Front-foot events: timing move (toe tap / stride / leg lift), foot down vs. contact | Yes (feet visible) | Sharper | cv_estimated | The most reliable lower-body signal: heel comes down and stays down, within ~30 ms of the video on filmed swings; contact from the hands is the looser end (±40 ms), so the metric carries a ± range |
 | Stride length, stance-to-plant width | Yes (side view) | Yes | cv_estimated | Scaled by the player's height |
 | Front foot staying planted ("happy feet") | Yes | Yes | cv_estimated | Heel/ankle only; toe pivot is normal |
 | Front-leg block (knee change plant → contact) | As a change, ±~10° | Better | cv_estimated | Absolute knee angles aren't shown |

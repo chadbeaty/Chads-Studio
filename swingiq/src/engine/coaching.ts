@@ -138,7 +138,7 @@ export function coachingFor(cue: Cue, metrics: Metrics, score: number | null): C
       title: "Get your legs in the picture",
       why: "Gapper reads the swing from the ground up: when your front foot lands, how your front leg firms up, where your weight goes. Without your legs and shoes in view there's nothing to grade, so it won't guess.",
       fix: cue.text,
-      drill: { name: "Frame check", how: "Before you swing, step back until your shoes are in the picture with a little room below them. Phone about waist high, 10 to 15 feet away, facing your chest." },
+      drill: { name: "Frame check", how: "Before you swing, step back until your shoes are in the picture with a little room below them. Phone chest high, tipped slightly down, 10 to 15 feet away, facing your chest." },
       challenge: wholeBody,
     };
   }

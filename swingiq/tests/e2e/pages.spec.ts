@@ -52,11 +52,11 @@ test("landing page: one tap to the sample report, the tracked swing draws, every
   await page.goto("/");
   await noSideScroll(page);
   // The hero caption carries the example's one number, spelled out.
-  await expect(page.getByText(/Front heel down\s*6\s*frames before contact/)).toBeVisible();
+  await expect(page.getByText(/Front heel down\s*14\s*± 4 frames before contact/)).toBeVisible();
   // The sample read on the page is Gapper's real output on a stock clip, and says so.
   await expect(page.getByText("Sample read")).toBeAttached();
   await expect(page.getByText(/A stock clip of a real hitter, run through Gapper/)).toBeAttached();
-  await expect(page.locator("[data-frames]")).toHaveText("6");
+  await expect(page.locator("[data-frames]")).toHaveText("14");
   // Every measurement carries one of the three labels, and hip turn is honestly not measured.
   await expect(page.getByRole("row", { name: /Bat speed/ })).toContainText("Estimated");
   await expect(page.getByRole("row", { name: /Exit velocity/ })).toContainText("Slo-mo only");
@@ -73,7 +73,7 @@ test("landing page: one tap to the sample report, the tracked swing draws, every
   await expect(page.getByRole("heading", { level: 1, name: "Sample swing report" })).toBeVisible();
   await expect(page.getByText("Example report")).toBeVisible();
   await noSideScroll(page);
-  for (const t of ["Is 72 good?", "One strength", "The one fix", "Drill: Hands-at-the-shoulder holds.", "Next step"]) await expect(page.getByText(t, { exact: true }).first()).toBeVisible();
+  for (const t of ["Is 83 good?", "One strength", "The one fix", "Drill: Hands-at-the-shoulder holds.", "Next step"]) await expect(page.getByText(t, { exact: true }).first()).toBeVisible();
   // The tracked skeleton actually draws on the canvas.
   const read = page.locator('canvas[data-swing="read"]');
   await read.scrollIntoViewIfNeeded();
@@ -206,4 +206,50 @@ test("how-it-works is honest about bat speed and exit velo", async ({ page }) =>
   await expect(page.getByRole("row", { name: /Hip turn/ })).toContainText("Not measured");
   await expect(page.getByRole("row", { name: /Exit velocity/ })).toContainText("±");
   await expect(page.getByRole("heading", { name: /Exit velo and bat speed from slo-mo/ })).toBeVisible();
+});
+
+test("a visitor with no hitter triggers no missing pages, and search engines get a robots file and a sitemap", async ({ page, request }) => {
+  const missing: string[] = [];
+  page.on("response", (r) => {
+    if (r.status() === 404) missing.push(r.url());
+  });
+  // Home is a static page for visitors, so the app must not try to load it as an app screen (a 404 on the live host).
+  page.on("request", (r) => {
+    if (/\/\?_rsc/.test(r.url())) missing.push(r.url());
+  });
+  for (const path of ["/guide", "/how-it-works", "/record"]) {
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+  }
+  expect(missing).toEqual([]);
+
+  const robots = await request.get("/robots.txt");
+  expect(robots.status()).toBe(200);
+  expect(await robots.text()).toMatch(/Disallow: \/lab\/[\s\S]*Sitemap: https:\/\/.+\/sitemap\.xml/);
+  const map = await (await request.get("/sitemap.xml")).text();
+  for (const path of ["/sample", "/guide", "/how-it-works", "/privacy"]) expect(map).toContain(`${path}</loc>`);
+  expect(map).not.toMatch(/\/lab|\/terms|\/contact/);
+});
+
+test("nothing covers Save and continue, and header links are big enough to tap", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto("/record");
+  const save = page.getByRole("button", { name: "Save and continue" });
+  await expect(save).toBeVisible();
+  // Wherever the page is scrolled, the button is never under the Record button or the tab bar.
+  for (const y of [0, 100, 200, 400, 2000]) {
+    await page.evaluate((top) => scrollTo(0, top), y);
+    const covered = await save.evaluate((b) => {
+      const r = b.getBoundingClientRect();
+      const x = r.left + r.width / 2;
+      const mid = r.top + r.height / 2;
+      if (mid < 0 || mid > innerHeight) return false;
+      return !b.contains(document.elementFromPoint(x, mid));
+    });
+    expect(covered).toBe(false);
+  }
+  await page.goto("/");
+  for (const link of [page.locator(".bar-signin"), page.locator(".bar-acct .btn"), ...(await page.locator(".foot nav a").all())]) {
+    expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  }
 });

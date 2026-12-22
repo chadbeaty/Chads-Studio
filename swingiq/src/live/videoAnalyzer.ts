@@ -11,12 +11,14 @@ import { analyzeSpeeds, checkTimeBase, mergeBatSpeed } from "@/engine/speeds";
 import type { CameraView, Handedness, MetricKey, MetricValue, PoseFrame, SwingAnalysis } from "@/engine/types";
 import { captureQuality, frameTimeSnapper, type NativeCaptureMeta } from "@/native/capture";
 import { encodeFrames, FrameBuffer } from "./framebuffer";
+import { openFrames } from "./frameReader";
 import { loadPose, toLandmarks, toWorld, type ModelQuality } from "./pose";
 
 /**
- * Analyzes a recorded or uploaded video after the fact. Unlike live mode, it can take its time: it slows playback
- * down until the pose tracker keeps up with EVERY frame, so timing comes from the full frame rate of the recording
- * (iPhone slow-motion included). The same detector and analyzer as live mode run on top, so a swing measured from a
+ * Analyzes a recorded or uploaded video after the fact. Unlike live mode, it can take its time: it reads EVERY frame
+ * straight from the file (frameReader.ts), so timing comes from the full frame rate of the recording and the same file
+ * always gives the same numbers. Browsers that can't do that play the video slowed down instead and may miss some
+ * frames; `coverage` says how many were seen. The same detector and analyzer as live mode run on top, so a swing measured from a
  * video and a swing measured live mean the same thing; each is labeled with where it came from.
  */
 export type VideoSwing = {
@@ -26,6 +28,10 @@ export type VideoSwing = {
   frameSize: { width: number; height: number };
   clip: { t: number; blob: Blob }[];
 };
+
+/** A swing while the video is still being worked on: `read` re-analyzes it once the ball has shown when contact was. */
+type SwingEntry = VideoSwing & { read: (ballContactT: number | null) => SwingAnalysis };
+const SPEED_KEYS = ["exitVelocity", "launchAngle", "batSpeed", "pitchSpeed", "descentAngle"] as const;
 
 export type VideoAnalysisResult = {
   swings: VideoSwing[];
@@ -41,6 +47,10 @@ export type VideoAnalysisResult = {
    * 8× slower than chosen). The caller should re-run with the corrected setting.
    */
   timeBaseFix: number | null;
+  /** The slow-motion factor actually used (a file that runs at 100+ fps is real speed, whatever was picked). */
+  slowMo: number;
+  /** "file": every frame read from the file. "playback": the video was played and frames caught as they went by. */
+  reader: "file" | "playback";
   /** Field-tuning readout. */
   debug: {
     frames: number;
@@ -66,6 +76,10 @@ export type VideoAnalysisOptions = {
   signal?: AbortSignal;
   /** An on-screen video element to play the recording in (so the player can watch it being analyzed). */
   videoEl?: HTMLVideoElement | null;
+  /** An on-screen canvas to show the frames in when they're read straight from the file. */
+  canvasEl?: HTMLCanvasElement | null;
+  /** Which of the two is showing the video. */
+  onReader?: (reader: "file" | "playback") => void;
   /** The ball in use (12" or 11"), for turning its size into a ruler. */
   ball?: Ball;
   /** The bat's certification, for bat speed from exit velocity. */
@@ -80,6 +94,8 @@ export type VideoAnalysisOptions = {
 };
 
 export const MAX_VIDEO_SECONDS = 90;
+/** A file with this many frames a second was filmed in slo-mo and still runs at real speed (a slowed export is 24–60). */
+export const HIGH_SPEED_FPS = 100;
 
 export class VideoFormatError extends Error {}
 
@@ -118,13 +134,15 @@ async function contactFromAudio(file: File, slowMo: number): Promise<ContactList
 export async function analyzeVideo(o: VideoAnalysisOptions): Promise<VideoAnalysisResult> {
   const progress = o.onProgress ?? (() => {});
   // Native recordings are real speed with true timestamps; uploads use the slow-motion setting.
-  const slowMo = o.capture ? 1 : o.slowMo;
+  progress(0, "Opening your video…");
+  const file = await openFrames(o.file, o.canvasEl);
+  const slowMo = o.capture || (file && file.fps >= HIGH_SPEED_FPS) ? 1 : o.slowMo;
+  o.onReader?.(file ? "file" : "playback");
   const snap = o.capture?.frameTimes.length ? frameTimeSnapper(o.capture) : null;
   const realMs = (mediaS: number) => {
     const s = snap?.(mediaS);
     return s !== null && s !== undefined ? s * 1000 : (mediaS * 1000) / slowMo;
   };
-  progress(0, "Opening your video…");
   const url = URL.createObjectURL(o.file);
   // Browsers only hand out frames for videos that are on the page, so a hidden helper is attached when none is given.
   const own = !o.videoEl;
@@ -137,15 +155,17 @@ export async function analyzeVideo(o: VideoAnalysisOptions): Promise<VideoAnalys
   video.muted = true;
   video.playsInline = true;
   video.preload = "auto";
-  video.src = url;
   try {
-    await new Promise<void>((resolve, reject) => {
-      video.onloadeddata = () => resolve();
-      video.onerror = () => reject(new VideoFormatError("This browser can't read that video."));
-      setTimeout(() => reject(new VideoFormatError("The video took too long to open.")), 20000);
-    });
-    if (!video.videoWidth || !video.videoHeight) throw new VideoFormatError("This browser can't read that video.");
-    const durationS = Number.isFinite(video.duration) ? video.duration : 0;
+    if (!file) {
+      video.src = url;
+      await new Promise<void>((resolve, reject) => {
+        video.onloadeddata = () => resolve();
+        video.onerror = () => reject(new VideoFormatError("This browser can't read that video."));
+        setTimeout(() => reject(new VideoFormatError("The video took too long to open.")), 20000);
+      });
+      if (!video.videoWidth || !video.videoHeight) throw new VideoFormatError("This browser can't read that video.");
+    }
+    const durationS = file ? file.durationS : Number.isFinite(video.duration) ? video.duration : 0;
     const limitS = Math.min(durationS || MAX_VIDEO_SECONDS, MAX_VIDEO_SECONDS);
 
     progress(0.02, "Loading body tracking…");
@@ -153,7 +173,7 @@ export async function analyzeVideo(o: VideoAnalysisOptions): Promise<VideoAnalys
     let landmarker = pose.landmarker;
     let delegate = pose.delegate;
     let triedCpu = false;
-    const geom = { width: video.videoWidth, height: video.videoHeight };
+    const geom = file ? { width: file.width, height: file.height } : { width: video.videoWidth, height: video.videoHeight };
     const detector = new SwingDetector(geom);
     // Ball tracking runs on a smaller copy of each frame: big enough to size the ball, small enough to keep up.
     const tw = Math.min(960, geom.width);
@@ -176,7 +196,7 @@ export async function analyzeVideo(o: VideoAnalysisOptions): Promise<VideoAnalys
     const buffer = new FrameBuffer(4500);
     buffer.configure(geom.width, geom.height);
     const history: PoseFrame[] = [];
-    const swings: VideoSwing[] = [];
+    const swings: SwingEntry[] = [];
     const pending: Promise<void>[] = [];
     const tsBase = performance.now();
     let lastTs = 0;
@@ -189,22 +209,26 @@ export async function analyzeVideo(o: VideoAnalysisOptions): Promise<VideoAnalys
     let maxSpeed = 0;
     const rejected: string[] = [];
     /** Swings whose ball speeds get a second, ball-only pass (see refineSpeeds). */
-    const speedJobs: { entry: VideoSwing; win: SwingWindow; bodyPxPerIn: number | null; hintT: number | null }[] = [];
+    const speedJobs: { entry: SwingEntry; win: SwingWindow; bodyPxPerIn: number | null; hintT: number | null }[] = [];
 
     const capture = (win: SwingWindow) => {
       const clipFrames = history.filter((f) => f.t >= win.clipStart && f.t <= win.clipEnd);
       const audioT = audio?.contactIn(win.launch + 50, win.peak + 150) ?? null;
-      const fpsReal = o.capture?.measuredFps ?? (mediaGaps.length ? 1000 / (srcGap(mediaGaps) / slowMo) : 30);
-      const analysis = analyzeSwing(clipFrames, win, {
-        geom,
-        hand: o.hand,
-        view: o.view,
-        heightIn: o.heightIn,
-        cameraFps: fpsReal,
-        audioContactT: audioT,
-        micOn: !!audio,
-        previous: [...swings.map((s) => s.analysis.metrics).reverse(), ...o.previous()],
-      });
+      const fpsReal = o.capture?.measuredFps ?? (file ? file.fps * slowMo : mediaGaps.length ? 1000 / (srcGap(mediaGaps) / slowMo) : 30);
+      const previous = [...swings.map((s) => s.analysis.metrics).reverse(), ...o.previous()];
+      const read = (ballContactT: number | null) =>
+        analyzeSwing(clipFrames, win, {
+          geom,
+          hand: o.hand,
+          view: o.view,
+          heightIn: o.heightIn,
+          cameraFps: fpsReal,
+          audioContactT: audioT,
+          ballContactT,
+          micOn: !!audio,
+          previous,
+        });
+      let analysis = read(null);
       // Ball speeds from the same frames (slow motion only; otherwise each says why not).
       try {
         const sp = analyzeSpeeds(motion.frames(win.clipStart, win.clipEnd), {
@@ -216,6 +240,8 @@ export async function analyzeVideo(o: VideoAnalysisOptions): Promise<VideoAnalys
           fps: fpsReal,
           frameHeight: th,
         });
+        // Seeing the ball leave the bat pins contact down better than the hands do.
+        if (sp.contactT !== null && sp.debug.battedN >= 5) analysis = read(sp.contactT);
         Object.assign(analysis.metrics, sp.metrics);
         if (sp.timeBase !== null) tbVotes.set(sp.timeBase, (tbVotes.get(sp.timeBase) ?? 0) + 2);
         speedDebug.push({ t: Math.round(win.peak), ...sp.debug, timeBase: sp.timeBase });
@@ -223,7 +249,7 @@ export async function analyzeVideo(o: VideoAnalysisOptions): Promise<VideoAnalys
         speedDebug.push({ error: String(e) });
       }
       const canvases = buffer.detach(win.clipStart, win.clipEnd);
-      const entry: VideoSwing = { window: win, analysis, pose: clipFrames, frameSize: geom, clip: [] };
+      const entry: SwingEntry = { read, window: win, analysis, pose: clipFrames, frameSize: geom, clip: [] };
       swings.push(entry);
       speedJobs.push({ entry, win, bodyPxPerIn: bodyPxPerIn(clipFrames), hintT: analysis.phases.contact ?? null });
       pending.push(encodeFrames(canvases).then((c) => void (entry.clip = c)));
@@ -269,7 +295,7 @@ export async function analyzeVideo(o: VideoAnalysisOptions): Promise<VideoAnalys
     const minRate = () => 0.0625;
     let procMsTotal = 0;
     let procCount = 0;
-    const processFrame = (mediaTime: number) => {
+    const processFrame = (mediaTime: number, picture: HTMLVideoElement | HTMLCanvasElement) => {
       if (mediaTime <= lastMedia) return;
       if (lastMedia >= 0) mediaGaps.push((mediaTime - lastMedia) * 1000);
       if (mediaGaps.length > 120) mediaGaps.shift();
@@ -279,12 +305,12 @@ export async function analyzeVideo(o: VideoAnalysisOptions): Promise<VideoAnalys
       // Grab the picture for ball tracking first, before anything slow: the video keeps playing (slowly) while we
       // work, and at 240 fps even one frame of drift between a picture and its timestamp wrecks a speed.
       if (mCtx) {
-        mCtx.drawImage(video, 0, 0, tw, th);
+        mCtx.drawImage(picture, 0, 0, tw, th);
         motion.push(tReal, mCtx.getImageData(0, 0, tw, th).data);
       }
       // Clip frames: up to ~60 per real second, whatever the recording's frame rate, to keep memory in check.
       if (tReal - lastBufferT >= 1000 / 60 - 0.5) {
-        buffer.push(tReal, video);
+        buffer.push(tReal, picture);
         lastBufferT = tReal;
       }
       // Every ~2 s of video, check the slow-motion setting against any clean ball flight (needs no swing).
@@ -294,7 +320,7 @@ export async function analyzeVideo(o: VideoAnalysisOptions): Promise<VideoAnalys
         if (tb !== null) tbVotes.set(tb, (tbVotes.get(tb) ?? 0) + 1);
       }
       // How often to run body tracking: re-checked as the true frame interval becomes clear.
-      if (frames % 30 === 4 && mediaGaps.length >= 3) poseStride = Math.max(1, Math.round(((1000 / srcGap(mediaGaps)) * slowMo) / 60));
+      if (!file && frames % 30 === 4 && mediaGaps.length >= 3) poseStride = Math.max(1, Math.round(((1000 / srcGap(mediaGaps)) * slowMo) / 60));
       const runPose = frames < 4 || frames % poseStride === 0;
       frames++;
       let frame: PoseFrame | null = null;
@@ -302,7 +328,7 @@ export async function analyzeVideo(o: VideoAnalysisOptions): Promise<VideoAnalys
         const ts = Math.max(tsBase + mediaTime * 1000, lastTs + 1);
         lastTs = ts;
         const t0 = performance.now();
-        const res = landmarker.detectForVideo(video, ts);
+        const res = landmarker.detectForVideo(picture, ts);
         poseMsTotal += performance.now() - t0;
         timed++;
         frame = { t: tReal, lm: toLandmarks(res.landmarks[0]), world: toWorld(res.worldLandmarks?.[0]) };
@@ -324,7 +350,33 @@ export async function analyzeVideo(o: VideoAnalysisOptions): Promise<VideoAnalys
       requestVideoFrameCallback?: (cb: (now: number, meta: { mediaTime: number }) => void) => number;
     };
 
-    if (v.requestVideoFrameCallback) {
+    // A slow GPU (older Androids, software rendering) can track slower than the CPU.
+    const gpuTooSlow = () => delegate === "GPU" && poseMsTotal / timed > 90 && !triedCpu;
+    const switchToCpu = async () => {
+      triedCpu = true;
+      try {
+        const p = await loadPose(o.quality, "CPU");
+        landmarker = p.landmarker;
+        delegate = p.delegate;
+      } catch {
+        // Keep the GPU one.
+      }
+      poseMsTotal = 0;
+      timed = 0;
+    };
+
+    if (file) {
+      poseStride = Math.max(1, Math.round((file.fps * slowMo) / 60));
+      await file.read(
+        0,
+        limitS,
+        async (mediaS, picture) => {
+          processFrame(mediaS, picture);
+          if (timed === 6 && gpuTooSlow()) await switchToCpu();
+        },
+        o.signal,
+      );
+    } else if (v.requestVideoFrameCallback) {
       // Play slowed down so the tracker sees every frame, adjusting the speed to how fast this phone tracks.
       video.playbackRate = 0.125;
       await new Promise<void>((resolve, reject) => {
@@ -344,7 +396,7 @@ export async function analyzeVideo(o: VideoAnalysisOptions): Promise<VideoAnalys
             return;
           }
           try {
-            processFrame(meta.mediaTime);
+            processFrame(meta.mediaTime, video);
           } catch (e) {
             done = true;
             reject(e);
@@ -352,22 +404,12 @@ export async function analyzeVideo(o: VideoAnalysisOptions): Promise<VideoAnalys
           }
           if (timed === 6 && mediaGaps.length > 3) {
             const poseMs = poseMsTotal / timed;
-            // A slow GPU (older Androids, software rendering) can track slower than the CPU. Switch once.
-            if (delegate === "GPU" && poseMs > 90 && !triedCpu) {
-              triedCpu = true;
+            if (gpuTooSlow()) {
               video.pause();
-              loadPose(o.quality, "CPU")
-                .then((p) => {
-                  landmarker = p.landmarker;
-                  delegate = p.delegate;
-                })
-                .catch(() => {})
-                .finally(() => {
-                  poseMsTotal = 0;
-                  timed = 0;
-                  video.play().catch(reject);
-                  v.requestVideoFrameCallback!(onFrame);
-                });
+              switchToCpu().then(() => {
+                video.play().catch(reject);
+                v.requestVideoFrameCallback!(onFrame);
+              });
               return;
             }
             const srcFps = 1000 / srcGap(mediaGaps);
@@ -397,7 +439,7 @@ export async function analyzeVideo(o: VideoAnalysisOptions): Promise<VideoAnalys
         if (o.signal?.aborted) throw new DOMException("Cancelled", "AbortError");
         video.currentTime = t;
         await new Promise((r) => (video.onseeked = r));
-        processFrame(t);
+        processFrame(t, video);
       }
     }
 
@@ -410,8 +452,8 @@ export async function analyzeVideo(o: VideoAnalysisOptions): Promise<VideoAnalys
     // then has only a handful of points and the reading depends on which frames happened to be dropped. So for each
     // swing, replay just the stretch around contact with the cheap ball tracker alone, fast enough to keep up with
     // every frame, and take its speeds when it really did see (nearly) every frame.
-    if (mCtx && v.requestVideoFrameCallback && mediaGaps.length > 3) {
-      const gapS = srcGap(mediaGaps) / 1000;
+    if (mCtx && (file || v.requestVideoFrameCallback) && mediaGaps.length > 3) {
+      const gapS = file ? 1 / file.fps : srcGap(mediaGaps) / 1000;
       const fpsRealAll = o.capture?.measuredFps ?? 1 / (gapS / slowMo);
       const jobs = speedJobs.filter((j) => j.hintT !== null);
       if (fpsRealAll >= 100 && jobs.length) {
@@ -427,49 +469,53 @@ export async function analyzeVideo(o: VideoAnalysisOptions): Promise<VideoAnalys
           const batHints = batHintsFor(job.entry.pose, tw, th, job.bodyPxPerIn, o.batLengthIn ?? 34);
           let last = -1;
           let got = 0;
-          video.pause();
-          video.currentTime = m0;
-          await new Promise<void>((r) => {
-            video.onseeked = () => r();
-          });
-          // About 24 frames a second on screen: the ball tracker alone needs well under the ~40 ms that leaves.
-          video.playbackRate = clamp(24 * gapS, minRate(), 1);
-          await new Promise<void>((resolve, reject) => {
-            let done = false;
-            const end = () => {
-              if (done) return;
-              done = true;
-              video.pause();
-              resolve();
-            };
-            const onFrame = (_now: number, meta: { mediaTime: number }) => {
-              if (done) return;
-              if (o.signal?.aborted) {
+          const measure = (mt: number, picture: HTMLVideoElement | HTMLCanvasElement) => {
+            last = mt;
+            mCtx.drawImage(picture, 0, 0, tw, th);
+            const tt = realMs(mt);
+            const px = mCtx.getImageData(0, 0, tw, th).data;
+            tracker.push(tt, px);
+            // Background warm-up from 0.7 s before contact; bat search only around the swing itself.
+            if (tt >= hint - 700 && tt <= hint + 80) batTracker.push(tt, px, tt >= hint - 320 ? batHints(tt) : { hands: null });
+            got++;
+          };
+          if (file) await file.read(m0, m1, measure, o.signal);
+          else {
+            video.pause();
+            video.currentTime = m0;
+            await new Promise<void>((r) => {
+              video.onseeked = () => r();
+            });
+            // About 24 frames a second on screen: the ball tracker alone needs well under the ~40 ms that leaves.
+            video.playbackRate = clamp(24 * gapS, minRate(), 1);
+            await new Promise<void>((resolve, reject) => {
+              let done = false;
+              const end = () => {
+                if (done) return;
                 done = true;
                 video.pause();
-                reject(new DOMException("Cancelled", "AbortError"));
-                return;
-              }
-              const mt = meta.mediaTime;
-              if (mt > last && mt >= m0 - gapS / 2) {
-                last = mt;
-                mCtx.drawImage(video, 0, 0, tw, th);
-                const tt = realMs(mt);
-                const px = mCtx.getImageData(0, 0, tw, th).data;
-                tracker.push(tt, px);
-                // Background warm-up from 0.7 s before contact; bat search only around the swing itself.
-                if (tt >= hint - 700 && tt <= hint + 80) batTracker.push(tt, px, tt >= hint - 320 ? batHints(tt) : { hands: null });
-                got++;
-              }
-              if (mt >= m1) return end();
+                resolve();
+              };
+              const onFrame = (_now: number, meta: { mediaTime: number }) => {
+                if (done) return;
+                if (o.signal?.aborted) {
+                  done = true;
+                  video.pause();
+                  reject(new DOMException("Cancelled", "AbortError"));
+                  return;
+                }
+                const mt = meta.mediaTime;
+                if (mt > last && mt >= m0 - gapS / 2) measure(mt, video);
+                if (mt >= m1) return end();
+                v.requestVideoFrameCallback!(onFrame);
+              };
               v.requestVideoFrameCallback!(onFrame);
-            };
-            v.requestVideoFrameCallback!(onFrame);
-            video.onended = end;
-            video.play().catch(reject);
-          });
+              video.onended = end;
+              video.play().catch(reject);
+            });
+          }
           const expectedFrames = (Math.min(m1, Math.max(last, m0)) - m0) / gapS + 1;
-          const cov = expectedFrames > 0 ? Math.min(1, got / expectedFrames) : 0;
+          const cov = file ? 1 : expectedFrames > 0 ? Math.min(1, got / expectedFrames) : 0;
           let contactForBat: number | null = hint;
           if (cov < 0.9) {
             speedDebug.push({ t: Math.round(job.win.peak), refine: "skipped", cov: Math.round(cov * 100) / 100 });
@@ -487,9 +533,14 @@ export async function analyzeVideo(o: VideoAnalysisOptions): Promise<VideoAnalys
               frameHeight: th,
             });
             if (sp.contactT !== null) contactForBat = sp.contactT;
+            if (sp.contactT !== null && sp.debug.battedN >= 5) {
+              const old = job.entry.analysis;
+              job.entry.analysis = job.entry.read(sp.contactT);
+              for (const k of SPEED_KEYS) if (old.metrics[k]) job.entry.analysis.metrics[k] = old.metrics[k];
+            }
             // Use the full-coverage reading whenever it found the batted ball; otherwise keep the first pass.
             if (sp.debug.battedN >= 5) {
-              for (const k of ["exitVelocity", "launchAngle", "batSpeed", "pitchSpeed", "descentAngle"] as const) delete job.entry.analysis.metrics[k];
+              for (const k of SPEED_KEYS) delete job.entry.analysis.metrics[k];
               Object.assign(job.entry.analysis.metrics, sp.metrics);
             }
             speedDebug.push({ t: Math.round(job.win.peak), refine: sp.debug.battedN >= 5 ? "used" : "kept first pass", cov: Math.round(cov * 100) / 100, ...sp.debug });
@@ -507,7 +558,7 @@ export async function analyzeVideo(o: VideoAnalysisOptions): Promise<VideoAnalys
       if (!q.speedsOk) {
         const why = q.problems[0] ?? "This recording can't support a speed reading.";
         for (const sw of swings) {
-          for (const k of ["exitVelocity", "launchAngle", "batSpeed", "attackAngle", "pitchSpeed", "descentAngle"] as const) {
+          for (const k of [...SPEED_KEYS, "attackAngle"] as const) {
             sw.analysis.metrics[k] = { key: k, source: "unavailable", value: null, confidence: 0, reason: why };
           }
           delete sw.analysis.batPath;
@@ -523,13 +574,15 @@ export async function analyzeVideo(o: VideoAnalysisOptions): Promise<VideoAnalys
     let timeBaseFix: number | null = null;
     for (const [f, votes] of tbVotes) if (votes >= 2 && (timeBaseFix === null || votes > (tbVotes.get(timeBaseFix) ?? 0))) timeBaseFix = f;
     return {
-      swings,
-      fps: o.capture?.measuredFps ?? (mediaGaps.length ? 1000 / (srcGap(mediaGaps) / slowMo) : 30),
-      coverage: expected ? Math.min(1, frames / expected) : 1,
+      swings: swings.map(({ window, analysis, pose, frameSize, clip }) => ({ window, analysis, pose, frameSize, clip })),
+      fps: o.capture?.measuredFps ?? (file ? file.fps * slowMo : mediaGaps.length ? 1000 / (srcGap(mediaGaps) / slowMo) : 30),
+      coverage: file ? 1 : expected ? Math.min(1, frames / expected) : 1,
       durationS,
       heardAudio: !!audio,
       truncated: durationS > MAX_VIDEO_SECONDS,
       timeBaseFix,
+      slowMo,
+      reader: file ? "file" : "playback",
       debug: {
         frames,
         maxSpeed: Math.round(maxSpeed * 10) / 10,
@@ -541,6 +594,7 @@ export async function analyzeVideo(o: VideoAnalysisOptions): Promise<VideoAnalys
       },
     };
   } finally {
+    file?.close();
     video.pause();
     video.removeAttribute("src");
     video.load();

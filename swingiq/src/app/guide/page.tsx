@@ -41,7 +41,7 @@ function CageDiagram() {
 const tips = [
   { h: "Feet in the picture", p: "Your shoes have to be in the frame, with a little room below them. Legs and feet are half the swing, and setup won't start on its own until they're in view." },
   { h: "Distance", p: "10–15 feet from you. Your whole body plus the bat at full extension should fit, with a little room at the top and bottom." },
-  { h: "Height", p: "Phone at about waist height, level, not tilted up or down. A cheap phone tripod or a clamp on the cage pole works." },
+  { h: "Height", p: "Phone at chest height, tipped slightly down so your shoes stay in the picture. Too low and level, and a flat swing looks like a straight line. A cheap phone tripod or a clamp on the cage pole works." },
   { h: "Side view (best start)", p: "Best for foot-down timing, stride, weight shift and back heel. Across the plate from you, facing your chest. A righty puts the phone on the first-base side of the plate; a lefty on the third-base side. If you're behind netting, that's fine. Put the lens close to the net so the mesh blurs out." },
   { h: "Light", p: "Bright is better. Fast hands blur in a dim cage. Don't point the phone at the sun or straight at a light." },
   { h: "Background", p: "Keep other people out of the frame if you can. Gapper follows one person, the most visible one." },
@@ -77,10 +77,10 @@ export default function GuidePage() {
       <ol className="mt-3 list-decimal space-y-2 pl-5 text-[15px] leading-relaxed text-chalk-2">
         <li><span className="text-chalk">Turn on Slo-mo</span> in the iPhone Camera app (swipe to SLO-MO). Settings › Camera › Record Slo-mo: 240 fps is best, 120 works.</li>
         <li><span className="text-chalk">Phone on a stand or fence</span>, not in your hand. The background has to stay still.</li>
-        <li><span className="text-chalk">Side view</span>: across the plate facing the hitter&apos;s chest, 10 to 15 feet away, about waist high, level.</li>
+        <li><span className="text-chalk">Side view</span>: across the plate facing the hitter&apos;s chest, 10 to 15 feet away, chest high, tipped slightly down.</li>
         <li><span className="text-chalk">Frame it wide enough</span> to see the pitch dropping in and 4 to 6 feet in front of the plate. The arc is Gapper&apos;s ruler.</li>
         <li><span className="text-chalk">Bright light.</span> Daylight is best. Dim light blurs the ball and the numbers get a wider ± range or none at all.</li>
-        <li><span className="text-chalk">One or a few swings per clip.</span> On the Record screen tap <span className="text-chalk">Upload a video</span> (the Record button opens a normal-speed camera) and pick the slo-mo speed you filmed at. If you pick wrong, Gapper notices and fixes it.</li>
+        <li><span className="text-chalk">One or a few swings per clip.</span> On the Record screen tap <span className="text-chalk">Upload a video</span> (the Record button opens a normal-speed camera). Gapper works out the slo-mo speed from the file, or asks if it can&apos;t tell.</li>
       </ol>
       <p className="mt-3 text-[14px] text-chalk-3">
         Every speed shows a ± range. If something&apos;s off (no pitch in the shot, too dark), you&apos;ll see why instead of a number.

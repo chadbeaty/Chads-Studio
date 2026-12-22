@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useState } from "react";
+import { HomeLink } from "./HomeLink";
 import { GapMark, LockupH, Wordmark } from "./Logo";
 import { Softball } from "./Softball";
 import { cloudEnabled } from "@/lib/supabase/client";
@@ -119,9 +120,9 @@ function TopBar({ path }: { path: string }) {
   const initial = (user?.email ?? "?").trim().charAt(0).toUpperCase();
   return (
     <header className="flex min-h-12 items-center justify-between gap-3 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] md:justify-end md:px-10 md:pt-6">
-      <Link href="/" className="md:hidden" aria-label="Gapper home">
+      <HomeLink className="flex min-h-11 items-center md:hidden" aria-label="Gapper home">
         <LockupH height={24} />
-      </Link>
+      </HomeLink>
       {cloudEnabled && !onAuthPage && user !== undefined && (
         <div className="flex items-center gap-3">
           {user ? (
@@ -137,12 +138,12 @@ function TopBar({ path }: { path: string }) {
             </Link>
           ) : (
             <>
-              <Link href="/sign-in" className="whitespace-nowrap text-[14px] font-bold text-chalk hover:text-optic">
+              <Link href="/sign-in" className="inline-flex min-h-11 items-center whitespace-nowrap text-[14px] font-bold text-chalk hover:text-optic">
                 Sign in
               </Link>
               <Link
                 href="/sign-up"
-                className="btn-label press inline-flex min-h-9 items-center whitespace-nowrap rounded-lg border border-line-2 px-3 text-[12px] text-chalk hover:border-clay/60 hover:bg-white/[0.03] min-[380px]:text-[13px]"
+                className="btn-label press inline-flex min-h-11 items-center whitespace-nowrap rounded-lg border border-line-2 px-3 text-[12px] text-chalk hover:border-clay/60 hover:bg-white/[0.03] min-[380px]:text-[13px]"
               >
                 Create account
               </Link>
@@ -160,6 +161,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const close = useCallback(() => setSheet(false), []);
   const { ready, player } = usePlayers();
   const immersive = path === "/live";
+  // A new hitter's form is the only thing to do on this screen: don't float the Record button over it.
+  const settingUp = path === "/record" && ready && !player;
   const active = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`) || (href === "/swings" && path === "/compare"));
 
   if (immersive) return <>{children}</>;
@@ -172,48 +175,50 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <main className="px-4 pt-3 md:px-10 md:pt-4">{children}</main>
 
       {/* Phone: a carbon bar under the thumb; the lime Record button in the middle is the one action. */}
-      <nav
-        aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.07] bg-[#0e0f11]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
-      >
-        <span className="alloy absolute inset-x-0 top-0 h-px opacity-25" aria-hidden="true" />
-        <ul className="mx-auto flex max-w-[34rem] items-end justify-between px-2">
-          {TABS.map((t) =>
-            t.href === "#new" ? (
-              <li key={t.href} className="-mt-5 flex flex-col items-center pb-2">
-                <button
-                  type="button"
-                  onClick={() => setSheet(true)}
-                  aria-haspopup="dialog"
-                  aria-label="Record a swing"
-                  className="grid h-[60px] w-[60px] place-items-center rounded-full bg-optic text-optic-ink shadow-[0_0_0_4px_#0e0f11,0_12px_30px_-8px_rgb(196_241_53/0.5)] transition active:scale-95"
-                >
-                  <RecordIcon />
-                </button>
-                <span className="mt-1 text-[11px] font-extrabold uppercase italic tracking-[0.06em] text-chalk">Record</span>
-              </li>
-            ) : (
-              <li key={t.href}>
-                <Link
-                  href={t.href}
-                  aria-current={active(t.href) ? "page" : undefined}
-                  className={`relative flex min-w-[3.3rem] flex-col items-center gap-1 px-1 pb-2.5 pt-3 text-[11px] min-[360px]:min-w-[3.9rem] min-[360px]:px-1.5 font-semibold transition ${active(t.href) ? "text-chalk" : "text-chalk-3 hover:text-chalk-2"}`}
-                >
-                  {active(t.href) && <span className="absolute top-0 h-[3px] w-7 rounded-b bg-optic" aria-hidden="true" />}
-                  <span className={active(t.href) ? "text-optic" : undefined}>{t.icon}</span>
-                  <span>{t.label}</span>
-                </Link>
-              </li>
-            ),
-          )}
-        </ul>
-      </nav>
+      {!settingUp && (
+        <nav
+          aria-label="Main"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.07] bg-[#0e0f11]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+        >
+          <span className="alloy absolute inset-x-0 top-0 h-px opacity-25" aria-hidden="true" />
+          <ul className="mx-auto flex max-w-[34rem] items-end justify-between px-2">
+            {TABS.map((t) =>
+              t.href === "#new" ? (
+                <li key={t.href} className="-mt-5 flex flex-col items-center pb-2">
+                  <button
+                    type="button"
+                    onClick={() => setSheet(true)}
+                    aria-haspopup="dialog"
+                    aria-label="Record a swing"
+                    className="grid h-[60px] w-[60px] place-items-center rounded-full bg-optic text-optic-ink shadow-[0_0_0_4px_#0e0f11,0_12px_30px_-8px_rgb(196_241_53/0.5)] transition active:scale-95"
+                  >
+                    <RecordIcon />
+                  </button>
+                  <span className="mt-1 text-[11px] font-extrabold uppercase italic tracking-[0.06em] text-chalk">Record</span>
+                </li>
+              ) : (
+                <li key={t.href}>
+                  <HomeLink
+                    href={t.href}
+                    aria-current={active(t.href) ? "page" : undefined}
+                    className={`relative flex min-w-[3.3rem] flex-col items-center gap-1 px-1 pb-2.5 pt-3 text-[11px] min-[360px]:min-w-[3.9rem] min-[360px]:px-1.5 font-semibold transition ${active(t.href) ? "text-chalk" : "text-chalk-3 hover:text-chalk-2"}`}
+                  >
+                    {active(t.href) && <span className="absolute top-0 h-[3px] w-7 rounded-b bg-optic" aria-hidden="true" />}
+                    <span className={active(t.href) ? "text-optic" : undefined}>{t.icon}</span>
+                    <span>{t.label}</span>
+                  </HomeLink>
+                </li>
+              ),
+            )}
+          </ul>
+        </nav>
+      )}
 
       {/* Desktop: a carbon rail with the lockup, the Record action, and the loop as labeled sections. */}
       <nav aria-label="Main" className="carbon fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-white/[0.06] px-4 py-7 md:flex">
-        <Link href="/" className="mb-2 px-2" aria-label="Gapper home">
+        <HomeLink className="mb-2 px-2" aria-label="Gapper home">
           <LockupH height={30} />
-        </Link>
+        </HomeLink>
         <span className="mb-8 px-2 text-[11px] font-extrabold uppercase italic tracking-[0.08em] text-optic">Built for slowpitch</span>
         <button type="button" onClick={() => setSheet(true)} aria-haspopup="dialog" className="btn-label press mb-8 flex items-center justify-center gap-2.5 rounded-lg bg-optic px-3 py-3 text-[14px] text-optic-ink hover:bg-optic-2">
           <RecordIcon size={18} />
@@ -222,7 +227,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <ul className="space-y-1">
           {[TABS[0], TABS[1], TABS[3], { href: "/bats", label: "Bat DNA", icon: <BatIcon /> }, TABS[4]].map((t) => (
             <li key={t.href}>
-              <Link
+              <HomeLink
                 href={t.href}
                 aria-current={active(t.href) ? "page" : undefined}
                 className={`press relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] ${active(t.href) ? "bg-white/[0.06] text-chalk" : "text-chalk-3 hover:bg-white/[0.03] hover:text-chalk-2"}`}
@@ -230,7 +235,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 {active(t.href) && <span className="absolute inset-y-2 left-0 w-[3px] rounded-r bg-optic" aria-hidden="true" />}
                 <span className={active(t.href) ? "text-optic" : undefined}>{t.icon}</span>
                 {t.label}
-              </Link>
+              </HomeLink>
             </li>
           ))}
         </ul>

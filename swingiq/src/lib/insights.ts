@@ -55,6 +55,14 @@ export function metricValues(swings: SwingRecord[], k: MetricKey): number[] {
     .map((m) => m!.value!);
 }
 
+/** Front-foot timing with its ± range, for swings that have it. */
+export function footDownReads(swings: SwingRecord[]) {
+  return swings
+    .map((s) => s.analysis.metrics.strideTiming)
+    .filter((m) => m && m.source !== "unavailable" && m.value !== null)
+    .map((m) => ({ value: m!.value!, plusMinus: m!.plusMinus }));
+}
+
 /** 0–100: 100 = every swing scored the same. */
 export function consistency(scores: number[]): number | null {
   const s = sd(scores);

@@ -177,7 +177,7 @@ export default function SwingDetail() {
         </button>
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <SourceBadge source={swing.source} />
+        <SourceBadge source={swing.source} coverage={swing.coverage} />
         {swing.source === "video" && swing.slowMo && swing.slowMo > 1 && <span className="text-[11px] text-chalk-3">slow motion corrected {swing.slowMo}×</span>}
         <span className="text-[11px] text-chalk-3">{swing.view === "side" ? "Side view" : swing.view === "behind" ? "Behind view" : "Front view"}</span>
         {player && swing.playerId !== player.id && <span className="text-xs text-chalk-3">Another hitter&apos;s swing</span>}
@@ -325,7 +325,7 @@ export default function SwingDetail() {
       </div>
       <p className="mt-4 text-xs text-chalk-3">
         Tracking {Math.round(a.quality.poseFps)} fps · camera {Math.round(a.quality.cameraFps)} fps · {a.quality.feetVisible ? "full body" : "feet not visible"} · contact from{" "}
-        {a.phases.contactSource === "audio" ? "sound" : "hand speed"}
+        {a.phases.contactSource === "audio" ? "sound" : a.phases.contactSource === "ball" ? "the ball" : "hand speed"}
       </p>
     </div>
   );

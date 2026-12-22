@@ -1,4 +1,5 @@
 import type { SwingPhases } from "@/engine/types";
+import { footDownVerdict } from "@/engine/gap";
 import { FOOT_DOWN_WINDOW } from "@/lib/insights";
 
 /**
@@ -7,7 +8,7 @@ import { FOOT_DOWN_WINDOW } from "@/lib/insights";
  * The view covers the last ~0.7 s, where the swing happens; anything earlier (a long load) is pinned to the left edge
  * with its time, so the important part never gets squeezed.
  */
-export function PhaseLine({ phases }: { phases: SwingPhases }) {
+export function PhaseLine({ phases, plusMinus }: { phases: SwingPhases; plusMinus?: number }) {
   const W = 340;
   const H = 128;
   const pad = { l: 16, r: 16 };
@@ -25,7 +26,8 @@ export function PhaseLine({ phases }: { phases: SwingPhases }) {
   const y = 66;
   const foot = phases.footPlant;
   const lead = foot !== null ? c - foot : null;
-  const onTime = lead !== null && lead >= FOOT_DOWN_WINDOW.lo && lead <= FOOT_DOWN_WINDOW.hi;
+  const call = lead !== null ? footDownVerdict(lead, plusMinus).verdict : null;
+  const good = call === "window" || call === "close";
 
   // Label placement: four lanes (two above, two below); each label takes the first lane with room.
   const lanes = [
@@ -62,7 +64,7 @@ export function PhaseLine({ phases }: { phases: SwingPhases }) {
         {phases.strideStart !== null && foot !== null && (
           <line x1={xr(phases.strideStart)} x2={xr(foot)} y1={y} y2={y} stroke="var(--color-chalk-2)" strokeWidth="3" strokeLinecap="round" />
         )}
-        <line x1={xr(foot ?? phases.launch)} x2={xr(c)} y1={y} y2={y} stroke={foot === null || onTime ? "var(--color-optic)" : "var(--color-amber)"} strokeWidth="3" strokeLinecap="round" />
+        <line x1={xr(foot ?? phases.launch)} x2={xr(c)} y1={y} y2={y} stroke={foot === null || good ? "var(--color-optic)" : "var(--color-amber)"} strokeWidth="3" strokeLinecap="round" />
         {placed.map((e) => {
           const isContact = e.key === "contact";
           const up = e.dy < 0;
@@ -93,9 +95,15 @@ export function PhaseLine({ phases }: { phases: SwingPhases }) {
           "Front foot landing wasn't visible. Keep your shoes in the picture to time it."
         ) : (
           <>
-            Front foot down <span className="num text-chalk">{(lead / 1000).toFixed(2)} s</span> before contact:{" "}
-            <span className={onTime ? "text-optic" : "text-amber"}>
-              {onTime ? "on time for slow pitch" : lead < FOOT_DOWN_WINDOW.lo ? "late, you're landing as you swing" : "early, you're waiting on the ball"}
+            Front foot down <span className="num text-chalk">{(lead / 1000).toFixed(2)}{plusMinus ? ` ± ${(plusMinus / 1000).toFixed(2)}` : ""} s</span> before contact:{" "}
+            <span className={call === "window" ? "text-optic" : call === "close" ? "text-chalk" : "text-amber"}>
+              {call === "window"
+                ? "on time for slow pitch"
+                : call === "close"
+                  ? `too close to call. On time, or a touch ${lead < (FOOT_DOWN_WINDOW.lo + FOOT_DOWN_WINDOW.hi) / 2 ? "late" : "early"}`
+                  : call === "quick"
+                    ? "late, you're landing as you swing"
+                    : "early, you're waiting on the ball"}
             </span>
             .
           </>

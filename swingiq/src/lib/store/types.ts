@@ -100,8 +100,10 @@ export type SwingRecord = {
   clipFrames: number;
   /** Bat used for this swing (from the session, changeable per swing). */
   batId?: string | null;
-  /** "live": measured in real time during a live session. "video": processed from a recorded or uploaded video, every frame. */
+  /** "live": measured in real time during a live session. "video": processed from a recorded or uploaded video. */
   source?: "live" | "video";
+  /** For processed videos: share of the video's frames that were tracked (0–1). */
+  coverage?: number;
   /** For processed videos: slow-motion factor the user set (1 = real speed). */
   slowMo?: number;
   /** Player marked this as their personal best / model swing. */

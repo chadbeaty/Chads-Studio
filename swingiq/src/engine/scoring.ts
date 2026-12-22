@@ -1,6 +1,14 @@
 import { clamp } from "./geometry";
 import type { CameraView, MetricKey, MetricValue, ScoreBreakdown, ScoreCategoryKey } from "./types";
 
+const ROUGH_READ = "Only a rough read on this clip, so it's shown as a hint and not scored. Slo-mo and good light sharpen it.";
+const ROUGH: Partial<Record<ScoreCategoryKey, string>> = {
+  rotation: "Only a rough read from here, so it's shown as a hint and not scored. Film from the front or behind to score it.",
+};
+
+/** Rough hints ("Low" in the app) are shown but never move the grade. */
+const MIN_SCORE_CONFIDENCE = 0.45;
+
 /** Maps x linearly from [x0,x1] onto [y0,y1], clamped. */
 function ramp(x: number, x0: number, x1: number, y0: number, y1: number) {
   const t = clamp((x - x0) / (x1 - x0), 0, 1);
@@ -28,7 +36,7 @@ export const CATEGORY_LABEL: Record<ScoreCategoryKey, string> = {
 const CATEGORY_GAP: Record<ScoreCategoryKey, string> = {
   balance: "Needs your head, hips and feet in view.",
   timing: "Needs your front foot in view to time foot-down against contact.",
-  rotation: "Needs your front leg in view; hip timing needs 60 fps or faster.",
+  rotation: "Needs your front leg in view, and the foot-down moment.",
   batPath: "Needs your hands and shoulders in view.",
   contact: "Contact position shows from the side view.",
   followThrough: "Needs the finish of the swing in the clip.",
@@ -37,7 +45,7 @@ const CATEGORY_GAP: Record<ScoreCategoryKey, string> = {
 /**
  * The Gapper Score: a 0–100 grade of mechanics, NOT a prediction of how hard the ball is hit.
  * Six categories, each built only from checks the footage actually supported. A check counts more when its
- * measurement is more trustworthy. A category with no measurable checks is shown as "not measured", never guessed.
+ * measurement is more trustworthy, and a low-confidence one doesn't count at all. A category with no measurable checks is shown as "not measured", never guessed.
  * Thresholds follow slow-pitch coaching (see docs/reports/Slow pitch lower body mechanics.md).
  */
 const COMPONENTS: Component[] = [
@@ -61,7 +69,11 @@ const COMPONENTS: Component[] = [
     category: "timing",
     weight: 1,
     // ms before contact. Skilled slow pitch ≈ 200 ms (Wu et al.); under ~100 the foot is still landing; long waits stall.
-    score: (v) => (v < 140 ? ramp(v, 40, 140, 35, 100) : v <= 380 ? 100 : ramp(v, 380, 650, 100, 55)),
+    // Only the part of the ± range that's clearly outside the window costs points.
+    score: (v, mv) => {
+      const pm = mv.plusMinus ?? 0;
+      return v < 140 ? ramp(v + pm, 40, 140, 35, 100) : v <= 380 ? 100 : ramp(v - pm, 380, 650, 100, 55);
+    },
   },
   {
     key: "stride",
@@ -74,14 +86,6 @@ const COMPONENTS: Component[] = [
   },
   // Rotation
   { key: "frontLeg", label: "Firm front side", metric: "frontLegBlock", category: "rotation", weight: 1, score: (v) => (v >= 0 ? 100 : ramp(v, -20, 0, 35, 100)) },
-  {
-    key: "hipsFirst",
-    label: "Hips start first",
-    metric: "hipLead",
-    category: "rotation",
-    weight: 0.6,
-    score: (v) => (v >= 20 ? 100 : v >= -20 ? 75 : ramp(v, -100, -20, 35, 75)),
-  },
   {
     key: "backHeel",
     label: "Back foot turns over",
@@ -120,6 +124,7 @@ const COMPONENTS: Component[] = [
 export function scoreSwing(m: Partial<Record<MetricKey, MetricValue>>, view: CameraView): ScoreBreakdown {
   void view;
   const parts: ScoreBreakdown["components"] = [];
+  const rough = new Set<ScoreCategoryKey>();
   const byCat: Record<ScoreCategoryKey, { sum: number; w: number; inputs: string[] }> = {
     balance: { sum: 0, w: 0, inputs: [] },
     timing: { sum: 0, w: 0, inputs: [] },
@@ -131,6 +136,10 @@ export function scoreSwing(m: Partial<Record<MetricKey, MetricValue>>, view: Cam
   for (const c of COMPONENTS) {
     const mv = m[c.metric];
     if (!mv || mv.source === "unavailable" || mv.value === null) continue;
+    if (mv.confidence < MIN_SCORE_CONFIDENCE) {
+      rough.add(c.category);
+      continue;
+    }
     const s = c.score(mv.value, mv);
     if (!Number.isFinite(s)) continue;
     const w = c.weight * (0.4 + 0.6 * mv.confidence);
@@ -144,7 +153,7 @@ export function scoreSwing(m: Partial<Record<MetricKey, MetricValue>>, view: Cam
     const b = byCat[k];
     return b.w > 0
       ? { key: k, label: CATEGORY_LABEL[k], score: Math.round(b.sum / b.w), inputs: b.inputs }
-      : { key: k, label: CATEGORY_LABEL[k], score: null, inputs: [], reason: CATEGORY_GAP[k] };
+      : { key: k, label: CATEGORY_LABEL[k], score: null, inputs: [], reason: rough.has(k) ? ROUGH[k] ?? ROUGH_READ : CATEGORY_GAP[k] };
   });
   const scored = categories.filter((c) => c.score !== null);
   // At least two categories and three checks, or the "score" would really be one measurement.
