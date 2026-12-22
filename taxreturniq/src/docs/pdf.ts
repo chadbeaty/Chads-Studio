@@ -6,7 +6,10 @@ export async function pdfTokens(doc: PDFDocumentProxy, maxPages = 40): Promise<{
   const tokens: Token[] = [], blank: number[] = [];
   let formFields = false;
   for (let p = 1; p <= Math.min(doc.numPages, maxPages); p++) {
-    const page = await doc.getPage(p), top = page.view[3], left = page.view[0], before = tokens.length;
+    const page = await doc.getPage(p);
+    // Sideways pages are read as pictures, which come out the right way up.
+    if (page.rotate % 360) { blank.push(p); continue; }
+    const top = page.view[3], left = page.view[0], before = tokens.length;
     for (const it of (await page.getTextContent()).items) {
       if (!("str" in it) || !it.str.trim()) continue;
       const h = Math.abs(it.transform[3]) || it.height || 8, per = it.width / Math.max(1, it.str.length);

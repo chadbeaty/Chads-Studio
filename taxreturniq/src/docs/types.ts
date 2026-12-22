@@ -48,6 +48,11 @@ export interface TaxDoc {
   problems: string[];
   how: "pdf-text" | "form-fields" | "photo" | "typed";
   addedAt: string;
+  /** The person said whose form this is. */
+  ownerKnown?: boolean;
+  /** Size of each page in the same units as the field positions, and how far a photo was turned. */
+  sizes?: Record<number, [number, number]>;
+  turn?: 0 | 90 | 180 | 270;
 }
 export const SURE = 0.85;
 

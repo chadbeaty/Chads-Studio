@@ -43,7 +43,7 @@ describe("from papers and answers to a return", () => {
     expect(assemble(ctx({ ...a, paid: "none" })).input.itemized.medical).toBe(0);
   });
   it("a parent with a child gets head of household and the child credits", () => {
-    const c = ctx({ deps: "k", "dep.k.first": "Riley", "dep.k.last": "Sample", "dep.k.relation": "child", "dep.k.born": "2018-06-01", "dep.k.months": "12", "dep.k.ssnValid": "yes", "dep.k.facts": "none", paidHome: "yes" });
+    const c = ctx({ deps: "k", "dep.k.first": "Riley", "dep.k.last": "Sample", "dep.k.relation": "child", "dep.k.born": "2018-06-01", "dep.k.months": "12", "dep.k.ssnValid": "yes", "dep.k.facts": "none", paidHome: "yes", saverWithdrawals: "0" });
     expect(nextGroup(c)).toBeUndefined();
     const o = run(c);
     expect(o.best.input.status).toBe("hoh");

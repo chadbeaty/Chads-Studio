@@ -114,9 +114,11 @@ export function todos(c: Ctx): Todo[] {
   const open = c.docs.filter((d) => d.status === "check");
   if (!c.docs.some((d) => d.status !== "set-aside")) out.push({ id: "add", title: "Add your W-2", detail: "Take a photo or choose the PDF. It takes about a minute.", href: "/app/documents" });
   for (const d of open) out.push({ id: "doc-" + d.id, title: `Check your ${KINDS[d.kind].name}`, detail: checkReason(d), href: `/app/documents/check?id=${d.id}` });
+  if (married(c)) for (const d of used(c)) if (!d.ownerKnown && OWNED.has(d.kind)) out.push({ id: "who-" + d.id, title: `Whose ${KINDS[d.kind].name} is this?`, detail: `${d.fields.employer?.value || d.fields.payer?.value || d.fileName}. It matters for a joint return.`, href: `/app/documents/check?id=${d.id}` });
   for (const g of visible(c)) if (!done(g, c)) out.push({ id: "q-" + g.id, title: g.title, detail: g.why, href: `/app/questions?g=${g.id}` });
   return out;
 }
+export const OWNED = new Set<TaxDoc["kind"]>(["w2", "1099-int", "1099-div", "1099-b", "1099-r", "ssa-1099", "1099-g", "1099-misc", "w-2g", "1099-sa", "5498"]);
 export const unsure = (d: TaxDoc) => Object.values(d.fields).filter((f) => f.by === "read" && f.confidence < SURE).length;
 const checkReason = (d: TaxDoc) => { const n = unsure(d); return d.kind === "unknown" ? "Tell us what this paper is." : n ? `${n} ${n === 1 ? "number needs" : "numbers need"} a closer look.` : "Everything read clearly. Look it over and confirm."; };
 
@@ -142,3 +144,12 @@ export function seed(d: TaxDoc, a: Answers): Answers {
   return {};
 }
 export { invalid, type Group };
+
+/** Where the return stands. "Ready" still means the person has to read it: nothing here is a filed return. */
+export function stageOf(c: Ctx, flags: Array<{ level: string }>, finalizedAt?: string): Stage {
+  const left = todos(c);
+  if (!used(c).length) return "incomplete";
+  if (left.length) return "needs-info";
+  if (flags.some((f) => f.level === "block")) return "needs-review";
+  return finalizedAt ? "finalized" : "ready";
+}

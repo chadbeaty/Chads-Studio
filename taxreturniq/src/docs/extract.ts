@@ -142,7 +142,7 @@ export function readForm(kind: DocKind, tokens: Token[]): Read {
       put(spec.key, vote(eins, (s) => s));
     } else if (spec.type === "yes") {
       const ticked = mine.map((h) => valueFor(h, lines, all, (t) => /^([xX✓✔☒☑]|yes|on)$/.test(t.text))).filter((x) => !!x);
-      if (ticked.length) put(spec.key, { ...vote(ticked, () => "yes")!, confidence: 0.75 });
+      if (ticked.length) put(spec.key, { ...vote(ticked, () => "yes")!, confidence: ticked[0].token.conf === 1 ? 0.9 : 0.7 });
     } else if (spec.type === "text") put(spec.key, nameBelow(mine, lines));
     else if (spec.key === "codes") put(spec.key, vote(mine.map((h) => valueFor(h, lines, all, (t) => /^([1-9A-Z]|[1-9][A-Z]|[A-Z][1-9])$/.test(t.text))).filter((x) => !!x), (s) => s));
   }
@@ -155,6 +155,10 @@ export function readForm(kind: DocKind, tokens: Token[]): Read {
 const tokenAt = (tokens: Token[], f: Field) => tokens.find((t) => t.page === f.page && t.x === f.at!.x && t.y === f.at!.y)?.text ?? f.value;
 
 function yearOn(text: string, kind: DocKind): number | undefined {
+  // "Rev. January 2024" is when the form was designed, not the year it covers.
+  text = text.replace(/rev\.? *[a-z]* *20\d\d/gi, "").replace(/©? *20\d\d +(adp|intuit|paychex)/gi, "");
+  const said = text.match(/(?:calendar|tax) year *(20[12]\d)/i);
+  if (said) return Number(said[1]);
   const years = [...text.matchAll(/\b(20[12]\d)\b/g)].map((m) => Number(m[1]));
   if (!years.length) return undefined;
   if (kind === "childcare" || kind === "charity" || kind === "property-tax" || kind === "estimated") return undefined;

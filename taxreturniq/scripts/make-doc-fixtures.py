@@ -45,15 +45,19 @@ def payroll(path, jobs):
             box(0, 98, "b  Employer's FED ID number", j[1]); box(130, 98, "a  Employee's SSA number", "XXX-XX-0001")
             box(0, 120, "7  Social security tips"); box(130, 120, "8  Allocated tips")
             box(0, 142, "10 Dependent care benefits", j[8]); box(130, 142, "11 Nonqualified plans"); box(0, 164, "14 Other", ""); box(130, 164, "12a See instructions for box 12", "")
-            c.setFont("Courier", 8); c.drawString(ox + 134, oy - 182, "W"); c.drawRightString(ox + 256, oy - 182, "1500.00")
-            c.drawString(ox + 4, oy - 182, "OT PREM"); c.drawRightString(ox + 126, oy - 182, "2210.40")
+            c.setFont("Courier", 8); c.drawString(ox + 134, oy - 182, j[10]); c.drawRightString(ox + 256, oy - 182, j[11])
+            c.drawString(ox + 4, oy - 182, "OT PREM"); c.drawRightString(ox + 126, oy - 182, j[12])
             box(0, 186, "15 State/Employer's state ID no.", "OH 00-000"); box(130, 186, "16 State wages, tips, etc.", j[2]); box(0, 208, "17 State income tax", j[9]); box(130, 208, "18 Local wages, tips, etc."); box(0, 230, "19 Local income tax", "210.00"); box(130, 230, "20 Locality name")
             c.setFont("Helvetica", 6); c.drawString(ox + 2, oy - 266, "e/f Employee's name, address and ZIP code"); c.setFont("Courier", 8); c.drawString(ox + 6, oy - 278, "DANA Q SAMPLE"); c.drawString(ox + 6, oy - 288, "12 PLACEHOLDER LANE"); c.drawString(ox + 6, oy - 298, "ANYTOWN OH 45000")
         c.showPage()
     c.save()
-A = ("ACME PAYROLL WIDGETS LLC", "00-1111111", "63,118.92", "6,204.11", "66,118.92", "4,099.37", "66,118.92", "958.72", "2,000.00", "1,911.05")
-B = ("SECOND SHIFT BAKERY INC", "00-2222222", "12,400.00", "610.00", "12,400.00", "768.80", "12,400.00", "179.80", "", "240.00")
+A = ("ACME PAYROLL WIDGETS LLC", "00-1111111", "63,118.92", "6,204.11", "66,118.92", "4,099.37", "66,118.92", "958.72", "2,000.00", "1,911.05", "W", "1500.00", "2210.40")
+B = ("SECOND SHIFT BAKERY INC", "00-2222222", "12,400.00", "610.00", "12,400.00", "768.80", "12,400.00", "179.80", "", "240.00", "W", "1500.00", "2210.40")
 payroll(f"{out}/w2-payroll-4up.pdf", [A]); payroll(f"{out}/w2-two-jobs.pdf", [A, B])
+
+# The made-up W-2 people can try the app with.
+os.makedirs("public/sample", exist_ok=True)
+payroll("public/sample/w2.pdf", [("SAMPLE MACHINE WORKS", "00-3456789", "44,218.92", "2,604.11", "46,218.92", "2,865.57", "46,218.92", "670.17", "", "1,311.05", "D", "2000.00", "1860.00")])
 
 # A brokerage statement: several forms in one file, values on the same line as labels.
 c = canvas.Canvas(f"{out}/brokerage.pdf", pagesize=(612, 792))
