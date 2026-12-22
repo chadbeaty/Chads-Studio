@@ -172,6 +172,17 @@ export function smoothSeries(xs: number[], radius: number): number[] {
   });
 }
 
+/**
+ * Three-frame average that only uses frames close enough in time (ms). Three frames at 15 fps span a fifth of a second,
+ * long enough to flatten a stride or a swing until it looks like nothing moved.
+ */
+export function smoothNear(ts: number[], xs: number[], withinMs = 50): number[] {
+  return xs.map((_, i) => {
+    const near = [i - 1, i, i + 1].filter((j) => j >= 0 && j < xs.length && Math.abs(ts[j] - ts[i]) <= withinMs && !Number.isNaN(xs[j]));
+    return near.length ? near.reduce((a, j) => a + xs[j], 0) / near.length : NaN;
+  });
+}
+
 export function frameHasBody(f: PoseFrame, minVis = 0.5): f is PoseFrame & { lm: Landmark[] } {
   return !!f.lm && vis(f.lm, KEY_JOINTS) >= minVis;
 }

@@ -181,9 +181,10 @@ export function analyzeSwing(frames: PoseFrame[], win: SwingWindow, ctx: Analyze
 
   // ---------- Phases ----------
   const launch = win.launch;
-  // Peak hand speed between launch and the end of the fast part.
+  // Peak hand speed, no later than the detector's own peak (which reads a little late). With frames missing, the hands
+  // whipping round in the follow-through can look faster than the swing did.
   let iPeak = iLaunch0;
-  for (let i = iLaunch0; i < rows.length && rows[i].t <= win.end + 50; i++) if (speed[i] > speed[iPeak]) iPeak = i;
+  for (let i = iLaunch0; i < rows.length && rows[i].t <= win.peak + 50; i++) if (speed[i] > speed[iPeak]) iPeak = i;
   // Contact sits right around peak hand speed; a sound far from that moment isn't this swing's contact.
   const audioOk = ctx.audioContactT !== null && ctx.audioContactT >= launch + 50 && ctx.audioContactT <= win.peak + 150;
   const ballOk = !audioOk && ctx.ballContactT != null && ctx.ballContactT >= launch + 50 && ctx.ballContactT <= win.peak + 150;

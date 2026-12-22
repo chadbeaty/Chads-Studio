@@ -90,6 +90,10 @@ type Sample = { t: number; p: P2; hip: P2; speed: number; scale: number; legs: n
 const LEGS_VISIBLE = 0.7;
 const LEG_JOINTS = [L.leftKnee, L.rightKnee, L.leftAnkle, L.rightAnkle] as const;
 
+/** Hand speed is read over this many frames, or this long, whichever is shorter. */
+const SPEED_FRAMES = 3;
+const SPEED_WINDOW_MS = 105; // three frames at 30 fps, with a little timer slack
+
 export class SwingDetector {
   private cfg: DetectorConfig;
   private samples: Sample[] = [];
@@ -149,16 +153,7 @@ export class SwingDetector {
     const p = hands(lm, this.geom);
     const hip = hipCenter(lm, this.geom);
 
-    // Light smoothing of the grip position (3-sample average) before differentiating.
-    const prev = this.samples.slice(-2);
-    const ps = prev.length === 2 ? { x: (prev[0].p.x + prev[1].p.x + p.x) / 3, y: (prev[0].p.y + prev[1].p.y + p.y) / 3 } : p;
-    const last = this.samples[this.samples.length - 1];
-    let speed = 0;
-    if (last) {
-      const lastSmoothed = this.smoothedAt(this.samples.length - 1);
-      const dt = (t - last.t) / 1000;
-      if (dt > 0) speed = dist(ps, lastSmoothed) / scale / dt;
-    }
+    const speed = this.handSpeed(t, p) / scale;
     const ankleY = (px(lm[L.leftAnkle], this.geom).y + px(lm[L.rightAnkle], this.geom).y) / 2;
     const legs = vis(lm, LEG_JOINTS) >= LEGS_VISIBLE ? (ankleY - hip.y) / scale : null;
     this.samples.push({ t, p, hip, speed, scale, legs });
@@ -169,12 +164,18 @@ export class SwingDetector {
     return this.step(t, speed);
   }
 
-  private smoothedAt(i: number): P2 {
-    const a = this.samples[Math.max(0, i - 2)];
-    const b = this.samples[Math.max(0, i - 1)];
-    const c = this.samples[i];
-    if (i < 2) return c.p;
-    return { x: (a.p.x + b.p.x + c.p.x) / 3, y: (a.p.y + b.p.y + c.p.y) / 3 };
+  /**
+   * Grip speed (px/s) over the last three frames, but never over more than a tenth of a second. A swing's fast part
+   * lasts about that long: averaged over three slow frames (15 fps is a fifth of a second) a real swing reads as too
+   * slow, and the follow-through gets caught in its place.
+   */
+  private handSpeed(t: number, p: P2): number {
+    let i = this.samples.length - 1;
+    if (i < 0) return 0;
+    const first = Math.max(0, this.samples.length - SPEED_FRAMES);
+    while (i > first && t - this.samples[i - 1].t <= SPEED_WINDOW_MS) i--;
+    const back = this.samples[i];
+    return t > back.t ? (dist(p, back.p) * 1000) / (t - back.t) : 0;
   }
 
   private step(t: number, speed: number): DetectorTick {

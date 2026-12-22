@@ -1,4 +1,4 @@
-import { L, clamp, dist, median, sides, smoothSeries, type P2 } from "./geometry";
+import { L, clamp, dist, median, sides, smoothNear, smoothSeries, type P2 } from "./geometry";
 import type { CameraView, FrameGeometry, Handedness, Landmark, PoseFrame } from "./types";
 
 /**
@@ -121,7 +121,9 @@ function lastDrop(ts: number[], up: number[], from: number, end: number): { t: n
   };
   const half = cross(i, (peak + up[iLow]) / 2);
   // Where the foot rests: the usual level just after the fall, not its single lowest frame.
-  const rest = median(up.filter((_, k) => k <= end && ts[k] > half && ts[k] <= half + 90));
+  // With frames missing there may be none that soon, so take the next one.
+  const after = up.filter((_, k) => k <= end && ts[k] > half && ts[k] <= half + 90);
+  const rest = after.length ? median(after) : up[Math.min(ts.findIndex((x) => x > half), iLow)];
   const t = cross(i, rest + DOWN_AT * (peak - rest));
   return { t, spread: Math.abs(t - half) };
 }
@@ -214,8 +216,8 @@ export function analyzeLowerBody(
     if (h.v >= 0.5) return { x: ((h.x + a.x) / 2) * g.width, y: ((h.y + a.y) / 2) * g.height };
     return { x: a.x * g.width, y: a.y * g.height };
   });
-  const fx = smoothSeries(footRaw.map((p) => p.x), 1);
-  const fy = smoothSeries(footRaw.map((p) => p.y), 1);
+  const fx = smoothNear(ts, footRaw.map((p) => p.x));
+  const fy = smoothNear(ts, footRaw.map((p) => p.y));
 
   // How high the front heel is above another point of the feet. Smoothed only when frames are close together: at 30 fps
   // three frames are a tenth of a second.
@@ -244,26 +246,36 @@ export function analyzeLowerBody(
     const dt = (t - ts[i - 1]) / 1000;
     return dt > 0 ? Math.hypot(fx[i] - fx[i - 1], fy[i] - fy[i - 1]) / legLen / dt : 0;
   });
-  const sp = smoothSeries(speed, 1);
+  const sp = smoothNear(ts, speed);
   const lift = fy.map((y) => (groundY - y) / legLen);
 
   // Movement episodes of the front foot up to shortly after launch.
+  const heelOverToe = over((f) => f.lm[leadToe]);
   const episodes: FootEpisode[] = [];
-  let cur: { s: number; e: number } | null = null;
   const limit = ctx.launch + 250;
-  for (let i = 0; i < ts.length && ts[i] <= limit; i++) {
-    // From behind or in front, a foot landing nearer or farther from the lens also moves up or down in the picture,
-    // so height above the stance line only counts in side view. Speed works in every view.
-    const moving = sp[i] > V_MOVE || (view === "side" && lift[i] > LIFT_MOVE);
-    if (moving) {
-      if (!cur) cur = { s: i, e: i };
-      else cur.e = i;
-    } else if (cur && i - cur.e > 1) {
-      pushEpisode(cur.s, cur.e);
-      cur = null;
+  const findEpisodes = (moving: (i: number) => boolean) => {
+    episodes.length = 0;
+    let cur: { s: number; e: number } | null = null;
+    for (let i = 0; i < ts.length && ts[i] <= limit; i++) {
+      if (moving(i)) {
+        if (!cur) cur = { s: i, e: i };
+        else cur.e = i;
+      } else if (cur && i - cur.e > 1) {
+        pushEpisode(cur.s, cur.e);
+        cur = null;
+      }
     }
+    if (cur) pushEpisode(cur.s, cur.e);
+  };
+  // From behind or in front, a foot landing nearer or farther from the lens also moves up or down in the picture,
+  // so height above the stance line only counts in side view. Speed works in every view.
+  const fast = (i: number) => sp[i] > V_MOVE || (view === "side" && lift[i] > LIFT_MOVE);
+  findEpisodes(fast);
+  if (!episodes.some((e) => e.start < ctx.launch)) {
+    // Slow, uneven tracking can hide how fast the foot moved, but not that its heel came up off the ground.
+    const heelRest = median(stanceIdx.map((i) => heelOverToe[i]));
+    findEpisodes((i) => fast(i) || heelOverToe[i] - heelRest > MIN_DROP);
   }
-  if (cur) pushEpisode(cur.s, cur.e);
 
   function pushEpisode(si: number, ei: number) {
     let maxLift = 0;
@@ -296,7 +308,7 @@ export function analyzeLowerBody(
     strideStart = last.start;
     footPlant = findFootPlant({
       ts,
-      heelOverToe: over((f) => f.lm[leadToe]),
+      heelOverToe,
       heelOverBackToe: over((f) => f.lm[rearToe]),
       speed: sp,
       from: nearest(ts, last.start),
