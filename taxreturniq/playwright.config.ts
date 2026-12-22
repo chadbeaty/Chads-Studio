@@ -11,7 +11,7 @@ export default defineConfig({
   reporter: [["list"]],
   use: {
     actionTimeout: 10_000,
-    baseURL: `http://localhost:${port}`,
+    baseURL: process.env.LIVE_URL ?? `http://localhost:${port}`,
     // Cloud sessions ship one pre-installed Chromium; point at it when asked (CI installs its own).
     launchOptions: process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {},
   },
@@ -19,5 +19,5 @@ export default defineConfig({
     { name: "iphone", use: { ...devices["iPhone 13"], browserName: "chromium" } },
     { name: "desktop", use: { ...devices["Desktop Chrome"] }, testMatch: /pages\.spec\.ts/ },
   ],
-  webServer: { command: `npx next start -p ${port}`, url: `http://localhost:${port}`, reuseExistingServer: true, timeout: 120_000 },
+  webServer: process.env.LIVE_URL ? undefined : { command: `npx next start -p ${port}`, url: `http://localhost:${port}`, reuseExistingServer: true, timeout: 120_000 },
 });

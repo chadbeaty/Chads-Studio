@@ -114,6 +114,7 @@ Every site must look one-of-a-kind. Nobody should be able to tell an AI built it
 - Owner's rules: no AI in any math; every number traceable to a paper, answer or rule; rules versioned per tax year with an IRS source and tests, never another year's numbers; doubtful readings must be confirmed by the person; savings compare whole returns and are never added up; unsupported situations go to a professional; never call it filed, verified, IRS-approved or connected to TaxSlayer; no e-filing; no charging; fixed costs under $50/month. Never put a real tax paper in this public repo; test people are invented with 900-series SSNs.
 - 2025 returns only. Add 2026 after its final IRS instructions and tables are out (`docs/TAX_ENGINE.md` › Adding a year).
 - Everything stays in the browser, encrypted (`src/vault`); no accounts, database, keys or analytics. The CSP in `src/proxy.ts` blocks all other sites, and a browser test guards it. Cloud accounts wait on the owner (no free Supabase slot) and a legal review (IRC 7216, FTC Safeguards).
+- Hosted on Vercel, team "AI Toolbox", project `taxreturniq` (root directory `taxreturniq`, no login wall, no env vars), created 2026-12-22: https://taxreturniq.vercel.app. The first production deploy was made by hand from the working branch; once on `main`, pushes to `main` deploy.
 - CI `.github/workflows/taxreturniq-ci.yml`. Local browser tests: `npm run build && PW_CHROMIUM=/opt/pw-browsers/chromium npm run test:e2e`.
 
 ## Thrive (`thrive/`)
