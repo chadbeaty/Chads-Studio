@@ -1,0 +1,29 @@
+name: TaxReturn IQ CI
+on:
+  push:
+    paths: ["taxreturniq/**", ".github/workflows/taxreturniq-ci.yml"]
+  pull_request:
+    paths: ["taxreturniq/**", ".github/workflows/taxreturniq-ci.yml"]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: taxreturniq
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: taxreturniq/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e

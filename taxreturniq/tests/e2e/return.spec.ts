@@ -136,3 +136,42 @@ test("a backup opens after everything is erased", async ({ page }) => {
   await page.getByLabel("Passphrase").fill(PASS); await page.getByRole("button", { name: "Unlock" }).click();
   await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
 });
+
+test("every question screen opens and fits a phone", async ({ page }) => {
+  await page.goto("/app");
+  await page.getByRole("button", { name: "Try it with a made-up W-2" }).click();
+  await expect(page.getByRole("heading", { name: "Check your W-2" })).toBeVisible();
+  await page.getByTestId("next").click(); await page.getByRole("button", { name: "These numbers are right" }).click();
+  // Type in a few papers so their questions show up.
+  for (const [name, box, code] of [["1099-R", "Box 1 Gross distribution", "1"], ["1099-G", "Box 2 State or local tax refund", ""], ["1099-B", "Box 1d Short-term, cost reported to IRS: proceeds", ""]]) {
+    await page.getByRole("link", { name: "Papers", exact: true }).click();
+    await page.getByText("Type one in instead").click();
+    await page.getByLabel("Kind of form").selectOption({ label: await page.locator("option", { hasText: name + ":" }).first().innerText() });
+    await page.getByRole("button", { name: "Start", exact: true }).click();
+    await page.getByLabel(box, { exact: true }).fill("1000");
+    if (code) { await page.getByLabel("Box 2a Taxable amount", { exact: true }).fill("1000"); await page.getByLabel(/Distribution code/).fill(code); await page.getByLabel(/IRA\/SEP/).check(); }
+    if (name === "1099-G") await page.getByLabel("Box 1 Unemployment", { exact: true }).fill("0");
+    await page.getByRole("button", { name: "These numbers are right" }).click();
+  }
+  await page.getByRole("link", { name: /spend money on/ }).click();
+  for (const b of await page.getByRole("checkbox").all()) await b.check();
+  await next(page);
+  await page.getByRole("link", { name: "Anything else going on?" }).click();
+  await page.getByLabel(/Gambling wins, jury pay/).check(); await page.getByLabel(/freelance/).check(); await next(page);
+  const seen = new Set<string>();
+  for (let i = 0; i < 30; i++) {
+    await page.getByRole("link", { name: "Return", exact: true }).click();
+    await heading(page, /2025 return$/);
+    const links = page.locator('a[href*="/app/questions?g="]'), hrefs = await links.evaluateAll((a) => a.map((x) => x.getAttribute("href")!)), href = hrefs.find((h) => !seen.has(h));
+    if (!href) break;
+    seen.add(href);
+    await page.locator(`a[href="${href}"]`).click();
+    await expect(page.locator("main h1")).toBeVisible();
+    const add = page.getByRole("button", { name: /^Add a/ });
+    if (await add.count()) await add.click();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), href).toBeLessThanOrEqual(0);
+  }
+  expect(seen.size).toBeGreaterThan(14);
+  await page.getByRole("link", { name: "Return", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "This one needs a professional" })).toBeVisible();
+});

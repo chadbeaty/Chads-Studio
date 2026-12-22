@@ -187,7 +187,7 @@ export const GROUPS: Group[] = [
     fields: () => [{ key: "saverWithdrawals", label: "Taken out of a 401(k), IRA or similar from 2023 until you file", type: "money", help: "Not counting rollovers. Enter 0 if none." }],
   },
   {
-    id: "retire", title: "Your retirement money", why: "Rollovers and gifts to charity from an IRA usually aren’t taxed.", rule: "retirement-income", show: (c) => used(c, "1099-r").length > 0,
+    id: "retire", title: "Your retirement money", why: "Rollovers and gifts to charity from an IRA usually aren’t taxed.", rule: "retirement-early", show: (c) => used(c, "1099-r").length > 0,
     fields: (c) => used(c, "1099-r").flatMap((d): Q[] => {
       const p = `r.${d.id}.`, code = d.fields.codes?.value ?? "", ira = d.fields.ira?.value === "yes";
       return [

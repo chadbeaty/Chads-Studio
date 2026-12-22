@@ -10,6 +10,7 @@ export default defineConfig({
   timeout: 60_000,
   reporter: [["list"]],
   use: {
+    actionTimeout: 10_000,
     baseURL: `http://localhost:${port}`,
     // Cloud sessions ship one pre-installed Chromium; point at it when asked (CI installs its own).
     launchOptions: process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {},

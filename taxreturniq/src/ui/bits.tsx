@@ -58,7 +58,7 @@ export function Paper({ doc, page, spot }: { doc: TaxDoc; page: number; spot?: {
     return () => { off = true; };
   }, [doc.fileId, doc.fileName, doc.turn, page]);
   const size = doc.sizes?.[page], at = spot && size ? { left: `${(spot.x / size[0]) * 100 - 0.6}%`, top: `${(spot.y / size[1]) * 100 - 0.5}%`, width: `${(spot.w / size[0]) * 100 + 1.2}%`, height: `${(spot.h / size[1]) * 100 + 1}%` } : null;
-  useEffect(() => { const b = box.current; if (b && spot && size) b.scrollTo({ top: (spot.y / size[1]) * b.scrollHeight - b.clientHeight / 2, behavior: "smooth" }); }, [spot, size, state]);
+  useEffect(() => { const b = box.current; if (b && spot && size) b.scrollTo({ top: (spot.y / size[1]) * b.scrollHeight - b.clientHeight / 2, left: ((spot.x + spot.w / 2) / size[0]) * b.scrollWidth - b.clientWidth / 2, behavior: "smooth" }); }, [spot, size, state]);
   if (!doc.fileId) return null;
   return <div className="sheet" ref={box}>{state === "wait" && <p className="p-6 soft">Opening your paper…</p>}{state === "none" && <p className="p-6 soft">We can’t show this file.</p>}<div className="in"><div ref={host} />{at && state === "ok" && <div className="spot" style={at} />}</div></div>;
 }

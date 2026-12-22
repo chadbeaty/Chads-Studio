@@ -97,7 +97,8 @@ export async function readFile(file: Blob, tell: (s: string) => void): Promise<F
   try {
     const { tokens, formFields, blank } = await pdfTokens(doc), sizes: FileRead["sizes"] = {};
     for (let p = 1; p <= Math.min(doc.numPages, 40); p++) { const v = (await doc.getPage(p)).getViewport({ scale: 1 }); sizes[p] = [v.width, v.height]; }
-    if (blank.length && blank.length === Object.keys(sizes).length) {
+    const typed = readAll(tokens);
+    if (blank.length && !typed.length) {
       const reads: Read[] = [];
       for (const p of blank.slice(0, 10)) {
         tell(`Reading page ${p}`);
@@ -108,6 +109,6 @@ export async function readFile(file: Blob, tell: (s: string) => void): Promise<F
       }
       return { reads, how: "photo", sizes, turn: 0 };
     }
-    return { reads: readAll(tokens), how: formFields ? "form-fields" : "pdf-text", sizes, turn: 0 };
+    return { reads: typed, how: formFields ? "form-fields" : "pdf-text", sizes, turn: 0 };
   } finally { await doc.loadingTask.destroy(); }
 }

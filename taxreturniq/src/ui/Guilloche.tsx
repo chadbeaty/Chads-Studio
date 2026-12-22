@@ -8,8 +8,8 @@ export const WAVES = Array.from({ length: 22 }, (_, n) => wave(12 + n * 11, n, 6
 export function Guilloche({ className = "" }: { className?: string }) {
   return <svg className={className} viewBox="0 0 640 260" preserveAspectRatio="none" aria-hidden="true"><path d={WAVES} fill="none" stroke="currentColor" strokeWidth=".7" vectorEffect="non-scaling-stroke" /></svg>;
 }
-const petals = Array.from({ length: 24 }, (_, i) => i * 7.5);
+const petals = Array.from({ length: 9 }, (_, i) => i * 20);
 /** An engraved rosette, like the ones in the corners of old certificates. */
 export function Rosette({ className = "" }: { className?: string }) {
-  return <svg className={className} viewBox="-50 -50 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" strokeWidth=".55">{petals.map((a) => <ellipse key={a} rx="46" ry="17" transform={`rotate(${a})`} />)}</g></svg>;
+  return <svg className={className} viewBox="-50 -50 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" strokeWidth="2.2">{petals.map((a) => <ellipse key={a} rx="46" ry="15" transform={`rotate(${a})`} />)}</g></svg>;
 }
