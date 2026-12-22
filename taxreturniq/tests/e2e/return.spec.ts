@@ -84,7 +84,8 @@ test("a W-2 PDF becomes a finished return", async ({ page }) => {
   await page.reload();
   await page.getByLabel("Passphrase").fill("wrong wrong wrong"); await page.getByRole("button", { name: "Unlock" }).click();
   await expect(page.getByText("doesn’t open it")).toBeVisible();
-  await page.getByLabel("Passphrase").fill(PASS); await page.getByRole("button", { name: "Unlock" }).click();
+  await heading(page, "Unlock your return");
+  await page.getByLabel("Passphrase", { exact: true }).fill(PASS); await page.getByRole("button", { name: "Unlock" }).click();
   await page.goto("/app"); await page.getByLabel("Passphrase").fill(PASS); await page.getByRole("button", { name: "Unlock" }).click();
   await expect(page.getByTestId("amount")).toHaveText("$611.00");
 });
@@ -133,7 +134,8 @@ test("a backup opens after everything is erased", async ({ page }) => {
   await page.getByLabel("Type ERASE to confirm").fill("ERASE"); await page.getByRole("button", { name: "Erase my return" }).click();
   await heading(page, "Start your 2025 return");
   await page.getByLabel("Open a backup").setInputFiles(path!);
-  await page.getByLabel("Passphrase").fill(PASS); await page.getByRole("button", { name: "Unlock" }).click();
+  await heading(page, "Unlock your return");
+  await page.getByLabel("Passphrase", { exact: true }).fill(PASS); await page.getByRole("button", { name: "Unlock" }).click();
   await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
 });
 
