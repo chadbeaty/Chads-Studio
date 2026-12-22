@@ -63,3 +63,20 @@ a radar/sensor session.
 - **Contact from the ball** when the ball tracker saw it leave the bat; otherwise from sound, then from the hands.
 - **Bat speed on flat swings**: when the camera sees the swing plane nearly edge-on (simulated misses up to 15 mph under
   15 degrees) the ± widens, and below a cut-off it refuses. Advice is now a chest-high phone tipped slightly down.
+
+## 2026-12-22: live mode kept missing the front foot
+Live tracking on a busy device runs at 12 to 20 fps, unevenly. The front foot itself was read well; the misses came from
+averaging over three *frames* (a tenth of a second at 30 fps, a fifth at 15), which flattens anything fast.
+- **Swing detector**: hand speed now spans three frames or a tenth of a second, whichever is shorter. Before, real swings
+  read "too slow" and the follow-through was caught instead, so contact was about half a second late.
+- **Front-foot movement** is averaged only over frames close in time (`smoothNear`). If speed still hides the stride, the
+  heel coming up off the ground starts the search for the landing.
+- **Landing time** no longer falls back to a too-early frame when the frames right after it are missing.
+- **Contact from the hands** is looked for no later than just after the detector's own peak.
+- Measured on one real swing (the stock clip): three recorded live sessions went from 20 of 38 swings right (caught, heel
+  and contact) to 38 of 38; with frames dropped at random (about 17 fps), misses went from 274 to 4 in 1,000. Results at
+  full frame rate didn't change, and no waggle, walk or seated swing was caught. Guarded by
+  `tests/unit/slow-tracking.test.ts`.
+- **Floor**: in a fresh session around 13 fps, 2 of 8 swings were skipped; at 4 fps it hardly works. Setup already warns
+  under 15 fps. Not yet tried on a real phone.
+- Tried and dropped: averaging the analyzer's hand speed by time as well. It picked the follow-through more often.
