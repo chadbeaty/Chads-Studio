@@ -5,8 +5,8 @@ import type { CameraView, FrameGeometry, Handedness, Landmark, PoseFrame } from 
  * Legs and feet: the engine of a slow-pitch swing.
  *
  * What we measure here follows what a single phone can actually support (see docs/research_notes):
- * - Front-foot events (leg lift, toe tap, stride start, foot plant) are the most reliable lower-body signals: about
- *   one to two frames of timing error. They're shown as times.
+ * - Front-foot events (leg lift, toe tap, stride start, foot plant) are the most reliable lower-body signals:
+ *   within about 30 ms of the video on filmed swings (tests/unit/foot-down.test.ts). They're shown as times.
  * - Stride length is shown relative to leg length (and in inches using the player's height), side view only.
  * - Front-knee "block" is shown as the CHANGE in knee angle from foot plant to contact, not as an absolute angle,
  *   because single-camera knee angles carry roughly 8–15° of error in fast movements.
@@ -62,6 +62,10 @@ type Pt = { x: number; y: number; v: number };
 
 const V_MOVE = 0.9; // leg lengths/s: the front foot is clearly moving
 const V_STILL = 0.45; // leg lengths/s: the front foot has stopped
+const MIN_DROP = 0.06; // leg lengths: a smaller drop of the front heel is tracking noise
+const DOWN_AT = 0.15;
+/** The landing has to trail the hands by more than the landing's own timing error before we say so. */
+const LATE_MARGIN_MS = 25; // the heel is down once it has covered all but this share of its fall
 const LIFT_MOVE = 0.05; // leg lengths above the ground line counts as lifted
 
 function angle(a: P2, b: P2, c: P2): number {
@@ -86,6 +90,81 @@ function nearest(ts: number[], t: number) {
   return best;
 }
 
+/**
+ * The last real drop of a height signal before `end` (leg lengths, + = up): when it reached the ground, and how long
+ * the last part of the fall took. Null when nothing came down.
+ */
+function lastDrop(ts: number[], up: number[], from: number, end: number): { t: number; spread: number } | null {
+  let low = Infinity;
+  let biggest = 0;
+  for (let i = end; i >= from; i--) {
+    low = Math.min(low, up[i]);
+    biggest = Math.max(biggest, up[i] - low);
+  }
+  if (biggest < MIN_DROP) return null;
+  // The landing before the swing, not an earlier (maybe higher) toe tap.
+  const need = Math.max(MIN_DROP, biggest * 0.5);
+  let iLow = end;
+  let i = end;
+  for (; i >= from; i--) {
+    if (up[i] < up[iLow]) iLow = i;
+    if (up[i] - up[iLow] >= need) break;
+  }
+  let peak = up[i];
+  for (let j = i; j >= from && up[j] > peak - MIN_DROP / 2; j--) peak = Math.max(peak, up[j]);
+  // First frame at or below a level on the way down, read between frames.
+  const cross = (k0: number, level: number) => {
+    let k = k0;
+    while (k < iLow && up[k] > level) k++;
+    if (k === k0) return ts[k];
+    return ts[k - 1] + clamp((up[k - 1] - level) / (up[k - 1] - up[k]), 0, 1) * (ts[k] - ts[k - 1]);
+  };
+  const half = cross(i, (peak + up[iLow]) / 2);
+  // Where the foot rests: the usual level just after the fall, not its single lowest frame.
+  const rest = median(up.filter((_, k) => k <= end && ts[k] > half && ts[k] <= half + 90));
+  const t = cross(i, rest + DOWN_AT * (peak - rest));
+  return { t, spread: Math.abs(t - half) };
+}
+
+/**
+ * When the front heel came down for good.
+ *
+ * The heel's height is read against the toe of the same foot, so a camera that pans or shakes doesn't matter, and the
+ * search runs back from contact. (Looking forward for "the foot stopped moving" picks the pause at the TOP of a heel
+ * lift or leg kick instead, which reads a late foot as an early one.) Checked against the landing seen in the video on
+ * three real swings: tests/unit/foot-down.test.ts.
+ */
+function findFootPlant(o: {
+  ts: number[];
+  /** Front heel above its own toe, and above the back toe, leg lengths. */
+  heelOverToe: number[];
+  heelOverBackToe: number[];
+  speed: number[];
+  from: number;
+  contact: number;
+  view: CameraView;
+}): number | null {
+  const { ts, speed, view } = o;
+  const iC = nearest(ts, o.contact);
+  const first = nearest(ts, Math.min(ts[o.from], o.contact - 600));
+  // A foot that lands flat never tips, so fall back to its height over the back foot.
+  const drop = lastDrop(ts, o.heelOverToe, first, iC) ?? lastDrop(ts, o.heelOverBackToe, first, iC);
+  const landed = drop ? Math.round(drop.t) : null;
+  // From behind or in front, turning on the planted foot keeps it moving in the picture, so the heel alone decides.
+  if (landed !== null && view !== "side") return landed;
+  // From the side the foot also has to stop travelling toward the pitcher. This covers a flat, sliding stride too.
+  for (let i = Math.max(o.from, landed === null ? 0 : nearest(ts, landed)) + 1; i < ts.length - 1; i++) {
+    if (ts[i] > o.contact + 150) break;
+    if (speed[i] < V_STILL && speed[i + 1] < V_STILL && ts[i] - ts[o.from] >= 50) {
+      const a = speed[i - 1];
+      const b = speed[i];
+      const f = a > b ? clamp((a - V_STILL) / (a - b), 0, 1) : 0;
+      return Math.max(landed ?? 0, Math.round(ts[i - 1] + f * (ts[i] - ts[i - 1])));
+    }
+  }
+  return landed;
+}
+
 export function analyzeLowerBody(
   frames: (PoseFrame & { lm: Landmark[] })[],
   ctx: { geom: FrameGeometry; hand: Handedness; view: CameraView; launch: number; contact: number; loadedT: number; finish: number; fwd: number },
@@ -94,6 +173,7 @@ export function analyzeLowerBody(
   const s = sides(hand);
   const leadHeel = hand === "R" ? L.leftHeel : L.rightHeel;
   const leadToe = hand === "R" ? L.leftToe : L.rightToe;
+  const rearToe = hand === "R" ? L.rightToe : L.leftToe;
   const rearHeel = hand === "R" ? L.rightHeel : L.leftHeel;
   const leadKneeIdx = hand === "R" ? L.leftKnee : L.rightKnee;
   const px = (p: Landmark): Pt => ({ x: p.x * g.width, y: p.y * g.height, v: p.v });
@@ -136,6 +216,12 @@ export function analyzeLowerBody(
   });
   const fx = smoothSeries(footRaw.map((p) => p.x), 1);
   const fy = smoothSeries(footRaw.map((p) => p.y), 1);
+
+  // How high the front heel is above another point of the feet. Smoothed only when frames are close together: at 30 fps
+  // three frames are a tenth of a second.
+  const stepMs = median(ts.slice(1).map((t, i) => t - ts[i]));
+  const over = (base: (f: PoseFrame & { lm: Landmark[] }) => Landmark) =>
+    smoothSeries(frames.map((f) => ((base(f).y - f.lm[leadHeel].y) * g.height) / legLen), stepMs < 20 ? 1 : 0);
 
   // Leg length (hip→knee→ankle), robust to knee bend.
   const legLens = frames.map((f) => {
@@ -208,20 +294,17 @@ export function analyzeLowerBody(
   let footPlant: number | null = null;
   if (last) {
     strideStart = last.start;
-    // Plant: after the move starts, the foot slows below V_STILL for two frames. Interpolate the crossing.
-    const i0 = nearest(ts, last.start);
-    for (let i = i0 + 1; i < ts.length - 1; i++) {
-      if (ts[i] > ctx.contact + 150) break;
-      if (sp[i] < V_STILL && sp[i + 1] < V_STILL && (view !== "side" || lift[i] < 0.06) && ts[i] - last.start >= 50) {
-        const a = sp[i - 1];
-        const b = sp[i];
-        const f = a > b ? clamp((a - V_STILL) / (a - b), 0, 1) : 0;
-        footPlant = Math.round(ts[i - 1] + f * (ts[i] - ts[i - 1]));
-        break;
-      }
-    }
+    footPlant = findFootPlant({
+      ts,
+      heelOverToe: over((f) => f.lm[leadToe]),
+      heelOverBackToe: over((f) => f.lm[rearToe]),
+      speed: sp,
+      from: nearest(ts, last.start),
+      contact: ctx.contact,
+      view,
+    });
   }
-  const lateFoot = footPlant !== null && footPlant > ctx.launch;
+  const lateFoot = footPlant !== null && footPlant > ctx.launch + LATE_MARGIN_MS;
 
   const counts = { tap: before.filter((e) => e.kind === "tap").length, lift: before.filter((e) => e.kind === "lift").length, stride: before.filter((e) => e.kind === "stride").length };
   let timingStyle: string;

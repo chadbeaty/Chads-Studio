@@ -46,6 +46,8 @@ export type AnalyzeContext = {
   cameraFps: number;
   /** Time (ms, session clock) of a bat-ball sound inside this swing, if the mic heard one. */
   audioContactT: number | null;
+  /** Contact time from tracking the ball in a slo-mo clip, when it was tracked. */
+  ballContactT?: number | null;
   /** Whether the mic was listening at all. */
   micOn: boolean;
   /** Metrics from this player's recent swings, newest first (for "better than last time" cues). */
@@ -184,7 +186,10 @@ export function analyzeSwing(frames: PoseFrame[], win: SwingWindow, ctx: Analyze
   for (let i = iLaunch0; i < rows.length && rows[i].t <= win.end + 50; i++) if (speed[i] > speed[iPeak]) iPeak = i;
   // Contact sits right around peak hand speed; a sound far from that moment isn't this swing's contact.
   const audioOk = ctx.audioContactT !== null && ctx.audioContactT >= launch + 50 && ctx.audioContactT <= win.peak + 150;
-  const contact = audioOk ? ctx.audioContactT! : rows[iPeak].t;
+  const ballOk = !audioOk && ctx.ballContactT != null && ctx.ballContactT >= launch + 50 && ctx.ballContactT <= win.peak + 150;
+  // A speed belongs to the middle of the step it was measured over, not the end of it.
+  const peakT = iPeak > 0 ? (rows[iPeak].t + rows[iPeak - 1].t) / 2 : rows[iPeak].t;
+  const contact = audioOk ? ctx.audioContactT! : ballOk ? ctx.ballContactT! : peakT;
   const iContact = at(rows, contact);
 
   // Load: the grip moves back (away from the pitcher) before launch.
@@ -232,7 +237,7 @@ export function analyzeSwing(frames: PoseFrame[], win: SwingWindow, ctx: Analyze
     launch,
     contact,
     finish,
-    contactSource: audioOk ? "audio" : "pose",
+    contactSource: audioOk ? "audio" : ballOk ? "ball" : "pose",
   };
 
   // ---------- Metrics ----------
@@ -274,7 +279,12 @@ export function analyzeSwing(frames: PoseFrame[], win: SwingWindow, ctx: Analyze
 
     // Foot down: how long before contact the front foot landed. Elite slow-pitch hitters: about 0.2 s (Wu et al.).
     if (footPlant !== null) {
+      // Both ends count: the landing (about 12 ms plus part of a frame) and contact. Hearing the hit or tracking the ball
+      // pins contact down; peak hand speed ran 5–55 ms off on real swings (tests/unit/foot-down.test.ts).
+      const landingMs = Math.hypot(12, 400 / Math.max(1, poseFps));
+      const contactMs = audioOk || ballOk ? 6 : 40;
       m.strideTiming = estimate("strideTiming", contact - footPlant, 0.35 + 0.45 * fpsFactor * legConf, {
+        plusMinus: Math.round(Math.hypot(landingMs, contactMs)),
         text: lb.lateFoot ? "Still landing when the hands started" : undefined,
       });
     } else if (lb.strideStart === null) {
@@ -472,17 +482,19 @@ export function analyzeSwing(frames: PoseFrame[], win: SwingWindow, ctx: Analyze
     if (!m.handPathAngle) m.handPathAngle = unavailable("handPathAngle", "Not enough frames around contact. Faster tracking or a recorded video helps.");
 
     // Hands at contact relative to the front hip, along the pitch line.
-    const rc = rows[iContact];
-    const leadHipX = rc.lm[s.leadHip].x * g.width;
-    const ahead = (rc.hands.x - leadHipX) * fwd * inPerPx;
+    const handsPastHip = (r: Row) => (r.hands.x - r.lm[s.leadHip].x * g.width) * fwd * inPerPx;
+    // Contact usually falls between two frames; read the hands between them too.
+    const iAfter = Math.max(1, rows.findIndex((r) => r.t >= contact));
+    const share = clamp((contact - rows[iAfter - 1].t) / Math.max(1, rows[iAfter].t - rows[iAfter - 1].t), 0, 1);
+    const ahead = handsPastHip(rows[iAfter - 1]) * (1 - share) + handsPastHip(rows[iAfter]) * share;
     m.contactPoint = estimate("contactPoint", ahead, 0.3 + 0.35 * visFactor * scaleConfidence * (audioOk ? 1 : 0.8), {
       text: ahead < -2 ? "Hands behind the front hip (deep)" : ahead <= 12 ? "Out in front of the front hip" : "Far out in front (reaching)",
       reason: audioOk ? undefined : "Contact moment estimated from peak hand speed (no contact sound heard).",
     });
 
     // Back-shoulder drop at contact: shoulder line tilt, back shoulder low = positive.
-    const ls = rc.leadShoulder;
-    const rs = rc.rearShoulder;
+    const ls = rows[iContact].leadShoulder;
+    const rs = rows[iContact].rearShoulder;
     const tilt = (Math.atan2(rs.y - ls.y, Math.abs(ls.x - rs.x) + 1e-6) * 180) / Math.PI;
     m.shoulderDrop = estimate("shoulderDrop", tilt, 0.25 + 0.3 * visFactor, {
       text: tilt > 40 ? "Back shoulder dropped a lot" : tilt > 25 ? "Back shoulder lower" : "Shoulders fairly level",

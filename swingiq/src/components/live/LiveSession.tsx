@@ -9,6 +9,7 @@ import { readyToBat } from "@/engine/setup";
 import type { CameraView, MetricKey, MetricValue } from "@/engine/types";
 import { LiveEngine, type CapturedSwing, type LiveTick } from "@/live/engine";
 import { shouldSpeak, voice } from "@/live/voice";
+import { lastBat } from "@/lib/recordText";
 import { compactPose, db, uid } from "@/lib/store/db";
 import { defaultFacing, type Bat, type CameraFacing, type Session, type SwingRecord } from "@/lib/store/types";
 import { ClipPlayer } from "../ClipPlayer";
@@ -80,7 +81,12 @@ export function LiveSession() {
 
   useEffect(() => {
     if (!player) return;
-    db.bats(player.id).then(setBats).catch(() => setBats([]));
+    Promise.all([db.bats(player.id), db.sessions(player.id)])
+      .then(([bs, ss]) => {
+        setBats(bs);
+        setBatId((id) => id ?? (lastBat(ss, bs) || null));
+      })
+      .catch(() => setBats([]));
   }, [player]);
 
   // Session clock.

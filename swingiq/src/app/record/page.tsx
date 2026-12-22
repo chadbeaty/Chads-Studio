@@ -11,30 +11,26 @@ import { NativeCapture } from "@/components/NativeCapture";
 import { Strobe } from "@/components/viz/SwingFigures";
 import { SOFTBALL_11, SOFTBALL_12 } from "@/engine/ballflight";
 import type { CameraView } from "@/engine/types";
-import { analyzeVideo, MAX_VIDEO_SECONDS, VideoFormatError, type VideoAnalysisResult } from "@/live/videoAnalyzer";
+import { analyzeVideo, HIGH_SPEED_FPS, MAX_VIDEO_SECONDS, VideoFormatError, type VideoAnalysisResult } from "@/live/videoAnalyzer";
 import { sessionSpeech } from "@/native/announce";
 import { nativeCapture, type GapperCapturePlugin, type NativeRecording } from "@/native/capture";
 import { speak } from "@/native/speak";
+import { lastBat, speedSummary } from "@/lib/recordText";
 import { compactPose, db, uid } from "@/lib/store/db";
 import type { Bat, Session, SwingRecord } from "@/lib/store/types";
 
 type Stage = "choose" | "camera" | "processing" | "done" | "error";
-const SLOWMO: { value: "1" | "4" | "8"; label: string }[] = [
+type SlowMo = "auto" | "1" | "4" | "8";
+const SLOWMO: { value: SlowMo; label: string }[] = [
+  { value: "auto", label: "Work it out" },
   { value: "1", label: "Normal" },
   { value: "4", label: "120 fps · 4×" },
   { value: "8", label: "240 fps · 8×" },
 ];
 
 function SpeedLine({ m }: { m: SwingRecord["analysis"]["metrics"] }) {
-  const ev = m.exitVelocity;
-  const bat = m.batSpeed;
-  if (!ev || ev.source === "unavailable" || ev.value === null) return null;
-  return (
-    <span className="mt-1 block text-[13px] text-optic">
-      Exit velo {Math.round(ev.value)} mph
-      {bat && bat.source !== "unavailable" && bat.value !== null ? ` · bat ${Math.round(bat.value)} mph` : ""}
-    </span>
-  );
+  const text = speedSummary(m);
+  return text ? <span className="mt-1 block text-[13px] text-optic">{text}</span> : null;
 }
 
 /** What a clip needs, before the file picker: accepted files, length, and a drawn example of a good frame. */
@@ -55,7 +51,7 @@ function GoodClip() {
         <p className="head text-[15px]">What a good clip looks like</p>
         <ul className="mt-2 space-y-1.5 text-[14px] text-chalk-2">
           <li>Whole body in the picture, head to shoes, the whole swing.</li>
-          <li>Phone still, on a fence or tripod, about waist high.</li>
+          <li>Phone still, on a fence or tripod, chest high, tipped slightly down.</li>
           <li>Side view gives the most numbers. Set the view above to match your clip.</li>
           <li>Short is best: one to a few swings.</li>
         </ul>
@@ -82,14 +78,17 @@ function RecordInner() {
   const title = uploadIntent ? "Upload a video" : "Record a swing";
   const [bats, setBats] = useState<Bat[]>([]);
   const [batId, setBatId] = useState<string>("");
-  const [slowMo, setSlowMo] = useState<"1" | "4" | "8">("1");
+  const [slowMo, setSlowMo] = useState<SlowMo>("auto");
   const [ballSize, setBallSize] = useState<"12" | "11">("12");
   const [note, setNote] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
+  // Frames read straight from the file are shown on the canvas; older browsers play the video instead.
+  const [reader, setReader] = useState<"file" | "playback">("file");
   const [progress, setProgress] = useState({ f: 0, stage: "" });
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<{ result: VideoAnalysisResult; swings: SwingRecord[] } | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   // Gapper's own 240 fps camera, when running inside the iOS app.
   // (The page renders nothing until the player store is ready, so server and first client render still match.)
@@ -97,7 +96,13 @@ function RecordInner() {
 
   useEffect(() => {
     if (!player) return;
-    db.bats(player.id).then(setBats).catch(() => setBats([]));
+    // Start on the bat used last, so nobody's speeds get worked out with the wrong length because a menu was skipped.
+    Promise.all([db.bats(player.id), db.sessions(player.id)])
+      .then(([bs, ss]) => {
+        setBats(bs);
+        setBatId((id) => id || lastBat(ss, bs));
+      })
+      .catch(() => setBats([]));
   }, [player]);
 
   useEffect(() => () => abortRef.current?.abort(), []);
@@ -125,6 +130,8 @@ function RecordInner() {
         onProgress: (fr, st) => setProgress({ f: fr, stage: st }),
         signal: ac.signal,
         videoEl: videoRef.current,
+        canvasEl: canvasRef.current,
+        onReader: setReader,
         ball: ballSize === "11" ? SOFTBALL_11 : SOFTBALL_12,
         certification: bats.find((b) => b.id === batId)?.certification,
         batLengthIn: bats.find((b) => b.id === batId)?.lengthIn ?? null,
@@ -135,12 +142,17 @@ function RecordInner() {
         fps: result.fps,
         coverage: result.coverage,
         timeBaseFix: result.timeBaseFix,
+        reader: result.reader,
+        metrics: result.swings.map((s) => ({ phases: s.analysis.phases, metrics: s.analysis.metrics, score: s.analysis.score.overall })),
       };
+      if (result.slowMo !== factor && !native) {
+        setSlowMo("auto");
+        setNote(`That file runs at ${Math.round(result.fps)} frames a second, so no slow-motion setting was needed.`);
+      }
       // The pitch's fall says the slow-motion setting was wrong: fix it and go again (once).
       if (result.timeBaseFix && !retried && !native) {
-        const nf = factor * result.timeBaseFix;
+        const nf = result.slowMo * result.timeBaseFix;
         if ([1, 2, 4, 8, 16].includes(nf)) {
-          if (nf === 1 || nf === 4 || nf === 8) setSlowMo(String(nf) as "1" | "4" | "8");
           setNote(nf === 1 ? "That video was normal speed, so it was re-analyzed as normal speed." : `That video was ${nf}× slow motion, so it was re-analyzed at ${nf}×.`);
           abortRef.current = null;
           return run(f, nf, true, null);
@@ -180,7 +192,8 @@ function RecordInner() {
             clipFrames: settings.keepClips ? s.clip.length : 0,
             batId: batId || null,
             source: "video",
-            slowMo: native ? 1 : factor,
+            coverage: Math.round(result.coverage * 1000) / 1000,
+            slowMo: result.slowMo,
           };
           await db.saveSwing(rec);
           if (settings.keepClips && s.clip.length) await db.saveClip({ swingId: rec.id, frames: s.clip });
@@ -213,7 +226,6 @@ function RecordInner() {
     try {
       const blob = await (await fetch(r.url)).blob();
       const f = new File([blob], `gapper-${Date.now()}.mov`, { type: blob.type || "video/quicktime" });
-      setSlowMo("1");
       await run(f, 1, false, r);
     } catch {
       setError("Couldn't open the recording from the camera.");
@@ -224,7 +236,7 @@ function RecordInner() {
   function onPick(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
     e.target.value = "";
-    if (f) run(f, Number(slowMo));
+    if (f) run(f, slowMo === "auto" ? 1 : Number(slowMo));
   }
 
   if (!ready) return null;
@@ -246,7 +258,7 @@ function RecordInner() {
       <PageTitle
         title={title}
         pillar="record"
-        sub={uploadIntent ? "Pick a clip from your camera roll. Gapper goes through every frame, right on your device." : "Film it or upload it. Gapper goes through every frame for the most accurate read."}
+        sub={uploadIntent ? "Pick a clip from your camera roll. Gapper goes through it frame by frame, right on your device." : "Film it or upload it. Gapper goes through it frame by frame for the most accurate read."}
       />
 
       {stage === "camera" && cam && <NativeCapture plugin={cam} onDone={onNativeDone} onCancel={() => setStage("choose")} say={(t) => speak(t, settings)} />}
@@ -280,8 +292,8 @@ function RecordInner() {
             <span className="mb-2 block text-sm text-chalk-2">Was it filmed in slow motion?</span>
             <Segmented label="Slow motion" value={slowMo} onChange={setSlowMo} options={SLOWMO} />
             <p className="mt-2 text-[13px] text-chalk-3">
-              Slo-mo is what unlocks exit velo and bat speed. iPhone: Settings › Camera › Record Slo-mo shows 120 or 240 fps. If you pick wrong, Gapper notices from how
-              the pitch falls and fixes it.
+              Slo-mo is what unlocks exit velo and bat speed. Leave this on &ldquo;Work it out&rdquo;: Gapper reads the speed from the file, or from how the pitch falls, and asks if
+              neither one settles it.
             </p>
           </div>
 
@@ -310,7 +322,15 @@ function RecordInner() {
                   </option>
                 ))}
               </select>
+              {bats.find((b) => b.id === batId) && !bats.find((b) => b.id === batId)!.lengthIn && (
+                <p className="mt-2 text-[13px] text-amber">This bat has no length saved, so bat speed assumes 34&quot;. An inch off is about 3 mph. Add it under Bats.</p>
+              )}
             </div>
+          )}
+          {bats.length === 0 && (
+            <p className="mt-6 text-[13px] text-chalk-3">
+              Bat speed assumes a 34&quot; bat until you <Link href="/bats" className="text-optic">add yours</Link>. An inch off is about 3 mph.
+            </p>
           )}
 
 
@@ -359,7 +379,7 @@ function RecordInner() {
             <ul className="mt-2 space-y-1.5 text-[14px] text-chalk-2">
               <li>Film in the Camera app&apos;s Slo-mo mode, then tap Upload a video here (Record with camera can&apos;t shoot slo-mo).</li>
               <li>Phone on a stand or fence, not in your hand.</li>
-              <li>Side view, 10 to 15 feet from the plate, about waist high.</li>
+              <li>Side view, 10 to 15 feet from the plate, chest high, tipped slightly down.</li>
               <li>Get the pitch coming in and 4 to 6 feet in front of the plate in the shot.</li>
               <li>Daylight or bright lights. Dim light blurs the ball.</li>
             </ul>
@@ -371,7 +391,8 @@ function RecordInner() {
 
       <div className={stage === "processing" ? "" : "hidden"}>
         <div className="stage relative overflow-hidden rounded-2xl">
-          <video ref={videoRef} className="relative max-h-[52dvh] w-full object-contain" muted playsInline aria-label="Your video, playing slowed down while it's analyzed" />
+          <canvas ref={canvasRef} className={`relative max-h-[52dvh] w-full object-contain ${reader === "file" ? "" : "hidden"}`} role="img" aria-label="Your video, frame by frame, while it's analyzed" />
+          <video ref={videoRef} className={`relative max-h-[52dvh] w-full object-contain ${reader === "file" ? "hidden" : ""}`} muted playsInline aria-label="Your video, playing slowed down while it's analyzed" />
           {/* A scan line sweeping the clip while frames are tracked. */}
           <span className="pointer-events-none absolute inset-x-0 top-0 h-full overflow-hidden motion-reduce:hidden" aria-hidden="true">
             <span className="scan absolute inset-x-0 h-16 bg-gradient-to-b from-transparent via-optic/10 to-transparent" />
@@ -384,7 +405,7 @@ function RecordInner() {
         <div className="mt-5" role="status" aria-live="polite">
           <div className="flex items-end justify-between gap-4">
             <div className="min-w-0">
-              <p className="label">Reading every frame</p>
+              <p className="label">Reading your video</p>
               <p className="mt-1 text-[15px] text-chalk">{progress.stage}</p>
             </div>
             <span className="jumbo text-[2.8rem] text-optic">
@@ -395,7 +416,7 @@ function RecordInner() {
           <div className="mt-3 h-1 overflow-hidden rounded-full bg-night-4" aria-hidden="true">
             <div className="h-full rounded-full bg-optic transition-[width] duration-200" style={{ width: `${Math.round(progress.f * 100)}%` }} />
           </div>
-          <p className="mt-3 text-[13px] text-chalk-3">Plays slowed down so every frame gets tracked. Keep this screen open.</p>
+          <p className="mt-3 text-[13px] text-chalk-3">Goes frame by frame, so it takes longer than the clip does. Keep this screen open.</p>
         </div>
         <Button variant="ghost" className="mt-5" onClick={() => abortRef.current?.abort()}>Cancel</Button>
       </div>
@@ -444,13 +465,16 @@ function RecordInner() {
               <h2 className="title mt-1.5">No swing found in that video</h2>
               <ul className="mt-2 space-y-1.5 text-[14px] text-chalk-2">
                 <li>Make sure your whole body, including your shoes, stays in the picture.</li>
-                <li>If it was filmed in slow motion, pick 4× or 8× and try again.</li>
                 <li>Practice swings at half speed don&apos;t count as swings.</li>
               </ul>
-              {file && slowMo === "1" && (
-                <Button variant="ghost" className="mt-4" onClick={() => { setSlowMo("4"); run(file, 4); }}>
-                  Try again as slow motion (4×)
-                </Button>
+              {file && saved.result.slowMo === 1 && saved.result.fps < HIGH_SPEED_FPS && (
+                <div className="mt-4">
+                  <p className="text-[14px] text-chalk">Was it filmed in slow motion? The file doesn&apos;t say. Which slo-mo?</p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <Button variant="ghost" onClick={() => run(file, 4)}>120 fps</Button>
+                    <Button variant="ghost" onClick={() => run(file, 8)}>240 fps</Button>
+                  </div>
+                </div>
               )}
             </Panel>
           )}

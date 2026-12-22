@@ -1,3 +1,4 @@
+import { footDownVerdict } from "./gap";
 import type { CameraView, Cue, MetricKey, MetricValue } from "./types";
 
 type Metrics = Partial<Record<MetricKey, MetricValue>>;
@@ -93,8 +94,9 @@ const RULES: Rule[] = [
     // Elite slow-pitch hitters land the front heel ~0.2 s before contact (Wu et al.); under ~0.1 s the foot is
     // still landing while the hands go.
     severity: (m, c) => {
-      const v = val(m, "strideTiming");
-      if (v === null) return 0;
+      const read = val(m, "strideTiming");
+      if (read === null) return 0;
+      const v = read + (m.strideTiming?.plusMinus ?? 0); // late only when the whole ± range is
       return Math.max((100 - v) / 80, c.lateFoot && v < 140 ? 0.3 : 0);
     },
     text: "Your front foot was still landing as you swung. Start your step at the top of the arc so it's down as the ball comes in.",
@@ -106,7 +108,7 @@ const RULES: Rule[] = [
     basedOn: ["strideTiming"],
     severity: (m) => {
       const v = val(m, "strideTiming");
-      return v === null ? 0 : (v - 450) / 250;
+      return v === null ? 0 : (v - (m.strideTiming?.plusMinus ?? 0) - 450) / 250;
     },
     text: "You landed early and waited. Start your stride a touch later, as the ball starts down, so foot-down flows right into the swing.",
     spoken: "Foot down, go.",
@@ -236,7 +238,7 @@ export function buildCues(m: Metrics, c: CueContext): Cue[] {
   const head = val(m, "headMovement");
   const footDown = val(m, "strideTiming");
   const block = val(m, "frontLegBlock", 0.2);
-  if (footDown !== null && footDown >= 140 && footDown <= 380 && block !== null && block >= 8) {
+  if (footDown !== null && footDownVerdict(footDown, m.strideTiming?.plusMinus).verdict === "window" && block !== null && block >= 8) {
     praise.push({
       id: "goodLegs",
       tone: "praise",

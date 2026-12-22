@@ -6,8 +6,8 @@
  * 0.2 s before contact (Wu et al., see docs/reports/Slow pitch lower body mechanics.md). Baseball's "get the foot down
  * early" norm does not apply.
  *
- * Precision: live mode tracks at the camera's 30–60 fps, so the gap is only good to about one tracking frame. We round
- * to hundredths, always show ± one frame, and label it an estimate. Below a minimum confidence we show a dash and a
+ * Precision: the ± range covers both ends, the landing and the contact. Contact is the bigger part unless it was heard or
+ * the ball was tracked. We round to hundredths and label it an estimate. Below a minimum confidence we show a dash and a
  * short reason instead of a number.
  */
 import type { MetricSource, SwingAnalysis } from "./types";
@@ -22,14 +22,14 @@ const GAP_MAX_S = 1.5;
 /** Used when the tracking rate wasn't recorded. */
 const FALLBACK_FPS = 30;
 
-export type GapVerdict = "quick" | "window" | "waited";
+export type GapVerdict = "quick" | "window" | "waited" | "close";
 
 export type GapReading =
   | {
       ok: true;
       /** Gap in seconds, rounded to hundredths. */
       seconds: number;
-      /** ± one tracking frame, in seconds, rounded up to hundredths. */
+      /** ± range in seconds, rounded up to hundredths. */
       plusMinus: number;
       /** Tracking rate the gap was measured at. */
       fps: number;
@@ -53,10 +53,20 @@ function none(short: string, reason: string): GapReading {
   return { ok: false, short, reason, source: "unavailable", confidence: 0 };
 }
 
-export function gapVerdict(seconds: number): { verdict: GapVerdict; text: string } {
-  if (seconds < GAP_WINDOW_S.lo) return { verdict: "quick", text: "Still landing as you swung" };
-  if (seconds > GAP_WINDOW_S.hi) return { verdict: "waited", text: "Landed early and waited" };
+/** Against the slow-pitch window, allowing for the reading's ± range: a range that crosses the line is too close to call. */
+export function gapVerdict(seconds: number, plusMinus = 0): { verdict: GapVerdict; text: string } {
+  const lo = seconds - plusMinus;
+  const hi = seconds + plusMinus;
+  if (hi < GAP_WINDOW_S.lo) return { verdict: "quick", text: "Still landing as you swung" };
+  if (lo > GAP_WINDOW_S.hi) return { verdict: "waited", text: "Landed early and waited" };
+  if (lo < GAP_WINDOW_S.lo) return { verdict: "close", text: "Too close to call: on time or a touch late" };
+  if (hi > GAP_WINDOW_S.hi) return { verdict: "close", text: "Too close to call: on time or a touch early" };
   return { verdict: "window", text: "In the slow-pitch window" };
+}
+
+/** The same verdict in milliseconds, for the foot-down metric. */
+export function footDownVerdict(ms: number, plusMinus = 0) {
+  return gapVerdict(ms / 1000, plusMinus / 1000);
 }
 
 /** The gap for one analysed swing, or why there isn't one. */
@@ -87,8 +97,9 @@ export function gapReading(a: Pick<SwingAnalysis, "phases" | "metrics" | "qualit
 
   const fps = a.quality.poseFps > 0 ? a.quality.poseFps : FALLBACK_FPS;
   const seconds = Math.round(ms / 10) / 100;
-  const plusMinus = Math.ceil(100 / fps - 1e-9) / 100;
-  const v = gapVerdict(seconds);
+  // The swing's own ± range; swings saved before it existed get one tracking frame.
+  const plusMinus = Math.ceil((st.plusMinus !== undefined ? st.plusMinus / 10 : 100 / fps) - 1e-9) / 100;
+  const v = gapVerdict(seconds, st.plusMinus !== undefined ? st.plusMinus / 1000 : 0);
   return { ok: true, seconds, plusMinus, fps: Math.round(fps), source: st.source, confidence, verdict: v.verdict, verdictText: v.text };
 }
 

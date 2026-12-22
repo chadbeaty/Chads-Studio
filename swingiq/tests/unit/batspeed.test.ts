@@ -78,3 +78,21 @@ describe("bat speed engine (rendered swings with known sweet-spot speed)", () =>
     expect(res.ok).toBe(false);
   });
 });
+
+describe("flat swings seen nearly edge-on", () => {
+  it("holds the speed back when the camera is level with a flat swing, and says how to film it", () => {
+    // Before this rule: 13 mph too fast with a ± of 5.
+    const { res } = run({ batDownDeg: 10, attackDeg: 15, camPitchDeg: 0, yawDeg: 0, seed: 36 });
+    expect(res).toMatchObject({ ok: false, code: "edge_on" });
+    if (!res.ok) expect(res.reason).toMatch(/chest height/);
+  });
+
+  it("gives a flat swing a wider ± than a steeper one from the same spot", () => {
+    const flat = run({ batDownDeg: 10, attackDeg: 15, camPitchDeg: 8, yawDeg: 0, seed: 44 });
+    const steep = run({ batDownDeg: 30, attackDeg: 15, camPitchDeg: 8, yawDeg: 0, seed: 64 });
+    expect(flat.res.ok && steep.res.ok).toBe(true);
+    if (!flat.res.ok || !steep.res.ok) return;
+    expect(flat.res.pm).toBeGreaterThan(steep.res.pm + 0.8);
+    expect(Math.abs(flat.res.peakMph - flat.clip.truth.peakMph)).toBeLessThan(1.5 * flat.res.pm);
+  });
+});

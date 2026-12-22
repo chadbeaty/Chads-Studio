@@ -22,7 +22,8 @@
 //
 // LIMITS (documented, not hidden)
 //   - The plane assumption: real swings curve a little out of plane; carried as a 3% model error.
-//   - A plane seen edge-on (camera level with a flat swing) can't be recovered: reported as unavailable with a fix.
+//   - A plane seen edge-on (camera level with a flat swing, under ~15°) can't be recovered: reported as unavailable with
+//     a fix. Just above that the ± widens.
 //   - Hands depth is taken as constant over the window; their toward-camera speed is not measured.
 //   - Mirror ambiguity (a plane and its reflection through the image plane look alike): both give the same speed in a
 //     far-away camera, so the speed is unaffected; attack angle needs the phone's gravity sensor to resolve tilt.
@@ -162,10 +163,11 @@ export function analyzeBatSpeed(input: BatSpeedInput): BatSpeedResult {
   const { e1, e2 } = basis(best!.n);
   const planeViewDeg = (Math.asin(Math.min(1, Math.abs(best!.n[2]))) * 180) / Math.PI; // n·view axis: 90° = face-on
   const sv = singular2(e1[0], e2[0], e1[1], e2[1]);
-  if (sv.min / sv.max < 0.14) {
+  // Under about 15° the plane fit slides: in simulation (camera level, bat nearly level) speeds came out up to 15 mph high.
+  if (sv.min / sv.max < 0.26) {
     return fail(
       "edge_on",
-      "From here the camera sees the swing edge-on, so the barrel's path can't be untangled. Raise the phone to chest height and tilt it slightly down, or move it a few steps toward the pitcher.",
+      "The bat was too level with the camera, so the barrel's path can't be untangled. Raise the phone to chest height and tip it slightly down.",
     );
   }
 
@@ -233,6 +235,7 @@ export function analyzeBatSpeed(input: BatSpeedInput): BatSpeedResult {
       (pk.vh * scaleRel) / IN_S_PER_MPH, // the hands term scales with distance; ω·r doesn't (bat length is known)
       (pk.omegaSe * rSS) / IN_S_PER_MPH,
       pk.mph * 0.03, // out-of-plane motion
+      pk.mph * (14 / planeViewDeg ** 2), // the flatter the camera sees the swing plane, the looser the fit
       pk.mph * cam.fRel * 0.15, // perspective error from an assumed lens
       (residualPx / Lpx) * pk.mph * 0.5,
       // Lower frame rates and heavy blur flatten the peak (the smoother can't follow it as closely).

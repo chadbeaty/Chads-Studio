@@ -107,7 +107,7 @@ export function SwingRead({ analysis, pose, size, hand, view }: { analysis: Swin
   return (
     <div className="grid gap-4 md:grid-cols-2">
       <ReadCard title="Timing" score={cat("timing")?.score ?? null} reason={cat("timing")?.reason} checks={checks("timing")}>
-        <PhaseLine phases={p} />
+        <PhaseLine phases={p} plusMinus={analysis.metrics.strideTiming?.plusMinus} />
       </ReadCard>
       <ReadCard
         title="Balance"

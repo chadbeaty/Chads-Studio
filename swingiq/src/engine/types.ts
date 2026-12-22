@@ -34,7 +34,7 @@ export type SwingPhases = {
   contact: number;
   finish: number;
   /** How contact time was found. */
-  contactSource: "audio" | "pose";
+  contactSource: "audio" | "ball" | "pose";
 };
 
 /**

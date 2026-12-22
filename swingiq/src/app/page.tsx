@@ -13,12 +13,13 @@ import { Chip, InfoTip, Meter, PageSkeleton, Panel, PillarStrip, SectionTitle, S
 import { FieldPrint } from "@/components/viz/FieldPrint";
 import { PoseThumb, Strobe, poseAt, stripBox } from "@/components/viz/SwingFigures";
 import { db } from "@/lib/store/db";
-import { FOOT_DOWN_WINDOW, categoryAverages, consistency, metricValues, recentVsBefore, speedOf } from "@/lib/insights";
+import { categoryAverages, consistency, footDownReads, recentVsBefore, speedOf } from "@/lib/insights";
+import { onTimeShare } from "@/lib/recordText";
 import { LEVEL_LABEL, type Session, type SwingRecord } from "@/lib/store/types";
 
 function CageDiagram() {
   return (
-    <svg viewBox="0 0 300 150" className="w-full" role="img" aria-label="Phone position: across the plate, 10 to 15 feet away, facing the hitter's chest, at waist height.">
+    <svg viewBox="0 0 300 150" className="w-full" role="img" aria-label="Phone position: across the plate, 10 to 15 feet away, facing the hitter's chest, at chest height, tipped slightly down.">
       <rect x="6" y="6" width="288" height="138" rx="6" fill="none" stroke="var(--color-line-2)" strokeDasharray="3 5" />
       <path d="M70 66 h18 v8 l-9 7 l-9 -7 z" fill="var(--color-chalk-2)" />
       <circle cx="58" cy="70" r="9" fill="none" stroke="var(--color-chalk)" strokeWidth="1.6" />
@@ -27,7 +28,7 @@ function CageDiagram() {
       <rect x="226" y="60" width="13" height="22" rx="3" fill="var(--color-optic)" />
       <path d="M226 71 L92 71" stroke="var(--color-optic)" strokeOpacity="0.35" strokeDasharray="2 4" />
       <text x="140" y="64" fontSize="10.5" fill="var(--color-chalk-2)">10–15 ft</text>
-      <text x="206" y="100" fontSize="10.5" fill="var(--color-optic)">phone, waist high</text>
+      <text x="206" y="100" fontSize="10.5" fill="var(--color-optic)">phone, chest high</text>
       <text x="30" y="100" fontSize="10.5" fill="var(--color-chalk-2)">you</text>
     </svg>
   );
@@ -145,8 +146,7 @@ export default function Home() {
   const topBat = top("batSpeed");
   const evs = all.map((s) => speedOf(s, "exitVelocity")?.v).filter((x): x is number => x !== undefined);
   const evAvg = evs.length >= 2 ? evs.slice(0, 10).reduce((a, b) => a + b, 0) / Math.min(10, evs.length) : null;
-  const footVals = metricValues(all, "strideTiming");
-  const onTime = footVals.length ? Math.round((footVals.filter((v) => v >= FOOT_DOWN_WINDOW.lo && v <= FOOT_DOWN_WINDOW.hi).length / footVals.length) * 100) : null;
+  const onTime = onTimeShare(footDownReads(all));
   const steady = consistency(recent.map((s) => s.analysis.score.overall).filter((x): x is number => x !== null));
   const lastFix = lastSwings.filter((s) => s.analysis.cue.tone === "fix");
   const focusCounts = new Map<string, { n: number; text: string }>();

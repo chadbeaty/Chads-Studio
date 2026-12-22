@@ -17,8 +17,9 @@ make numbers up.
   The bat can be changed later on the swing page.
 
 ## 3. Analysis engine
-- Built: camera recording and video upload (`src/app/record/page.tsx`, `src/live/videoAnalyzer.ts`). The video plays
-  slowed down so every frame gets tracked. A slow-mo setting (1×/4×/8×) keeps timing right for iPhone Slo-mo files.
+- Built: camera recording and video upload (`src/app/record/page.tsx`, `src/live/videoAnalyzer.ts`). The video is
+  read frame by frame straight from the file (`src/live/frameReader.ts`, WebCodecs), so the same file always gives the same
+  numbers; older browsers play it slowed down and show the share of frames tracked. The slo-mo speed comes from the file.
 - Built: automatic swing detection, pose on every frame, swing phases (load, stride, foot down, launch, contact,
   finish).
 - Built: head stability, hips-before-shoulders, back-shoulder drop, balance at finish, front-leg block, back heel and
@@ -73,14 +74,15 @@ make numbers up.
 
 ## 8. Real-time mode
 - Built: the live session (`src/components/live/LiveSession.tsx`) is labeled "Live estimate". Swings from video are
-  labeled "Processed from video · every frame". Both labels show on every swing page.
+  labeled "Processed from video · every frame" (or the real percentage when some were missed). Both labels show on every swing page.
 - Built: scoreboard mode (`src/components/live/Scoreboard.tsx`, on by default, toggle on the live screen and on the
   setup screen, remembered on the device). After each swing it fills the screen with numbers you can read from the
   plate, portrait or landscape: the gap timer as the headline, the swing score and the cue. It stays up until the
   next swing (tap to tuck it away).
 - Built: the gap timer (`src/engine/gap.ts`): front foot down to contact, in seconds, from the swing's phases. Shown
   next to the slow-pitch reference (skilled hitters ≈ 0.20 s, window 0.14–0.38 s, Wu et al.), never baseball's "foot
-  down early" norm. Rounded to hundredths with ± one tracking frame (about ± 0.02–0.04 s at 30–60 fps) and labeled an
+  down early" norm. Rounded to hundredths with a ± range covering the landing and the contact (about ± 0.04 s; ± 0.015 s when heard or
+  ball-tracked) and labeled an
   estimate with its source and confidence. Low confidence, feet out of view, no stride, or contact before foot down
   show a dash and a short reason instead of a number.
 - Built: in scoreboard mode the voice reads the numbers ("72, with a point two one gap. Hands dropped."), following the

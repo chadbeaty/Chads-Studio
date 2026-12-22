@@ -9,6 +9,7 @@ import { cloudEnabled, supabase } from "@/lib/supabase/client";
 import { GapMark as LogoMark } from "./Logo";
 import { useSync } from "./SyncProvider";
 import { Button } from "./ui";
+import { HomeLink } from "@/components/HomeLink";
 
 type Mode = "sign-in" | "sign-up" | "forgot" | "reset";
 
@@ -52,7 +53,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
         <LogoMark size={44} />
         <h1 className="display t-m mt-6">Accounts aren&apos;t switched on yet</h1>
         <p className="mt-3 text-[15px] text-chalk-2">Gapper works fully without an account. Your swings are saved on this device.</p>
-        <Link href="/" className="mt-6 inline-block text-optic">Back home</Link>
+        <HomeLink className="mt-6 inline-block text-optic">Back home</HomeLink>
       </div>
     );
   }

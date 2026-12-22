@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gapper: Slow-pitch performance analytics. Built for slowpitch.</title>
-<meta name="description" content="The performance analytics platform for the slow-pitch softball community. Record a swing on your phone, see your load-to-contact timing, front-foot landing, bat path and rotation, get one fix and the drill for it, and track your progress.">
+<meta name="description" content="The performance analytics platform for the slow-pitch softball community. Record a swing on your phone, see your load-to-contact timing, front-foot landing, front side and bat path, get one fix and the drill for it, and track your progress.">
 <meta name="theme-color" content="#0b0c0e">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-icon">
@@ -67,12 +67,12 @@
           </svg>
           <canvas class="swing" data-swing="hero" aria-hidden="true"></canvas>
           <div class="hud" aria-hidden="true">
-            <span class="hud-phase"><i class="dot dot-white" data-hud-dot></i><b data-hud-phase>Loading</b></span>
+            <span class="hud-phase"><i class="dot dot-white" data-hud-dot></i><b data-hud-phase>Load</b></span>
             <span class="hud-ms">Example</span>
           </div>
           <div class="hud-read">
-            <span class="hud-k">Example: <b class="hud-score">72</b> Gapper Score</span>
-            <span class="hud-v">Front heel down <b>6</b> frames before contact</span>
+            <span class="hud-k">Example: <b class="hud-score">83</b> Gapper Score</span>
+            <span class="hud-v">Front heel down <b>14</b> &plusmn; 4 frames before contact</span>
           </div>
         </div>
         <figcaption class="stage-cap">
@@ -125,13 +125,13 @@
     <article class="pillar wrap reveal" aria-labelledby="p-rec">
       <div class="pillar-word"><h3 id="p-rec">Record</h3></div>
       <div class="pillar-body">
-        <p class="pillar-lead">Prop your phone on a fence or tripod, 10 to 15 feet away, waist high, whole body in the picture. Shoes included.</p>
+        <p class="pillar-lead">Prop your phone on a fence or tripod, 10 to 15 feet away, chest high and tipped slightly down, whole body in the picture. Shoes included.</p>
         <ul class="ticks">
           <li><b>Hit live.</b> Gapper catches every swing by itself and gives you feedback before the next pitch.</li>
-          <li><b>Upload a video.</b> Any clip from your camera roll. Every frame gets analyzed right on your device.</li>
+          <li><b>Upload a video.</b> Any clip from your camera roll. Gapper goes through it frame by frame, right on your device.</li>
           <li><b>Film in slo-mo.</b> At 120 to 240 fps Gapper also measures exit velo, launch angle and pitch speed.</li>
         </ul>
-        <svg class="cage" viewBox="0 0 360 150" role="img" aria-label="Phone position: across the plate, 10 to 15 feet away, facing the hitter, at waist height.">
+        <svg class="cage" viewBox="0 0 360 150" role="img" aria-label="Phone position: across the plate, 10 to 15 feet away, facing the hitter, at chest height.">
           <rect x="4" y="6" width="352" height="138" rx="8" fill="none" stroke="#30353b" stroke-dasharray="3 6"/>
           <path d="M70 120 Q150 -20 214 92" fill="none" stroke="#c4f135" stroke-width="1.6" stroke-dasharray="1.5 6" stroke-linecap="round"/>
           <circle cx="214" cy="92" r="5" fill="#c4f135"/>
@@ -141,7 +141,7 @@
           <rect x="44" y="70" width="14" height="24" rx="3" fill="#c4f135"/>
           <path d="M60 82 L236 82" stroke="#c4f135" stroke-opacity="0.35" stroke-dasharray="2 5"/>
           <text x="112" y="76" fill="#c6cace" font-size="11.5">10–15 ft</text>
-          <text x="22" y="114" fill="#c4f135" font-size="11.5">phone, waist high</text>
+          <text x="22" y="114" fill="#c4f135" font-size="11.5">phone, chest high</text>
           <text x="270" y="82" fill="#c6cace" font-size="11.5">you</text>
         </svg>
       </div>
@@ -150,24 +150,24 @@
     <article class="pillar wrap reveal" aria-labelledby="p-ana">
       <div class="pillar-word"><h3 id="p-ana">Analyze</h3></div>
       <div class="pillar-body">
-        <p class="pillar-lead">Gapper reads the swing from the ground up: when the front foot lands, how the front leg firms up, how the hips and shoulders turn, where the hands go.</p>
+        <p class="pillar-lead">Gapper reads the swing from the ground up: when the front foot lands, how the front leg firms up, how still your head stays, where the hands go.</p>
         <div class="read" aria-label="Gapper's read of a sample swing">
           <div class="read-head">
             <div>
               <p class="read-k">Sample read</p>
               <p class="read-note">A stock clip of a real hitter, run through Gapper. Real output. Background illustrated. <a href="/sample" class="lime">See the full sample report</a>.</p>
             </div>
-            <div class="score"><svg class="gauge" viewBox="0 0 200 120" aria-hidden="true" data-gauge="72"></svg><span class="jumbo" data-count="72">72</span><span class="score-k">Gapper Score</span></div>
+            <div class="score"><svg class="gauge" viewBox="0 0 200 120" aria-hidden="true" data-gauge="83"></svg><span class="jumbo" data-count="83">83</span><span class="score-k">Gapper Score</span></div>
           </div>
           <div class="read-grid">
             <canvas class="swing swing-sm" data-swing="read" aria-hidden="true"></canvas>
             <div>
-              <p class="gapline"><span class="jumbo sm" data-frames>6</span><span>frames from front heel down to contact<em>Load-to-contact timing, counted frame by frame. Slow-motion clip of unknown speed, so frames, not seconds. Estimated.</em></span></p>
+              <p class="gapline"><span class="jumbo sm" data-frames>14</span><span>frames from front heel down to contact<em>Counted frame by frame, give or take 4. The clip is slow motion and doesn&rsquo;t say how slow, so Gapper read it as 4&times; and shows frames, not seconds. Estimated.</em></span></p>
               <ul class="bars">
-                <li><span>Balance</span><i style="--v:100"></i><b>100</b></li>
-                <li><span>Follow-through</span><i style="--v:97"></i><b>97</b></li>
-                <li><span>Rotation</span><i style="--v:89"></i><b>89</b></li>
-                <li class="low"><span>Timing</span><i style="--v:46"></i><b>46</b><em>Still landing when the hands started.</em></li>
+                <li><span>Balance</span><i style="--v:88"></i><b>88</b></li>
+                <li><span>Follow-through</span><i style="--v:96"></i><b>96</b></li>
+                <li><span>Rotation</span><i style="--v:100"></i><b>100</b><em>The front side firmed up into contact. Hip and shoulder turn isn&rsquo;t measured.</em></li>
+                <li><span>Timing</span><i style="--v:100"></i><b>100</b><em>On time, or a touch late. Too close to call, so no points off.</em></li>
                 <li class="low"><span>Bat path</span><i style="--v:30"></i><b>30</b><em>The hands dropped during the load.</em></li>
                 <li class="na"><span>Contact</span><i></i><b>n/a</b><em>Reads from a side view. This clip was filmed from the front, so Gapper won&rsquo;t guess.</em></li>
               </ul>
@@ -212,8 +212,8 @@
         <thead><tr><th scope="col">What</th><th scope="col">How</th><th scope="col">Label</th></tr></thead>
         <tbody>
           <tr><th scope="row">Load-to-contact timing</th><td>Hands back, hands forward, contact, timed frame by frame from your video.</td><td><span class="tag"><i class="dot dot-ring"></i>Estimated</span></td></tr>
-          <tr><th scope="row">Front-foot landing</th><td>When your front heel stops, compared with contact. Target about 0.2 s before contact; 0.14 to 0.38 s counts as on time. Typical error: one to two frames.</td><td><span class="tag"><i class="dot dot-ring"></i>Estimated</span></td></tr>
-          <tr><th scope="row">Rotation</th><td>Whether your front side firms up and your hips start before your hands (hip timing needs 60 fps or faster).</td><td><span class="tag"><i class="dot dot-ring"></i>Estimated</span></td></tr>
+          <tr><th scope="row">Front-foot landing</th><td>When your front heel comes down and stays down, compared with contact. Target about 0.2 s before contact; 0.14 to 0.38 s counts as on time. Shown with a ± range; when the range crosses the line, Gapper says it&rsquo;s too close to call.</td><td><span class="tag"><i class="dot dot-ring"></i>Estimated</span></td></tr>
+          <tr><th scope="row">Rotation</th><td>Whether your front side firms up into contact. Whether the hips or the hands start first shows as a hint (60 fps or faster) and never counts toward the score.</td><td><span class="tag"><i class="dot dot-ring"></i>Estimated</span></td></tr>
           <tr><th scope="row">Hip and shoulder turn, in degrees</th><td>Needs depth, and one camera reads depth too roughly to give an honest number.</td><td><span class="tag"><i class="dot dot-dash"></i>Not measured</span></td></tr>
           <tr><th scope="row">Bat path</th><td>Read from your hand path through contact (side view).</td><td><span class="tag"><i class="dot dot-ring"></i>Estimated</span></td></tr>
           <tr><th scope="row">Exit velocity</th><td>The ball tracked frame by frame after contact. Slo-mo video only (120&ndash;240 fps).</td><td><span class="tag"><i class="dot dot-ring"></i>Estimated</span><small class="tag-sub">Slo-mo only · ± range</small></td></tr>

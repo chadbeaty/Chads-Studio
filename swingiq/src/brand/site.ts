@@ -68,5 +68,5 @@ export const SITE = {
   heelTarget: "about 0.2 seconds before contact",
   heelWindow: "0.14 to 0.38 seconds",
   description:
-    "Gapper is the performance analytics platform for the slow-pitch softball community. Record a swing on your phone, see your load-to-contact timing, front-foot landing, bat path and rotation, get the one fix and the drill for it, and track your progress. Exit velo and bat speed come only from slo-mo video, always with a ± range.",
+    "Gapper is the performance analytics platform for the slow-pitch softball community. Record a swing on your phone, see your load-to-contact timing, front-foot landing, front side and bat path, get the one fix and the drill for it, and track your progress. Exit velo and bat speed come only from slo-mo video, always with a ± range.",
 } as const;

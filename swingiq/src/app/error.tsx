@@ -1,7 +1,7 @@
 "use client";
-import Link from "next/link";
 import { useEffect } from "react";
 import { ErrorState } from "@/components/ui";
+import { HomeLink } from "@/components/HomeLink";
 
 /**
  * When a screen crashes: say so in plain words and offer a way out. Swings are saved on the phone as they're recorded,
@@ -24,9 +24,9 @@ export default function RouteError({ error, reset }: { error: Error & { digest?:
             >
               Try again
             </button>
-            <Link href="/" className="press inline-flex min-h-12 items-center rounded-lg border border-line-2 px-5 text-[15px] text-chalk hover:bg-white/[0.03]">
+            <HomeLink className="press inline-flex min-h-12 items-center rounded-lg border border-line-2 px-5 text-[15px] text-chalk hover:bg-white/[0.03]">
               Back home
-            </Link>
+            </HomeLink>
           </>
         }
       >

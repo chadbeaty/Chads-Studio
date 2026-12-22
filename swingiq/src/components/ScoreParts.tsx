@@ -1,4 +1,5 @@
 "use client";
+import { framesLabel } from "@/lib/recordText";
 import Link from "next/link";
 import { useState } from "react";
 import { coachingFor } from "@/engine/coaching";
@@ -104,9 +105,9 @@ export function CoachCard({ analysis, action }: { analysis: SwingAnalysis; actio
   );
 }
 
-export function SourceBadge({ source }: { source?: "live" | "video" }) {
+export function SourceBadge({ source, coverage }: { source?: "live" | "video"; coverage?: number }) {
   return source === "video" ? (
-    <span className="inline-flex items-center gap-1.5 rounded-md border border-optic/40 bg-optic-wash px-1.5 py-0.5 text-[11px] font-semibold text-optic">Processed from video · every frame</span>
+    <span className="inline-flex items-center gap-1.5 rounded-md border border-optic/40 bg-optic-wash px-1.5 py-0.5 text-[11px] font-semibold text-optic">{framesLabel(coverage)}</span>
   ) : (
     <span className="rounded-md border border-line-2 px-1.5 py-0.5 text-[11px] text-chalk-2">Live estimate</span>
   );
