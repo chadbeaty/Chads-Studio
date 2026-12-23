@@ -14,7 +14,8 @@ export const metadata: Metadata = {
   title: { default: `${SITE.name}: ${SITE.what}. ${SITE.secondaryTitle}`, template: `%s · ${SITE.name}` },
   description: SITE.description,
   applicationName: SITE.name,
-  alternates: { canonical: "/" },
+  // "./" is each page's own address. A plain "/" told Google every page was a copy of the home page.
+  alternates: { canonical: "./" },
   openGraph: { type: "website", siteName: SITE.name, url: SITE.url, title: `${SITE.name}: ${SITE.what}`, description: SITE.description },
   twitter: { card: "summary_large_image", title: `${SITE.name}: ${SITE.what}`, description: SITE.description },
   appleWebApp: { capable: true, title: SITE.name, statusBarStyle: "black-translucent" },
