@@ -1,0 +1,115 @@
+@font-face{font-family:Overpass;src:url(/fonts/overpass.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--green:#006747;--orange:#ff7f1f;--ink:#15181a;--walk:#dcdbd5;--white:#fff;--steel:#8c969b;--steel-d:#5f696e}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:12px}
+body{margin:0;background:var(--walk);color:var(--ink);font:500 1.125rem/1.45 Overpass,"Highway Gothic",sans-serif}
+h1,h2,h3,p,table,ul{margin:0}
+a{color:inherit;text-underline-offset:.18em}
+:focus-visible{outline:4px solid #111;outline-offset:3px;box-shadow:0 0 0 3px #fff}
+
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;max-width:1180px;margin:auto}
+.mark{font-weight:850;font-size:1.35rem;letter-spacing:-.01em;text-decoration:none}
+.top nav{display:flex;gap:18px;font-size:1rem;font-weight:650}
+.top nav a{padding:8px 0}
+
+/* the big overhead sign */
+.guide{background:var(--green);color:#fff;border-radius:16px;padding:24px 20px 20px;box-shadow:inset 0 0 0 5px var(--green),inset 0 0 0 8px #fff}
+.guide h1{font-weight:800;font-size:clamp(2.35rem,10.4vw,3.9rem);line-height:1;letter-spacing:-.022em;text-wrap:balance}
+.guide p{margin-top:12px;font-size:1.125rem;line-height:1.35;max-width:34em}
+.picker{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:16px}
+.picker a{display:grid;place-items:center;min-height:46px;padding:7px 2px 4px;border:2px solid #ffffff;border-radius:7px;color:#fff;font-weight:700;font-size:1rem;text-decoration:none;text-align:center;line-height:1.1}
+.picker a:hover{background:#00573c}
+.picker a[aria-current]{background:#fff;color:var(--green)}
+.picker.dark a{border-color:var(--ink);color:var(--ink)}
+.picker.dark a:hover{background:#fff}
+.picker.dark a[aria-current]{background:var(--ink);color:#fff}
+.fb{display:inline-block;margin-top:18px;background:#fff;color:var(--green);font-weight:800;padding:14px 18px 11px;border-radius:7px;text-decoration:none}
+
+.street{max-width:1180px;margin:auto;padding:0 10px}
+.run{padding-top:26px}
+.run-h{font-weight:800;font-size:1.6rem;line-height:1.1;padding:0 6px 4px}
+.run-note{padding:2px 6px 0}
+
+/* galvanized post with the punched holes */
+.post{position:relative;padding:18px 0 34px}
+.post::before{content:"";position:absolute;z-index:0;top:0;bottom:0;left:50%;width:30px;margin-left:-15px;border-radius:3px 3px 0 0;
+background:radial-gradient(circle at 50% 50%,#3a4246 0 4.5px,#6e787d 5px 6px,transparent 6.5px) 50% 4px/30px 24px repeat-y,linear-gradient(90deg,#79848a 0 3px,#a9b2b6 5px 24px,#707a80 27px 100%)}
+.corner{position:relative;z-index:1}
+.corner+.corner{margin-top:46px}
+.blade{position:relative;display:flex;align-items:baseline;justify-content:center;gap:.28em;background:var(--green);color:#fff;border-radius:9px;padding:15px 14px 9px;font-weight:800;font-size:clamp(1.9rem,9vw,2.7rem);line-height:1;text-transform:uppercase;box-shadow:inset 0 0 0 3px var(--green),inset 0 0 0 5px #fff;white-space:nowrap;overflow:hidden}
+.blade b{font-weight:800;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis}
+.blade span{font-size:.52em;font-weight:700}
+.panel{position:relative;background:#fff;margin:9px 10px 0;border-radius:12px;padding:26px 20px 18px;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 7px var(--ink)}
+.panel::before{content:"";position:absolute;top:12px;left:50%;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#d5dadc,#7c868b 70%)}
+.panel.alone{margin:14px 0 26px}.panel.alone p+p{margin-top:8px}
+.what{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px;font-size:1.45rem;line-height:1.15;font-weight:800}
+.what b{font-weight:800}
+.facts{margin-top:6px}
+.call{margin-top:16px;border-top:3px solid var(--ink);padding-top:13px}
+.call span{display:block;font-weight:650}
+.call b{display:block;font-size:1.75rem;line-height:1.08;font-weight:850;letter-spacing:-.015em;overflow-wrap:anywhere}
+.go,.work button{display:block;width:100%;margin-top:13px;background:var(--orange);color:#111;border:3px solid #111;border-radius:9px;padding:15px 16px 11px;font:850 1.25rem/1.1 Overpass,sans-serif;text-align:center;text-decoration:none;cursor:pointer}
+.go:hover,.work button:hover{background:#ffa057}
+.go.inline{display:inline-block;width:auto;padding-inline:28px}
+.say{margin-top:15px;font-size:1.2rem;line-height:1.35}
+.say q{font-weight:750}
+.lists{margin-top:12px}
+details{margin-top:12px}
+summary{cursor:pointer;font-weight:650;text-decoration:underline;text-underline-offset:.18em;padding:6px 0}
+details p{margin-top:6px;font-size:1rem;overflow-wrap:anywhere}
+
+/* orange work-zone sign: the one thing to do */
+.work{background:var(--orange);color:#111;border-radius:14px;padding:26px 22px 22px;box-shadow:inset 0 0 0 5px var(--orange),inset 0 0 0 8px #111}
+.work h2{font-weight:850;font-size:1.95rem;line-height:1.02;letter-spacing:-.015em;text-wrap:balance}
+.work>p{margin-top:10px}
+.work form{margin-top:14px;display:grid}
+.work label{font-weight:750;margin-top:10px}
+.work input,.work select,.unsub input{width:100%;min-height:54px;margin-top:3px;border:3px solid #111;border-radius:8px;background:#fff;color:#111;font:600 1.15rem/1.2 Overpass,sans-serif;padding:8px 12px 4px}
+.work button{background:#111;color:#fff;margin-top:18px}
+.work button:hover{background:#333}
+.work .small{font-size:1rem;margin-top:12px}
+.trap{position:absolute;left:-9999px;height:0;overflow:hidden}
+.err{background:#fff;border:3px solid #111;border-radius:8px;padding:10px 12px 6px;font-weight:700;margin-top:12px}
+
+.answers{max-width:1180px;margin:48px auto 0;padding:0 18px;display:grid;gap:26px}
+.answers h2{font-weight:850;font-size:2rem;line-height:1;letter-spacing:-.02em}
+.answers h3{font-weight:800;font-size:1.3rem;line-height:1.2;margin-bottom:4px}
+.answers p{max-width:36em}
+
+.plain{max-width:760px;margin:20px auto 0;padding:0 18px}
+.plain h1{font-weight:850;font-size:clamp(2.3rem,9vw,3.4rem);line-height:1;letter-spacing:-.022em}
+.plain h2{font-weight:850;font-size:1.5rem;margin:34px 0 6px}
+.plain>p{margin-top:12px}.big{font-size:1.35rem;line-height:1.35}
+.rates{width:100%;border-collapse:collapse;margin-top:22px;background:#fff;border:4px solid var(--ink)}
+.rates th,.rates td{display:block;text-align:left;padding:0 18px}
+.rates tr{display:block;border-top:3px solid var(--ink);padding:16px 0 13px}
+.rates tr:first-child{border-top:0}
+.rates th{font-weight:850;font-size:1.3rem}
+.rates b{font-size:1.5rem;font-weight:850}
+.rates a{font-weight:800;white-space:nowrap}
+.cities{list-style:none;padding:0;margin-top:20px;columns:2;font-weight:700}.cities a{display:block;padding:9px 0}
+.unsub{margin-top:16px;max-width:420px}.unsub button{margin-top:14px;background:#111;color:#fff;border:0;border-radius:8px;padding:16px 26px 12px;font:800 1.15rem/1.1 Overpass,sans-serif;cursor:pointer}
+.copybox{margin-top:18px}.copybox h3{font-weight:750;font-size:1.05rem}
+.copybox textarea{width:100%;margin-top:6px;border:3px solid #111;border-radius:8px;padding:12px;font:500 1.05rem/1.4 Overpass,sans-serif;background:#fff;color:#111;resize:vertical;field-sizing:content}
+.copybox button{margin-top:6px;background:#111;color:#fff;border:0;border-radius:8px;padding:15px 30px 11px;font:800 1.15rem/1.1 Overpass,sans-serif;cursor:pointer}
+
+.foot{max-width:1180px;margin:56px auto 0;padding:22px 18px 40px;border-top:3px solid var(--ink);font-size:1rem}
+.foot p{margin-top:12px}.foot a{display:inline-block;padding:5px 0;margin-right:14px;font-weight:650}
+.foot-trades a{font-weight:500}
+
+@media (min-width:640px){
+.rates tr{display:grid;grid-template-columns:150px 150px 1fr;align-items:baseline}
+.rates th,.rates td{padding-right:8px}
+.cities{columns:3}
+.answers{grid-template-columns:1fr 1fr;gap:30px 48px}.answers h2{grid-column:1/-1}
+}
+@media (min-width:960px){
+.street{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:44px;padding:0 24px;align-items:start}
+.lead{position:sticky;top:20px}
+.guide{padding:36px 34px 34px}
+.guide p{font-size:1.25rem}
+.picker{gap:9px;margin-top:22px}.picker a{min-height:52px;font-size:1.08rem}
+.run{padding-top:4px}
+.answers{padding:0 24px;grid-template-columns:repeat(3,1fr);margin-top:72px}
+.top{padding:16px 24px 20px}
+}
