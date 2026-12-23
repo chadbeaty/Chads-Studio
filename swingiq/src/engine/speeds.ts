@@ -126,6 +126,7 @@ export function analyzeSpeeds(frames: MotionFrame[], ctx: SpeedContext): SpeedRe
   // Scale over the plate: gravity on the pitch + the ball's size.
   let scale: (Scale & { agree?: boolean; parts?: Scale[] }) | null = null;
   let dRef = 0;
+  let batted = hit.batted ?? [];
   if (pitch) {
     const g = gravityScale(pitch, ctx.ball);
     // Not being sure how fast it was changing distance makes the fall a shakier ruler.
@@ -135,7 +136,11 @@ export function analyzeSpeeds(frames: MotionFrame[], ctx: SpeedContext): SpeedRe
   } else if (hit.batted) {
     // No flight in to go by: the ball's own size right off the bat is the ruler. Off a tee it's checked against the
     // size of the spot where the ball sat: if the two don't match, the ± gets wider.
-    const first = hit.batted.slice(0, 5).map((o) => o.d);
+    // Here the ball's width is the only ruler, so it's taken from brightness where it can be: phone video keeps color at
+    // half resolution, and a small ball's color bleeds about a pixel past its edge. (With a pitch, gravity is the
+    // main ruler and the widths stay as they were.)
+    batted = byBrightness(hit.batted);
+    const first = batted.slice(0, 5).map((o) => o.d);
     dRef = median(first);
     scale = ballSizeScale(first, ctx.ball);
     if (scale && hit.restD !== null) scale = { ...scale, rel: Math.hypot(scale.rel, Math.min(0.05, Math.abs(hit.restD / dRef - 1) / 2)) };
@@ -189,7 +194,7 @@ export function analyzeSpeeds(frames: MotionFrame[], ctx: SpeedContext): SpeedRe
     m.batSpeed = unavailable("batSpeed", why);
     return result();
   }
-  const ev = exitVelocity(toPoints(hit.batted), scale, dRef, ctx.cam, hit.contact ? hit.contact.t / 1000 : undefined, ctx.ball);
+  const ev = exitVelocity(toPoints(batted), scale, dRef, ctx.cam, hit.contact ? hit.contact.t / 1000 : undefined, ctx.ball);
   if (!ev || ev.mph < 10 || ev.mph > 140) {
     const why = "The ball off the bat wasn't tracked cleanly enough.";
     m.exitVelocity = unavailable("exitVelocity", why);
@@ -243,6 +248,17 @@ export function analyzeSpeeds(frames: MotionFrame[], ctx: SpeedContext): SpeedRe
     reason: `Worked out from exit velo${hit.from === "tee" ? " off a tee" : hit.from === "pitch" ? " and pitch speed" : ""}, assuming you hit it on the sweet spot. Reads low on a mishit.`,
   };
   return result();
+}
+
+/**
+ * The batted ball with its widths taken from brightness alone, when most frames have one. A frame without one (the
+ * ball over the bat, say) gets its full-mask width scaled by the typical ratio of the two. Else as it was.
+ */
+function byBrightness(obs: BallObs[]): BallObs[] {
+  const both = obs.filter((o) => o.dl !== undefined && o.d > 0);
+  if (both.length < Math.max(3, 0.7 * obs.length)) return obs;
+  const k = median(both.map((o) => o.dl! / o.d));
+  return obs.map((o) => ({ ...o, d: o.dl ?? o.d * k }));
 }
 
 /** What a player should know when the frame rate is their own pick and nothing in the clip can confirm it. */

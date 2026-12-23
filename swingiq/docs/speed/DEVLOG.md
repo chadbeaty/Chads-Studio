@@ -102,7 +102,8 @@ pair the hit with.
 - **Phone video color** (found by the tee browser test, which read 55 mph on an 80 mph ball): video keeps color at
   half resolution (4:2:0), so a small ball's color bleeds about a pixel past its edge. The motion mask counts the blue
   channel too, so the ball read about 20% too wide; with its size as the only ruler, exit velo read that much low. A
-  ball-sized blob is now also sized from brightness alone (`Blob.lumaD`) when brightness shows it clearly; a ball seen
-  only by its color (against a sky of the same brightness) keeps the full mask's width. Guarded by the
-  "half-resolution color" case in `tests/unit/tee.test.ts`. Pitched readings didn't move (gravity was already the
-  stronger ruler).
+  ball-sized blob is now also sized from brightness alone (`Blob.lumaD`, `BallObs.dl`) when brightness shows it
+  clearly, and that width is used when the ball's own size is the only ruler (off a tee). A ball seen only by its
+  color keeps the full mask's width. Guarded by the "half-resolution color" case in `tests/unit/tee.test.ts`.
+- Tried and dropped: using the brightness width everywhere. On the real-batter test clips the pitched readings moved
+  (85 mph read as 95 and 72), so pitched balls keep the full mask's width; there gravity is the main ruler anyway.
