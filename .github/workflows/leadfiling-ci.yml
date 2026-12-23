@@ -1,0 +1,22 @@
+name: LeadFiling CI
+on:
+  push:
+    paths: ["leadfiling/**", ".github/workflows/leadfiling-ci.yml"]
+  pull_request:
+    paths: ["leadfiling/**", ".github/workflows/leadfiling-ci.yml"]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: leadfiling
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm test
+      - run: npm run build
