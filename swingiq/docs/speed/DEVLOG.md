@@ -80,3 +80,19 @@ averaging over three *frames* (a tenth of a second at 30 fps, a fifth at 15), wh
 - **Floor**: in a fresh session around 13 fps, 2 of 8 swings were skipped; at 4 fps it hardly works. Setup already warns
   under 15 fps. Not yet tried on a real phone.
 - Tried and dropped: averaging the analyzer's hand speed by time as well. It picked the follow-through more often.
+
+## 2026-12-23: exit velo off a tee and a side toss
+Owner's ask: a ball off a tee or a side toss came back "Couldn't find the ball", because exit velo needed a pitch to
+pair the hit with.
+- **Tee**: the ball leaves a ball-sized empty spot when it goes; the hit is traced back to it, which also pins contact.
+  With no arc to use, the ball's own size is the ruler, checked against the size of the spot it sat on.
+- **Side toss**: a slow ball that ends where the hit starts. Its change of distance from the camera is undone before
+  gravity is used as a ruler. Pitch speed isn't reported for a toss.
+- Only the flight before a net or a bounce counts.
+- **Slo-mo setting**: a pitch falling at the right rate proves the clock. Off a tee nothing does, so a setting picked by
+  hand is taken on trust: confidence is capped lower and the speed card says so.
+- **Fallback bat speed** from exit velo uses an incoming speed of zero off a tee and a small one for a toss.
+- **Display**: the speed card shows "Off a tee" or "Side toss" in place of pitch speed and pitch drop. Bat DNA keeps tee
+  and pitched exit velo apart, and the Bats comparison doesn't pick an exit velo winner across the two.
+- Checked on rendered 240 fps clips only (tee 24 of 24, side toss 24 of 24, misses 22 of 22 refused). At 120 fps a
+  hard hit filmed close can be missed. Not checked on real tee video or against a radar: no accuracy claim.

@@ -213,7 +213,7 @@ export default function SwingDetail() {
             </div>
           </Panel>
           <div className="mt-4">
-            <SpeedCard metrics={a.metrics} source={swing.source} history={hist} />
+            <SpeedCard metrics={a.metrics} source={swing.source} history={hist} hitFrom={a.hitFrom} />
           </div>
         </div>
       </div>

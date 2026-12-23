@@ -1,4 +1,5 @@
 import { footDownVerdict } from "@/engine/gap";
+import { CLOCK_NOTE } from "@/engine/speeds";
 import type { HitFrom, MetricKey, MetricValue } from "@/engine/types";
 
 type Metrics = Partial<Record<MetricKey, MetricValue>>;
@@ -14,6 +15,14 @@ export function speedSummary(m: Metrics): string | null {
 /** A tee or a toss gets named; a pitched ball is the normal case and shows its pitch speed instead. */
 export function hitFromLabel(from?: HitFrom): string | null {
   return from === "tee" ? "Off a tee" : from === "toss" ? "Side toss" : null;
+}
+
+/**
+ * True when exit velo rests on a slo-mo setting picked by hand that nothing in the clip could check (no pitch falling
+ * in to prove the clock, as off a tee). The number is only right if that setting is.
+ */
+export function slowMoUnchecked(m?: MetricValue): boolean {
+  return !!m && m.source !== "unavailable" && m.value !== null && !!m.reason?.includes(CLOCK_NOTE);
 }
 
 /** "Every frame" only when it was. */

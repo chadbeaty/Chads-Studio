@@ -246,7 +246,7 @@ export function analyzeSpeeds(frames: MotionFrame[], ctx: SpeedContext): SpeedRe
 }
 
 /** What a player should know when the frame rate is their own pick and nothing in the clip can confirm it. */
-const CLOCK_NOTE = "There was no pitch to check the slo-mo setting against, so this is only right if that setting is.";
+export const CLOCK_NOTE = "There was no pitch to check the slo-mo setting against, so this is only right if that setting is.";
 
 function scaleText(source: string, from: HitFrom | null): string {
   if (source === "gravity + ball size") return `the ${from === "toss" ? "toss" : "pitch"}'s fall and the ball's size`;

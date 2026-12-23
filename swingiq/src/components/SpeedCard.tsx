@@ -1,21 +1,26 @@
 "use client";
 import Link from "next/link";
-import type { MetricValue, MetricKey } from "@/engine/types";
+import type { HitFrom, MetricValue, MetricKey } from "@/engine/types";
+import { hitFromLabel, slowMoUnchecked } from "@/lib/recordText";
 import { RangeBar, speedDomain } from "./viz/RangeBar";
 
 /**
  * Exit velo and bat speed, big, with their ± range drawn on a scale next to the player's own average and best. From a
- * slo-mo video only; anything else gets a short note on how to get them.
+ * slo-mo video only; anything else gets a short note on how to get them. A ball off a tee or a side toss has no pitch
+ * to show, so that cell says how the ball got there instead.
  */
 export function SpeedCard({
   metrics,
   source,
   history,
+  hitFrom,
 }: {
   metrics: Partial<Record<MetricKey, MetricValue>>;
   source?: "live" | "video";
   history?: { ev: number[]; bat: number[] };
+  hitFrom?: HitFrom;
 }) {
+  const offLabel = hitFromLabel(hitFrom);
   const ev = metrics.exitVelocity;
   const bat = metrics.batSpeed;
   const la = metrics.launchAngle;
@@ -83,14 +88,23 @@ export function SpeedCard({
           <dt className="text-chalk-3">Launch</dt>
           <dd className="num text-[17px] text-chalk">{has(la) ? `${la.value}°` : "—"}</dd>
         </div>
-        <div className="bg-night-2 px-3 py-2">
-          <dt className="text-chalk-3">Pitch</dt>
-          <dd className="num text-[17px] text-chalk">{has(pitch) ? `${Math.round(pitch.value)} mph` : "—"}</dd>
-        </div>
-        <div className="bg-night-2 px-3 py-2">
-          <dt className="text-chalk-3">Pitch drop</dt>
-          <dd className="num text-[17px] text-chalk">{has(descent) ? `${descent.value}°` : "—"}</dd>
-        </div>
+        {offLabel ? (
+          <div className="col-span-2 bg-night-2 px-3 py-2" data-testid="speed-hit-from">
+            <dt className="text-chalk-3">Ball</dt>
+            <dd className="text-[17px] text-chalk">{offLabel}</dd>
+          </div>
+        ) : (
+          <>
+            <div className="bg-night-2 px-3 py-2">
+              <dt className="text-chalk-3">Pitch</dt>
+              <dd className="num text-[17px] text-chalk">{has(pitch) ? `${Math.round(pitch.value)} mph` : "—"}</dd>
+            </div>
+            <div className="bg-night-2 px-3 py-2">
+              <dt className="text-chalk-3">Pitch drop</dt>
+              <dd className="num text-[17px] text-chalk">{has(descent) ? `${descent.value}°` : "—"}</dd>
+            </div>
+          </>
+        )}
         {has(attack) && (
           <div className="col-span-3 bg-night-2 px-3 py-2">
             <dt className="text-chalk-3">Attack angle</dt>
@@ -109,7 +123,12 @@ export function SpeedCard({
       )}
       {has(bat) && bat.method !== "barrel tracking" && (
         <p className="mt-3 text-[12px] leading-relaxed text-chalk-3">
-          The bat wasn&apos;t clear enough to track, so bat speed is worked out from exit velo and pitch speed, assuming a sweet-spot hit. A mishit reads low.
+          The bat wasn&apos;t clear enough to track, so bat speed is worked out from exit velo{hitFrom === "tee" ? " with the ball sitting still on the tee" : hitFrom === "toss" ? " and a slow toss" : " and pitch speed"}, assuming a sweet-spot hit. A mishit reads low.
+        </p>
+      )}
+      {slowMoUnchecked(ev) && (
+        <p className="mt-3 text-[13px] text-amber" data-testid="speed-clock-warning">
+          You picked the slo-mo setting and nothing in this clip could check it, so this speed is only right if that setting is. Upload the original slo-mo video from Photos and Gapper reads the setting from the file.
         </p>
       )}
       {!has(ev) && ev?.reason && <p className="mt-3 text-[13px] text-amber">{ev.reason}</p>}

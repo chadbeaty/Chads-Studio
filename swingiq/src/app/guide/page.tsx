@@ -79,11 +79,12 @@ export default function GuidePage() {
         <li><span className="text-chalk">Phone on a stand or fence</span>, not in your hand. The background has to stay still.</li>
         <li><span className="text-chalk">Side view</span>: across the plate facing the hitter&apos;s chest, 10 to 15 feet away, chest high, tipped slightly down.</li>
         <li><span className="text-chalk">Frame it wide enough</span> to see the pitch dropping in and 4 to 6 feet in front of the plate. The arc is Gapper&apos;s ruler.</li>
+        <li><span className="text-chalk">Off a tee or a side toss works too.</span> Keep the whole tee and the ball on it in the shot, and stop the clip before the ball reaches the net. Use 240 fps: at 120 a hard hit filmed close can be missed. With no pitch dropping in, Gapper uses the ball&apos;s own size as the ruler, so the ± range is a little wider.</li>
         <li><span className="text-chalk">Bright light.</span> Daylight is best. Dim light blurs the ball and the numbers get a wider ± range or none at all.</li>
         <li><span className="text-chalk">One or a few swings per clip.</span> On the Record screen tap <span className="text-chalk">Upload a video</span> (the Record button opens a normal-speed camera). Gapper works out the slo-mo speed from the file, or asks if it can&apos;t tell.</li>
       </ol>
       <p className="mt-3 text-[14px] text-chalk-3">
-        Every speed shows a ± range. If something&apos;s off (no pitch in the shot, too dark), you&apos;ll see why instead of a number.
+        Every speed shows a ± range. If something&apos;s off (the ball out of the shot, too dark), you&apos;ll see why instead of a number.
       </p>
 
       <h2 className="mt-8 head text-lg">What the live checks mean</h2>

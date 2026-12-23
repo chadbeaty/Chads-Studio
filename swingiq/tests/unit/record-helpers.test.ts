@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { MetricValue } from "@/engine/types";
-import { framesLabel, hitFromLabel, lastBat, onTimeShare, speedSummary } from "@/lib/recordText";
+import { CLOCK_NOTE } from "@/engine/speeds";
+import { framesLabel, hitFromLabel, lastBat, onTimeShare, slowMoUnchecked, speedSummary } from "@/lib/recordText";
 
 const mv = (key: MetricValue["key"], value: number | null): MetricValue => ({ key, source: value === null ? "unavailable" : "cv_estimated", value, confidence: 0.6, plusMinus: 4 });
 
@@ -20,6 +21,16 @@ describe("how the ball got to the bat", () => {
     expect(hitFromLabel("toss")).toBe("Side toss");
     expect(hitFromLabel("pitch")).toBeNull();
     expect(hitFromLabel(undefined)).toBeNull();
+  });
+});
+
+describe("a slo-mo setting nothing could check", () => {
+  it("flags exit velo that rests on a hand-picked slo-mo setting, and nothing else", () => {
+    const ev = mv("exitVelocity", 71);
+    expect(slowMoUnchecked({ ...ev, reason: `Ball speed right off the bat, off a tee, from ball tracking over 9 frames. ${CLOCK_NOTE}` })).toBe(true);
+    expect(slowMoUnchecked({ ...ev, reason: "Ball speed right off the bat, from ball tracking over 9 frames." })).toBe(false);
+    expect(slowMoUnchecked({ ...mv("exitVelocity", null), reason: CLOCK_NOTE })).toBe(false);
+    expect(slowMoUnchecked(undefined)).toBe(false);
   });
 });
 
