@@ -186,6 +186,13 @@ export function citiesPage(cities) {
   });
 }
 
+export function lostPage() {
+  return layout({
+    title: 'Page not found | LeadFiling', desc: 'That page isn’t here.', path: '/', noindex: true,
+    body: `<div class="plain"><h1>Wrong turn</h1><p class="big">That page isn’t here anymore. The jobs are.</p><p><a class="go inline" href="/">See today’s jobs</a></p></div>`,
+  });
+}
+
 export function unsubscribePage(state) {
   const done = state === 'done';
   return layout({

@@ -178,6 +178,16 @@
       "permanent": true
     },
     {
+      "source": "/permits/chicago/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/permits/chicago/:rest*/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
       "source": "/permits/chicago/:rest*",
       "destination": "/",
       "permanent": true

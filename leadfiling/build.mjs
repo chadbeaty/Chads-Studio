@@ -1,7 +1,7 @@
 // Puts the site together in public/: the saved old pages first, the new ones on top.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
-import { pricingPage, contactPage, citiesPage, unsubscribePage } from './lib/html.mjs';
+import { pricingPage, contactPage, citiesPage, unsubscribePage, lostPage } from './lib/html.mjs';
 import { TRADES } from './lib/trades.mjs';
 import { SITE, FB_GROUP, EMAIL } from './lib/config.mjs';
 
@@ -23,6 +23,7 @@ write('pricing.html', pricingPage());
 write('contact.html', contactPage());
 write('cities.html', citiesPage(cities));
 write('unsubscribe/index.html', unsubscribePage());
+write('404.html', lostPage());
 
 const walk = (d) => fs.readdirSync(`${out}${d}`, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]));
 const urls = ['/', ...TRADES.map((t) => `/${t.slug}`), '/pricing.html', '/contact.html', '/cities.html', '/lists.html',
