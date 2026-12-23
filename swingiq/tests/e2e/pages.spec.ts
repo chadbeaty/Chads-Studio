@@ -236,9 +236,11 @@ test("a visitor adds a bat from the public list: set up a hitter, land on the fo
   await page.getByRole("button", { name: "Save bat" }).click();
   await expect(page.getByText("Monsta Torch").first()).toBeVisible();
   await expect(page).toHaveURL(/\/bats$/);
-  // A made-up bat in the address does nothing.
+  // A made-up bat in the address does nothing: the form stays shut. (The empty page's "Add a bat" only shows until the
+  // saved bat loads, so this checks the header's button and the saved bat instead.)
   await page.goto("/bats?brand=Acme&model=Rocket");
-  await expect(page.getByRole("button", { name: "Add a bat" })).toBeVisible();
+  await expect(page.getByText("Monsta Torch").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Add bat", exact: true })).toBeVisible();
   await expect(page.getByLabel("Weight in ounces")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
