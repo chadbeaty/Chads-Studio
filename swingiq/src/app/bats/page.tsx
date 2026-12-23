@@ -7,7 +7,7 @@ import { Button, ButtonLink, Empty, Meter, PageSkeleton, PageTitle, Panel, Secti
 import { CATEGORY_LABEL } from "@/engine/scoring";
 import type { ScoreCategoryKey } from "@/engine/types";
 import { BAT_CERTS, BAT_MODEL_COUNT, catalogBrand, catalogModel, type CatalogHit } from "@/lib/batcatalog";
-import { MIN_SWINGS_TO_COMPARE, batStats, type BatStats } from "@/lib/batdna";
+import { MIN_SWINGS_TO_COMPARE, batStats, sameKindOfHits, type BatStats } from "@/lib/batdna";
 import { batFromSearch, setupForBatHref } from "@/lib/batlink";
 import { shrinkPhoto } from "@/lib/photo";
 import { db, uid } from "@/lib/store/db";
@@ -346,7 +346,7 @@ function BatCard({ bat, s, onRemove, onPhoto }: { bat: Bat; s: BatStats | undefi
           <div className="mt-4 grid grid-cols-3 gap-3 border-t border-line pt-4">
             <Stat label="Swings" value={s.swings} size="sm" note={s.enough ? "enough to compare" : `${s.needMore} more to compare with other bats`} />
             <Stat label="Avg score" value={s.avgScore ?? "—"} size="sm" />
-            <Stat label="Exit velo" value={s.exitVelocity ? Math.round(s.exitVelocity.avg) : "—"} unit={s.exitVelocity ? "mph" : undefined} size="sm" source={s.exitVelocity ? (s.exitVelocity.sensor ? "sensor" : "slomo") : undefined} note={s.exitVelocity ? `best ${Math.round(s.exitVelocity.best)}` : undefined} />
+            <Stat label="Exit velo" value={s.exitVelocity ? Math.round(s.exitVelocity.avg) : "—"} unit={s.exitVelocity ? "mph" : undefined} size="sm" source={s.exitVelocity ? (s.exitVelocity.sensor ? "sensor" : "slomo") : undefined} note={s.exitVelocity ? `best ${Math.round(s.exitVelocity.best)}${s.exitVelocity.off === "tee" ? " · off a tee or toss" : ""}` : undefined} />
           </div>
           <div className="mt-4">
             <div className="flex items-baseline justify-between text-[13px]">
@@ -374,7 +374,10 @@ function speedNote(st: { n: number; sensor: number; video: number }) {
 }
 
 function BatCompare({ a, b }: { a: BatStats; b: BatStats }) {
-  const rows: { label: string; va: number | null; vb: number | null; higherBetter: boolean; fmt: (x: number) => string }[] = [
+  // A pitched ball comes off the bat a few mph harder than one off a tee, so exit velos only get a winner when both
+  // bats were hit the same way.
+  const evFair = sameKindOfHits(a, b);
+  const rows: { label: string; va: number | null; vb: number | null; higherBetter: boolean; fmt: (x: number) => string; noWinner?: boolean }[] = [
     { label: "Average score", va: a.avgScore, vb: b.avgScore, higherBetter: true, fmt: (x) => String(x) },
     { label: "Score consistency", va: a.scoreConsistency, vb: b.scoreConsistency, higherBetter: true, fmt: (x) => String(x) },
     { label: "Timing spread (ms)", va: a.timingSpreadMs, vb: b.timingSpreadMs, higherBetter: false, fmt: (x) => `±${x}` },
@@ -386,8 +389,8 @@ function BatCompare({ a, b }: { a: BatStats; b: BatStats }) {
       fmt: (x: number) => String(x),
     })),
     { label: "Contact heard (%)", va: a.contactRate ? Math.round(a.contactRate.rate * 100) : null, vb: b.contactRate ? Math.round(b.contactRate.rate * 100) : null, higherBetter: true, fmt: (x) => `${x}%` },
-    { label: "Exit velo (avg)", va: a.exitVelocity ? Math.round(a.exitVelocity.avg * 10) / 10 : null, vb: b.exitVelocity ? Math.round(b.exitVelocity.avg * 10) / 10 : null, higherBetter: true, fmt: (x) => `${x} mph` },
-    { label: "Exit velo (best 3)", va: a.exitVelocity ? Math.round(a.exitVelocity.best) : null, vb: b.exitVelocity ? Math.round(b.exitVelocity.best) : null, higherBetter: true, fmt: (x) => `${x} mph` },
+    { label: "Exit velo (avg)", va: a.exitVelocity ? Math.round(a.exitVelocity.avg * 10) / 10 : null, vb: b.exitVelocity ? Math.round(b.exitVelocity.avg * 10) / 10 : null, higherBetter: true, fmt: (x) => `${x} mph`, noWinner: !evFair },
+    { label: "Exit velo (best 3)", va: a.exitVelocity ? Math.round(a.exitVelocity.best) : null, vb: b.exitVelocity ? Math.round(b.exitVelocity.best) : null, higherBetter: true, fmt: (x) => `${x} mph`, noWinner: !evFair },
     { label: "Bat speed (avg)", va: a.batSpeed ? Math.round(a.batSpeed.avg * 10) / 10 : null, vb: b.batSpeed ? Math.round(b.batSpeed.avg * 10) / 10 : null, higherBetter: true, fmt: (x) => `${x} mph` },
   ];
   return (
@@ -395,7 +398,7 @@ function BatCompare({ a, b }: { a: BatStats; b: BatStats }) {
       <table className="w-full min-w-[20rem] text-[14px]">
         <tbody className="divide-y divide-line">
           {rows.map((r) => {
-            const win = r.va !== null && r.vb !== null && r.va !== r.vb ? ((r.va > r.vb) === r.higherBetter ? "a" : "b") : null;
+            const win = !r.noWinner && r.va !== null && r.vb !== null && r.va !== r.vb ? ((r.va > r.vb) === r.higherBetter ? "a" : "b") : null;
             return (
               <tr key={r.label}>
                 <td className="px-3 py-2 text-chalk-2">{r.label}</td>
@@ -406,6 +409,11 @@ function BatCompare({ a, b }: { a: BatStats; b: BatStats }) {
           })}
         </tbody>
       </table>
+      {!evFair && (
+        <p className="border-t border-line px-3 py-2 text-[13px] text-chalk-3" data-testid="ev-not-comparable">
+          Exit velo isn&apos;t compared: one bat was hit off a tee or toss and the other off pitching, and a pitched ball comes off the bat harder. Hit both the same way to compare them.
+        </p>
+      )}
     </div>
   );
 }

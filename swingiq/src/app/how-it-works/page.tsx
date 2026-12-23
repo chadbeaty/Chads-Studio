@@ -140,7 +140,9 @@ export default function HowItWorks() {
         of the ball. <span className="text-chalk">Bat speed</span> is its own measurement: Gapper finds the bat in every frame and fits one rigid swing to all of them, using
         your bat&apos;s real length as the ruler, then reports the peak speed of the sweet spot (6 inches from the end of the barrel, the same point bat sensors use). From the side the
         barrel points at the camera at contact, which is why it takes the whole swing, not one frame. When the bat isn&apos;t clear enough, bat speed falls back to a number worked
-        out from exit velo and pitch speed, and says so. Attack angle needs Gapper&apos;s own 240 fps camera in the iPhone app, which knows which way is level. Bat speed hasn&apos;t
+        out from exit velo and pitch speed (or from exit velo alone off a tee), and says so. Off a tee or a side toss there&apos;s no arc to use as a ruler, so exit velo
+        uses the ball&apos;s own size and the spot it sat on, with a wider ± range, and the card says &ldquo;Off a tee&rdquo; or &ldquo;Side toss&rdquo; in place of pitch speed. Tee
+        and side toss reads haven&apos;t been checked on real video or against a radar yet. Attack angle needs Gapper&apos;s own 240 fps camera in the iPhone app, which knows which way is level. Bat speed hasn&apos;t
         been checked against a bat sensor on real swings yet, so treat it as an estimate with its ± range.
       </p>
       <p className="mt-3 text-[15px] leading-relaxed text-chalk-2">

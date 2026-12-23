@@ -9,6 +9,8 @@ const video = join(__dirname, "..", "fixtures", "video", "swing.webm");
 // Built by scripts/fetch-test-video.sh; see tests/fixtures/build/speed-video.build.ts.
 const speed240 = join(__dirname, "..", "fixtures", "video", "speed240.webm");
 const speed240x8 = join(__dirname, "..", "fixtures", "video", "speed240x8.webm");
+// The same swing with the ball sitting on a tee until it's hit (80 mph, 15° launch, no pitch).
+const tee240 = join(__dirname, "..", "fixtures", "video", "tee240.webm");
 
 async function speedOnSwingPage(page: Page) {
   await page.getByRole("link", { name: /Exit velo/ }).first().click();
@@ -196,6 +198,29 @@ test("slo-mo video: exit velo, launch angle, pitch speed and bat speed", async (
   // Bat DNA and the dashboard pick it up.
   await page.goto("/");
   await expect(page.getByText("Top exit velo")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("slo-mo video off a tee: exit velo with no pitch, labeled off a tee", async ({ page }) => {
+  test.skip(!existsSync(tee240), "Run scripts/fetch-test-video.sh to build the slo-mo test clip.");
+  test.setTimeout(420_000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await newHitter(page, "Tee Work");
+  await page.goto("/record");
+  await page.getByRole("radio", { name: /Front/ }).click();
+  await page.setInputFiles("#up-input", tee240);
+  await expect(page.getByRole("heading", { name: /1 swing analyzed/ })).toBeVisible({ timeout: 300_000 });
+  const { card, ev } = await speedOnSwingPage(page);
+  // Truth is 80 mph; the reading must land within about 10% and show its ± range.
+  expect(ev).toBeGreaterThan(71);
+  expect(ev).toBeLessThan(89);
+  await expect(card.getByText(/± \d+ mph/).first()).toBeVisible();
+  // No pitch to show: the card says how the ball got there instead.
+  await expect(card.getByTestId("speed-hit-from")).toHaveText(/Off a tee/);
+  await expect(card.getByText("Pitch drop")).toHaveCount(0);
+  // A true 240 fps file proves its own clock, so there's no slo-mo warning.
+  await expect(card.getByTestId("speed-clock-warning")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

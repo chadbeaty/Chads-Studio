@@ -5,7 +5,7 @@ import { analyzeBatSpeed, type BatSpeedResult } from "@/engine/batspeed";
 import { BatTracker, type BatHints } from "@/engine/battrack";
 import { ContactListener } from "@/engine/contact";
 import { SwingDetector, type SwingWindow } from "@/engine/detector";
-import { L, NOSE_TO_ANKLE_FRACTION, frameHasBody, median, noseToAnkles } from "@/engine/geometry";
+import { L, NOSE_TO_ANKLE_FRACTION, frameHasBody, median, noseToAnkles, outwardDir } from "@/engine/geometry";
 import { MotionTracker } from "@/engine/motion";
 import { analyzeSpeeds, checkTimeBase, mergeBatSpeed } from "@/engine/speeds";
 import type { CameraView, Handedness, MetricKey, MetricValue, PoseFrame, SwingAnalysis } from "@/engine/types";
@@ -209,7 +209,9 @@ export async function analyzeVideo(o: VideoAnalysisOptions): Promise<VideoAnalys
     let maxSpeed = 0;
     const rejected: string[] = [];
     /** Swings whose ball speeds get a second, ball-only pass (see refineSpeeds). */
-    const speedJobs: { entry: SwingEntry; win: SwingWindow; bodyPxPerIn: number | null; hintT: number | null }[] = [];
+    const speedJobs: { entry: SwingEntry; win: SwingWindow; bodyPxPerIn: number | null; hintT: number | null; outDir: 1 | -1 | null }[] = [];
+    // A high-speed file or Gapper's camera carries its own clock. A slow-motion setting is somebody's word for it.
+    const clockKnown = slowMo === 1;
 
     const capture = (win: SwingWindow) => {
       const clipFrames = history.filter((f) => f.t >= win.clipStart && f.t <= win.clipEnd);
@@ -229,6 +231,7 @@ export async function analyzeVideo(o: VideoAnalysisOptions): Promise<VideoAnalys
           previous,
         });
       let analysis = read(null);
+      const outDir = outwardDir(clipFrames, o.hand, analysis.phases.contact, geom);
       // Ball speeds from the same frames (slow motion only; otherwise each says why not).
       try {
         const sp = analyzeSpeeds(motion.frames(win.clipStart, win.clipEnd), {
@@ -239,19 +242,22 @@ export async function analyzeVideo(o: VideoAnalysisOptions): Promise<VideoAnalys
           hintT: analysis.phases.contact,
           fps: fpsReal,
           frameHeight: th,
+          outDir,
+          clockKnown,
         });
         // Seeing the ball leave the bat pins contact down better than the hands do.
         if (sp.contactT !== null && sp.debug.battedN >= 5) analysis = read(sp.contactT);
         Object.assign(analysis.metrics, sp.metrics);
+        if (sp.hitFrom) analysis.hitFrom = sp.hitFrom;
         if (sp.timeBase !== null) tbVotes.set(sp.timeBase, (tbVotes.get(sp.timeBase) ?? 0) + 2);
-        speedDebug.push({ t: Math.round(win.peak), ...sp.debug, timeBase: sp.timeBase });
+        speedDebug.push({ t: Math.round(win.peak), ...sp.debug, from: sp.hitFrom, outDir, timeBase: sp.timeBase });
       } catch (e) {
         speedDebug.push({ error: String(e) });
       }
       const canvases = buffer.detach(win.clipStart, win.clipEnd);
       const entry: SwingEntry = { read, window: win, analysis, pose: clipFrames, frameSize: geom, clip: [] };
       swings.push(entry);
-      speedJobs.push({ entry, win, bodyPxPerIn: bodyPxPerIn(clipFrames), hintT: analysis.phases.contact ?? null });
+      speedJobs.push({ entry, win, bodyPxPerIn: bodyPxPerIn(clipFrames), hintT: analysis.phases.contact ?? null, outDir });
       pending.push(encodeFrames(canvases).then((c) => void (entry.clip = c)));
     };
 
@@ -531,6 +537,8 @@ export async function analyzeVideo(o: VideoAnalysisOptions): Promise<VideoAnalys
               hintT: hint,
               fps: fpsRealAll,
               frameHeight: th,
+              outDir: job.outDir,
+              clockKnown,
             });
             if (sp.contactT !== null) contactForBat = sp.contactT;
             if (sp.contactT !== null && sp.debug.battedN >= 5) {
@@ -542,8 +550,9 @@ export async function analyzeVideo(o: VideoAnalysisOptions): Promise<VideoAnalys
             if (sp.debug.battedN >= 5) {
               for (const k of SPEED_KEYS) delete job.entry.analysis.metrics[k];
               Object.assign(job.entry.analysis.metrics, sp.metrics);
+              job.entry.analysis.hitFrom = sp.hitFrom ?? undefined;
             }
-            speedDebug.push({ t: Math.round(job.win.peak), refine: sp.debug.battedN >= 5 ? "used" : "kept first pass", cov: Math.round(cov * 100) / 100, ...sp.debug });
+            speedDebug.push({ t: Math.round(job.win.peak), refine: sp.debug.battedN >= 5 ? "used" : "kept first pass", cov: Math.round(cov * 100) / 100, from: sp.hitFrom, ...sp.debug });
           } catch (e) {
             speedDebug.push({ refine: "error", error: String(e) });
           }

@@ -99,4 +99,14 @@ describe("accuracy export", () => {
     expect(rows[0].ref_ev_mph).toBe("78");
     expect(toCsv(rows).split("\n")[0]).toMatch(/^swing_id,date,/);
   });
+
+  it("fills in tee and side toss on its own, and leaves pitched blank (machine, front toss or live: only the tester knows)", () => {
+    const base = { sessionId: "x", playerId: "p", n: 1, at: 0, view: "side", hand: "R", pose: [], frameSize: { width: 1, height: 1 }, clipFrames: 0 };
+    const rows = validationRows(
+      (["tee", "toss", "pitch", undefined] as const).map((hitFrom, i) => ({ ...base, id: `s${i}`, analysis: { metrics: {}, hitFrom } })) as unknown as SwingRecord[],
+      [],
+      [],
+    );
+    expect(rows.map((r) => r.drill)).toEqual(["tee", "side toss", "", ""]);
+  });
 });

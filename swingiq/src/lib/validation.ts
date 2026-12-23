@@ -61,7 +61,8 @@ export function validationRows(swings: SwingRecord[], sessions: Session[], bats:
       source: s.source ?? "",
       view: s.view,
       setting: "",
-      drill: "",
+      // Tee and toss show in the video. A pitched ball could be a machine, front toss or live: the tester knows.
+      drill: s.analysis.hitFrom === "tee" ? "tee" : s.analysis.hitFrom === "toss" ? "side toss" : "",
       lighting: "",
       distance_ft: "",
       bat: b ? `${b.brand} ${b.model}`.trim() : "",

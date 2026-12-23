@@ -5,6 +5,7 @@
 #  - swing.webm: the same swing as a video file, for the record/upload test
 #  - speed240.webm / speed240x8.webm: the swing at 240 fps with a softball of known speed drawn in, for the slo-mo
 #    exit-velocity test (true 240 fps, and as an 8x slowed 30 fps export)
+#  - tee240.webm: the same swing at 240 fps with the ball on a tee instead of pitched
 # The slow-motion original is sped back up to real time (4×) and padded with stance frames. The batter takes a toe
 # tap and a leg lift, plants, and swings: a good test of the legs-and-feet engine.
 set -euo pipefail
@@ -22,7 +23,7 @@ fi
 if [ ! -f "$OUT/swing.webm" ]; then
   ffmpeg -v error -y -i "$OUT/swing.y4m" -c:v libvpx-vp9 -b:v 1M -deadline realtime -cpu-used 8 "$OUT/swing.webm"
 fi
-if [ ! -f "$OUT/speed240.webm" ] || [ ! -f "$OUT/speed240x8.webm" ]; then
+if [ ! -f "$OUT/speed240.webm" ] || [ ! -f "$OUT/speed240x8.webm" ] || [ ! -f "$OUT/tee240.webm" ]; then
   npx vitest run --config vitest.fixtures.config.ts
 fi
 echo "test media ready in $OUT"

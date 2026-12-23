@@ -96,6 +96,24 @@ export function vis(lm: Landmark[], idx: readonly number[]): number {
   return s / idx.length;
 }
 
+/**
+ * Which way is out toward the pitcher in the picture: +1 right, -1 left. A hitter's front foot points the way,
+ * whichever side the camera is on. null when the feet aren't clear or are nearly in line with the camera (filmed from
+ * behind or in front, where out is toward or away from it).
+ */
+export function outwardDir(frames: PoseFrame[], hand: Handedness, contactT: number, g: FrameGeometry): 1 | -1 | null {
+  const s = sides(hand);
+  const spread: number[] = [];
+  for (const f of frames) {
+    if (!f.lm || f.t < contactT - 500 || f.t > contactT + 50) continue;
+    if (vis(f.lm, [s.leadAnkle, s.rearAnkle]) < 0.5) continue;
+    spread.push((px(f.lm[s.leadAnkle], g).x - px(f.lm[s.rearAnkle], g).x) / Math.max(1, noseToAnkles(f.lm, g)));
+  }
+  if (spread.length < 3) return null;
+  const m = median(spread);
+  return Math.abs(m) < 0.22 ? null : m > 0 ? 1 : -1;
+}
+
 /** Midpoint of both wrists in pixels: both hands are on the bat, so this tracks the grip. */
 export function hands(lm: Landmark[], g: FrameGeometry): P2 {
   return mid(px(lm[L.leftWrist], g), px(lm[L.rightWrist], g));

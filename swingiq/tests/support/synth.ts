@@ -28,6 +28,16 @@ export type SynthOpts = {
   contactAtS?: number;
   /** Multiply output timestamps (simulates a wrong slow-motion setting). */
   timeScale?: number;
+  /** How the ball gets to the bat. "tee": sitting still until it's hit. "toss": side toss (see tossMph). */
+  arrive?: "pitch" | "tee" | "toss";
+  /** Side toss velocity at contact, mph: toward the hitter, down, and away from the camera. */
+  tossMph?: { in: number; down: number; away: number };
+  /** Swing and miss: a teed ball stays put, a pitch or toss carries on through. */
+  miss?: boolean;
+  /** What the tee does when the ball is hit: stands still, whips back and forth, or gets knocked away for good. */
+  teeMove?: "still" | "wobble" | "falls";
+  /** A net this many feet in front of contact catches the ball: it stops within about a foot and drops. */
+  netFt?: number;
 };
 
 export type SynthClip = {
@@ -116,9 +126,13 @@ export function ballPath(o: SynthOpts & { w: number; h: number }) {
   const L = (o.launchDeg * Math.PI) / 180;
   const S = (o.sprayDeg * Math.PI) / 180;
   const batted = simulate(C, { x: dir * ev * Math.cos(L) * Math.cos(S), y: -ev * Math.sin(L), z: ev * Math.sin(S) }, 0.4, step, k, 0);
+  const arrive = o.arrive ?? "pitch";
   const at = (t: number): V3 | null => {
     const d = t - tc;
-    if (d < -0.6 || d > 0.4) return null;
+    if (d > 0.4) return null;
+    // On a tee the ball sits at the contact point from the start of the clip.
+    if (d < 0 && arrive === "tee") return C;
+    if (d < -0.6) return null;
     return d < 0 ? sampleAt(pitch, d) : sampleAt(batted, d);
   };
   const proj = (p: V3) => ({ x: cam.cx + (cam.fPx * p.x) / p.z, y: cam.cy + (cam.fPx * p.y) / p.z, r: (cam.fPx * R) / p.z });
@@ -157,7 +171,22 @@ export function renderHit(o: SynthOpts): SynthClip {
   const L = (o.launchDeg * Math.PI) / 180;
   const S = (o.sprayDeg * Math.PI) / 180;
   const batted = simulate(C, { x: dir * ev * Math.cos(L) * Math.cos(S), y: -ev * Math.sin(L), z: ev * Math.sin(S) }, dur - tc, step, k, 0);
-  const ballAt = (t: number): V3 => (t < tc ? sampleAt(pitch, t - tc) : sampleAt(batted, t - tc));
+  const arrive = o.arrive ?? "pitch";
+  const toss = o.tossMph ?? { in: 5, down: 3, away: 6 };
+  const tossV = { x: -dir * toss.in * MPH, y: toss.down * MPH, z: toss.away * MPH };
+  const incoming = arrive === "toss" ? simulate(C, tossV, -tc, -step, k, 0) : pitch;
+  const through = o.miss && arrive !== "tee" ? simulate(C, arrive === "toss" ? tossV : { x: -dir * vp * Math.cos(descent), y: vp * Math.sin(descent), z: 0 }, dur - tc, step, k, 0) : null;
+  const netAt = o.netFt ? batted.find((q) => Math.abs(q.p.x - C.x) >= o.netFt!) : undefined;
+  const ballAt = (t: number): V3 => {
+    if (t < tc) return arrive === "tee" ? C : sampleAt(incoming, t - tc);
+    if (o.miss) return through ? sampleAt(through, t - tc) : C;
+    if (netAt && t - tc > netAt.t) {
+      // Into the net: stops within about a foot, then drops.
+      const s = t - tc - netAt.t;
+      return { x: netAt.p.x + dir * (1 - Math.exp(-s / 0.008)), y: netAt.p.y + (s * s * G_FT_S2) / 2, z: netAt.p.z };
+    }
+    return sampleAt(batted, t - tc);
+  };
 
   // Static background: soft texture, a fence line, a darker ground.
   const bg = new Uint8ClampedArray(w * h * 4);
@@ -192,6 +221,15 @@ export function renderHit(o: SynthOpts): SynthClip {
       const bx0 = Math.round(cProj.x - dir * 330 + sway - 60);
       const by0 = Math.round(cProj.y - 260);
       fillRect(img, w, h, bx0, by0, 120, 420, [150, 105, 90]);
+    }
+    // Tee: a dark rubber post from under the ball to the ground, behind the bat.
+    if (arrive === "tee" && !(o.teeMove === "falls" && t > tc)) {
+      const since = t - tc;
+      const lean = o.teeMove === "wobble" && since > 0 && !o.miss ? 0.35 * Math.exp(-since / 0.12) * Math.sin(since * 55) : 0;
+      const ft = cam.fPx / C.z;
+      const topY = cProj.y + cProj.r + 0.05 * ft;
+      const len = 2.4 * ft;
+      drawBlurred(img, w, h, 1, () => ({ kind: "bar", x0: cProj.x + dir * len * Math.sin(lean), y0: topY + len * (1 - Math.cos(lean)), x1: cProj.x, y1: topY + len, r: 0.07 * ft }), [38, 38, 42]);
     }
     // Bat: a thick bar swinging through the contact point around the hands.
     if (o.clutter !== false && t > tc - 0.05 && t < tc + 0.04) {
