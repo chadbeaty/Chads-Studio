@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { BAT_BRANDS, BAT_CERTS, BAT_MODEL_COUNT, catalogBrand, catalogModel, searchCatalog } from "@/lib/batcatalog";
+import { BAT_BRANDS, BAT_CERTS, BAT_MODEL_COUNT, BAT_PAGE_BRANDS, brandFromSlug, brandSlug, catalogBrand, catalogModel, findBats, searchCatalog } from "@/lib/batcatalog";
+import { addBatHref, batFromSearch, setupForBatHref } from "@/lib/batlink";
 
 describe("bat catalog", () => {
   it("covers the slowpitch brands and hundreds of models", () => {
@@ -60,5 +61,55 @@ describe("bat catalog", () => {
     expect(searchCatalog("z1000").map((h) => h.model.name)).toEqual(expect.arrayContaining(["Z1000", "Super Z-1000"]));
     expect(searchCatalog("")).toEqual([]);
     expect(searchCatalog("zzzz not a bat")).toEqual([]);
+  });
+});
+
+describe("public bat pages", () => {
+  const all = BAT_BRANDS.flatMap((b) => b.models);
+
+  it("gives every maker with bats its own address, and nothing else", () => {
+    const slugs = BAT_PAGE_BRANDS.map((b) => brandSlug(b.brand));
+    expect(new Set(slugs).size).toBe(slugs.length);
+    for (const s of slugs) expect(s).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+    for (const b of BAT_PAGE_BRANDS) {
+      expect(b.models.length).toBeGreaterThan(0);
+      expect(brandFromSlug(brandSlug(b.brand))).toBe(b);
+    }
+    expect(brandFromSlug("louisville-slugger")?.brand).toBe("Louisville Slugger");
+    expect(slugs.some((s) => s.startsWith("wood"))).toBe(false);
+    expect(brandFromSlug("rip-it")).toBeNull();
+    expect(brandFromSlug("nope")).toBeNull();
+  });
+
+  it("filters by brand, load and stamp together, and with a search", () => {
+    expect(findBats({})).toHaveLength(BAT_MODEL_COUNT);
+    const r = findBats({ q: "freak", brand: "Miken", cert: "USSSA", load: "balanced" });
+    expect(r.length).toBeGreaterThan(0);
+    for (const h of r) {
+      expect(h.brand).toBe("Miken");
+      expect(h.model.certs).toContain("USSSA");
+      expect(h.model.loads).toContain("balanced");
+    }
+    // A search isn't cut off at the eight the add form shows.
+    expect(findBats({ q: "miken" }).length).toBeGreaterThan(8);
+    expect(findBats({ q: "zzzz not a bat" })).toEqual([]);
+  });
+
+  it("never lets a bat with no stamp or load on file through that filter", () => {
+    expect(findBats({ cert: "USA/ASA" })).toHaveLength(all.filter((m) => m.certs?.includes("USA/ASA")).length);
+    expect(findBats({ load: "end-loaded" }).every((h) => h.model.loads?.length)).toBe(true);
+  });
+
+  it("carries a bat to the add form and through setup, names with odd characters included", () => {
+    for (const b of BAT_BRANDS)
+      for (const m of b.models) {
+        const bat = { brand: b.brand, model: m.name };
+        expect(batFromSearch(new URL(addBatHref(bat), "https://x.test").search)).toEqual(bat);
+        expect(batFromSearch(new URL(setupForBatHref(bat), "https://x.test").search)).toEqual(bat);
+      }
+    expect(batFromSearch("")).toBeNull();
+    expect(batFromSearch("?brand=Miken")).toBeNull();
+    // Only ever a path inside the app, whatever is in the address.
+    expect(addBatHref(batFromSearch("?brand=//evil.test&model=x")!)).toMatch(/^\/bats\?/);
   });
 });

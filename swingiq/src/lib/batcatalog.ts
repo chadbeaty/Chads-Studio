@@ -312,8 +312,10 @@ export function catalogModel(brand: string, model: string): CatalogModel | null 
   return b.models.find((m) => norm(m.name) === k) ?? null;
 }
 
+export type CatalogHit = { brand: string; model: CatalogModel };
+
 /** Search brand + model together ("freak primo", "miken kp", "melee"). Every word must match; best matches first. */
-export function searchCatalog(query: string, limit = 8): { brand: string; model: CatalogModel }[] {
+export function searchCatalog(query: string, limit = 8): CatalogHit[] {
   const words = norm(query).split(" ").filter(Boolean);
   if (!words.length) return [];
   const hits: { brand: string; model: CatalogModel; rank: number }[] = [];
@@ -334,4 +336,23 @@ export function searchCatalog(query: string, limit = 8): { brand: string; model:
     .sort((a, b) => a.rank - b.rank || byName(a.brand, b.brand))
     .slice(0, limit)
     .map(({ brand, model }) => ({ brand, model }));
+}
+
+/** When the list was last rebuilt from the sources in the header. Shown on the public bat pages. */
+export const BAT_CATALOG_UPDATED = "2026-12-23";
+
+/** Brands with a page of their own on /slowpitch-bats: every maker with at least one model. "Wood" isn't a maker. */
+export const BAT_PAGE_BRANDS: CatalogBrand[] = BAT_BRANDS.filter((b) => b.models.length > 0 && !b.brand.startsWith("Wood"));
+
+/** "Louisville Slugger" → "louisville-slugger". */
+export const brandSlug = (brand: string) => norm(brand).replace(/ /g, "-");
+export const brandFromSlug = (slug: string): CatalogBrand | null => BAT_PAGE_BRANDS.find((b) => brandSlug(b.brand) === slug) ?? null;
+
+export type BatLoad = Exclude<BatBalance, "unknown">;
+export type BatFilter = { q?: string; brand?: string | null; load?: BatLoad | null; cert?: string | null };
+
+/** Every bat that fits the search, brand, load and stamp. A bat whose load or stamp isn't on file never fits a filter for one. */
+export function findBats({ q = "", brand, load, cert }: BatFilter): CatalogHit[] {
+  const base: CatalogHit[] = norm(q) ? searchCatalog(q, Infinity) : BAT_BRANDS.flatMap((b) => b.models.map((model) => ({ brand: b.brand, model })));
+  return base.filter((h) => (!brand || h.brand === brand) && (!load || !!h.model.loads?.includes(load)) && (!cert || !!h.model.certs?.includes(cert)));
 }

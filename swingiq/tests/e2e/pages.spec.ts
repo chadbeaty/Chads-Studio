@@ -183,6 +183,75 @@ test("profile: add a bat, change settings, add a second hitter", async ({ page }
   expect(errors).toEqual([]);
 });
 
+test("public bat search: find a bat, filter, share the link, open a brand", async ({ page }) => {
+  const errors = errorsOf(page);
+  await page.goto("/slowpitch-bats");
+  await expect(page.getByRole("heading", { level: 1, name: "Find your slowpitch bat" })).toBeVisible();
+  await noSideScroll(page);
+  const rack = page.getByRole("link", { name: /^Miken \d+ bats$/ });
+  await expect(rack).toBeVisible();
+  const box = await rack.boundingBox();
+  expect(box!.x + box!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+
+  await page.getByLabel("Type a bat or a brand").fill("dont blink");
+  await expect(page.getByRole("heading", { level: 3, name: "Don't Blink" }).first()).toBeVisible();
+  await expect(rack).toHaveCount(0);
+
+  await page.getByLabel("Type a bat or a brand").fill("freak");
+  await page.getByLabel("Stamp").selectOption("USA/ASA");
+  await expect(page).toHaveURL(/q=freak&stamp=USA%2FASA/);
+  const count = await page.getByRole("list", { name: "Matching bats" }).getByRole("listitem").count();
+  expect(count).toBeGreaterThan(0);
+  await expect(page.getByText(/no stamp on file/)).toBeVisible();
+  await noSideScroll(page);
+  // The address holds the whole search, so sending it to a teammate shows them the same list.
+  await page.reload();
+  await expect(page.getByLabel("Type a bat or a brand")).toHaveValue("freak");
+  await expect(page.getByRole("list", { name: "Matching bats" }).getByRole("listitem")).toHaveCount(count);
+
+  await page.getByLabel("Type a bat or a brand").fill("zzzz");
+  await expect(page.getByText("No bat on the list fits that.")).toBeVisible();
+  await page.getByRole("button", { name: "Clear search" }).click();
+  await expect(page).toHaveURL(/\/slowpitch-bats$/);
+
+  await page.getByRole("link", { name: /^Miken \d+ bats$/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Miken slowpitch bats" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 3, name: "Freak Primo", exact: true })).toBeVisible();
+  await noSideScroll(page);
+  expect(errors).toEqual([]);
+});
+
+test("a visitor adds a bat from the public list: set up a hitter, land on the form, save it", async ({ page }) => {
+  const errors = errorsOf(page);
+  await page.goto("/slowpitch-bats/monsta");
+  await page.getByRole("link", { name: "Add Monsta Torch to my bats", exact: true }).click();
+  await expect(page.getByText("Add the Monsta Torch")).toBeVisible();
+  await page.getByRole("link", { name: "Set up my hitter" }).click();
+  await page.getByLabel("Name").fill("Pat");
+  await page.getByRole("button", { name: "Let's hit" }).click();
+  await expect(page).toHaveURL(/\/bats\?brand=Monsta&model=Torch/);
+  await expect(page.getByLabel("Brand", { exact: true })).toHaveValue("Monsta");
+  await expect(page.getByLabel("Model", { exact: true })).toHaveValue("Torch");
+  await page.getByLabel("Weight in ounces").fill("26");
+  await page.getByRole("button", { name: "Save bat" }).click();
+  await expect(page.getByText("Monsta Torch").first()).toBeVisible();
+  await expect(page).toHaveURL(/\/bats$/);
+  // A made-up bat in the address does nothing.
+  await page.goto("/bats?brand=Acme&model=Rocket");
+  await expect(page.getByRole("button", { name: "Add a bat" })).toBeVisible();
+  await expect(page.getByLabel("Weight in ounces")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("search engines get the bats in the page itself, each page under its own address", async ({ request }) => {
+  const html = await (await request.get("/slowpitch-bats/miken")).text();
+  expect(html).toContain("Freak Primo");
+  expect(html).toMatch(/<link rel="canonical" href="[^"]+\/slowpitch-bats\/miken"/);
+  expect(html).toContain("BreadcrumbList");
+  expect(await (await request.get("/guide")).text()).toMatch(/<link rel="canonical" href="[^"]+\/guide"/);
+  expect((await request.get("/slowpitch-bats/acme")).status()).toBe(404);
+});
+
 for (const path of ["/swings", "/progress", "/guide", "/how-it-works", "/privacy", "/terms", "/contact", "/sign-in", "/live", "/record", "/bats", "/compare", "/profile", "/lab/belt", "/lab/hips"]) {
   test(`renders ${path}`, async ({ page }) => {
     const errors = errorsOf(page);
@@ -227,7 +296,7 @@ test("a visitor with no hitter triggers no missing pages, and search engines get
   expect(robots.status()).toBe(200);
   expect(await robots.text()).toMatch(/Disallow: \/lab\/[\s\S]*Sitemap: https:\/\/.+\/sitemap\.xml/);
   const map = await (await request.get("/sitemap.xml")).text();
-  for (const path of ["/sample", "/guide", "/how-it-works", "/privacy"]) expect(map).toContain(`${path}</loc>`);
+  for (const path of ["/sample", "/guide", "/how-it-works", "/privacy", "/slowpitch-bats", "/slowpitch-bats/louisville-slugger"]) expect(map).toContain(`${path}</loc>`);
   expect(map).not.toMatch(/\/lab|\/terms|\/contact/);
 });
 

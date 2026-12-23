@@ -3,11 +3,12 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { usePlayers } from "@/components/PlayerProvider";
 import { BatPicker } from "@/components/BatPicker";
-import { Button, Empty, Meter, PageSkeleton, PageTitle, Panel, SectionTitle, Stat } from "@/components/ui";
+import { Button, ButtonLink, Empty, Meter, PageSkeleton, PageTitle, Panel, SectionTitle, Stat } from "@/components/ui";
 import { CATEGORY_LABEL } from "@/engine/scoring";
 import type { ScoreCategoryKey } from "@/engine/types";
-import { BAT_CERTS } from "@/lib/batcatalog";
+import { BAT_CERTS, BAT_MODEL_COUNT, catalogBrand, catalogModel, type CatalogHit } from "@/lib/batcatalog";
 import { MIN_SWINGS_TO_COMPARE, batStats, type BatStats } from "@/lib/batdna";
+import { batFromSearch, setupForBatHref } from "@/lib/batlink";
 import { shrinkPhoto } from "@/lib/photo";
 import { db, uid } from "@/lib/store/db";
 import { BALANCE_LABEL, type Bat, type BatBalance, type Session, type SwingRecord } from "@/lib/store/types";
@@ -22,6 +23,28 @@ export default function BatsPage() {
   const [err, setErr] = useState<string | null>(null);
   const [photo, setPhoto] = useState<Blob | null>(null);
   const [cmp, setCmp] = useState<[string, string] | null>(null);
+
+  const [linked, setLinked] = useState<CatalogHit | null>(null);
+
+  // "Add" on the public bat pages lands here with a bat in the address: open the form with it picked. Only bats in the
+  // catalog count.
+  useEffect(() => {
+    const names = batFromSearch(window.location.search);
+    const brand = names && catalogBrand(names.brand)?.brand;
+    const model = names && catalogModel(names.brand, names.model);
+    if (!brand || !model) return;
+    /* eslint-disable react-hooks/set-state-in-effect -- the page is static, so the address can only be read here */
+    setLinked({ brand, model });
+    setForm((f) => ({ ...f, brand, model: model.name, balance: model.loads?.[0] ?? "unknown", certification: model.certs?.[0] ?? f.certification }));
+    setAdding(true);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, []);
+
+  /** Close the form and drop the bat from the address, so a reload doesn't open it again. */
+  function closeForm() {
+    setAdding(false);
+    if (window.location.search) window.history.replaceState(null, "", window.location.pathname);
+  }
 
   const load = useCallback(async () => {
     if (!player) return;
@@ -61,7 +84,7 @@ export default function BatsPage() {
     });
     setForm({ brand: "", model: "", lengthIn: "34", weightOz: "", certification: "USSSA", balance: "unknown" });
     setPhoto(null);
-    setAdding(false);
+    closeForm();
     await load();
   }
 
@@ -76,7 +99,14 @@ export default function BatsPage() {
     return (
       <>
         <PageTitle title="Bat DNA" pillar="improve" />
-        <Empty title="No hitter yet">Set one up on the Home screen first.</Empty>
+        {linked ? (
+          <Empty title={`Add the ${linked.brand} ${linked.model.name}`}>
+            <p>Set up your hitter first. It takes about a minute, no account, and then this bat is ready to save.</p>
+            <ButtonLink href={setupForBatHref({ brand: linked.brand, model: linked.model.name })} className="mt-5">Set up my hitter</ButtonLink>
+          </Empty>
+        ) : (
+          <Empty title="No hitter yet">Set one up on the Home screen first.</Empty>
+        )}
       </>
     );
 
@@ -89,7 +119,7 @@ export default function BatsPage() {
         title="Bat DNA"
         pillar="improve"
         sub="How you actually swing each bat, from your recorded swings."
-        right={<Button variant="ghost" onClick={() => setAdding((a) => !a)}>{adding ? "Cancel" : "Add bat"}</Button>}
+        right={<Button variant="ghost" onClick={() => (adding ? closeForm() : setAdding(true))}>{adding ? "Cancel" : "Add bat"}</Button>}
       />
 
       {adding && (
@@ -209,7 +239,10 @@ export default function BatsPage() {
           )}
         </>
       )}
-      <p className="mt-8 text-xs leading-relaxed text-chalk-3">
+      <p className="mt-8 text-[14px]">
+        <Link href="/slowpitch-bats" className="inline-flex min-h-11 items-center font-semibold text-optic hover:text-optic-2">Look through all {BAT_MODEL_COUNT} slowpitch bats</Link>
+      </p>
+      <p className="mt-2 text-xs leading-relaxed text-chalk-3">
         Exit velo, bat speed and launch angle come from slo-mo videos you upload, or from a sensor or radar reading you type in on a swing&apos;s page (that wins when both exist).{" "}
         <Link href="/how-it-works#speed" className="underline">How Gapper measures</Link>
       </p>

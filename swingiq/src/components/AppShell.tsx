@@ -169,6 +169,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // Setup (and "/" before a hitter exists) own the whole viewport: no app chrome.
   if (path === "/start" || (path === "/" && ready && !player)) return <main>{children}</main>;
 
+  // The public bat pages are part of the site: their own header and footer (app/slowpitch-bats/layout.tsx).
+  if (path.startsWith("/slowpitch-bats")) return <>{children}</>;
+
   return (
     <div className="mx-auto min-h-dvh max-w-[34rem] pb-[calc(7.5rem+env(safe-area-inset-bottom))] md:max-w-[84rem] md:pb-14 md:pl-64">
       <TopBar path={path} />

@@ -128,6 +128,13 @@ bat, record dot). No stock icon sets, no emoji.
   account. Signed-out hitters see one quiet line on Home; Setup and the landing page link to Sign in.
 - **Live scoreboard**: unchanged layout (see `src/components/live/Scoreboard.tsx`), now on carbon.
 
+## The public bat pages (`/slowpitch-bats`, 2026-12-23)
+Part of the site, not the app: own header and footer (`src/app/slowpitch-bats/layout.tsx`), no tab bar, works with no hitter or account.
+- **The bat is the interface.** `BatHandle` (knob, handle, taper) butts up against a barrel that stretches: you type on the barrel of the search bat, and every brand is a bat in the rack with its name on the barrel. A brushed-alloy ring covers the join.
+- **`LoadBat` shows the load**: silver (alloy) in the barrel end, long for end-loaded, short for half-ounce, none for balanced, dashed when the load isn't on file. It always sits next to the words, never alone.
+- Rows, not cards. Lime only on the one button, focus rings and "Built for slowpitch".
+- Copy rules: "not on file" for anything unknown; no claim that the list is complete; no "best bat" ranking.
+
 ## The landing page (`public/site/`)
 What a new visitor sees at getgapper.com: static `index.html`, `site.css`, `site.js`, Chivo in `fonts/`, the
 softball icon, and `assets/pose.json` (Gapper's tracked body points for a sample swing). Brief: `docs/site/BRIEF.md`.
