@@ -34,7 +34,7 @@ test('signup saves the person, sends three jobs, and says so', async () => {
   assert.equal(calls.find((c) => c.method === 'POST' && c.url.endsWith('/contacts')).body.first_name, 'painting');
   const mail = calls.find((c) => c.url.endsWith('/emails')).body;
   assert.deepEqual(mail.to, ['joe@x.com']);
-  assert.equal(mail.text.match(/Call the contractor/g).length, 3);
+  assert.equal(mail.text.match(/Call this contractor/g).length, 3);
   assert.ok(mail.headers['List-Unsubscribe']);
   assert.equal(sent('formspree').length, 1);
 });

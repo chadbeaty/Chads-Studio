@@ -1,5 +1,6 @@
 import { SITE, FB_GROUP, EMAIL, ADDRESS, PAY, emailOn } from './config.mjs';
 import { TRADES } from './trades.mjs';
+import { ZONES, zoneStyle } from './house.mjs';
 import { money, niceDate, findNumberUrl, script, notListed, spread } from './jobs.mjs';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -20,7 +21,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <meta property="og:url" content="${SITE}${path}">
 <meta property="og:image" content="${SITE}/share.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#006747">
+<meta name="theme-color" content="#c6d3d8">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/overpass.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
@@ -47,24 +48,30 @@ export function blade(st, tag = 'h3') {
   return `<${tag} class="blade"><span>${esc([st.no, st.dir].filter(Boolean).join(' '))}</span> <b>${esc(st.name)}</b> <span>${esc(st.suffix)}</span></${tag}>`;
 }
 
+// Real fence signs come in every color, so each contractor keeps one of these.
+const PAINT = ['#b3261e', '#17407a', '#1b1c1d', '#7a1f2e', '#8a3d0a'];
+export const paint = (gc) => PAINT[[...gc].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7) % PAINT.length];
+export const mapUrl = (j) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${j.address}, Chicago, IL`)}`;
+
 export function jobSign(j, trade) {
   const facts = [j.area, j.facts.length ? cap(j.facts.join(', ')) : '', `Permit issued ${niceDate(j.issued)}`].filter(Boolean);
-  return `<article class="corner">
+  return `<article class="job">
 ${blade(j.street)}
-<div class="panel">
+<div class="sign">
+<p class="who" style="background:${paint(j.gc)}"><span>Call this contractor</span><b>${esc(j.gc)}</b></p>
+<div class="body">
 <p class="what"><b>${esc(j.title)}</b> <span>${money(j.cost)}</span></p>
-<p class="facts">${facts.map(esc).join('. ')}.</p>
-<p class="call"><span>Call the contractor</span><b>${esc(j.gc)}</b></p>
+<p>${facts.map(esc).join('. ')}. <a class="map" href="${esc(mapUrl(j))}" target="_blank" rel="noopener" data-umami-event="map">Map it</a></p>
 <a class="go" href="${esc(findNumberUrl(j))}" target="_blank" rel="noopener" data-umami-event="find_number" data-umami-event-trade="${trade.slug}">Find their number</a>
 <p class="say">Say this: <q>${esc(script(j, trade))}</q></p>
-<p class="lists">${j.listed.length ? `<b>On the permit already:</b> ${esc(and(j.listed))}.<br>` : ''}<b>Not on it:</b> ${esc(and(notListed(j, trade)))}.</p>
+<p>${j.listed.length ? `<b>On the permit already:</b> ${esc(and(j.listed))}.<br>` : ''}<b>Not on it:</b> ${esc(and(notListed(j, trade)))}.</p>
 <details><summary>Read the city’s permit</summary><p>${esc(j.scope)}</p><p>Permit ${esc(j.id)}. ${esc(j.address)}.</p></details>
-</div>
+</div></div>
 </article>`;
 }
 
 export function signup(trade, { err } = {}) {
-  return `<section class="work" id="join">
+  return `<section class="work" id="join"><div class="board">
 <h2>Get new ${esc(trade.noun)} jobs by email</h2>
 <p>${emailOn() ? 'We send them the morning the city posts them. Free for 14 days, no card. After that it’s one email a week, still free.' : 'Our morning email starts soon. Get on the list now and your first 14 days are free, no card. After that it’s one email a week, still free.'}</p>
 ${err ? `<p class="err" role="alert">${err === '2' ? `That didn’t go through on our end. Try again, or write to ${EMAIL}.` : 'That email didn’t look right. Check it and try again.'}</p>` : ''}
@@ -77,40 +84,42 @@ ${err ? `<p class="err" role="alert">${err === '2' ? `That didn’t go through o
 <button type="submit" data-umami-event="signup" data-umami-event-trade="${trade.slug}">Send me the jobs</button>
 </form>
 <p class="small">Unsubscribe any time with one tap.</p>
-</section>`;
+</div></section>`;
 }
 
-const picker = (trade) => `<nav class="picker" aria-label="Pick your trade">${TRADES.map((t) => `<a href="/${t.slug}#jobs"${trade && t.slug === trade.slug ? ' aria-current="true"' : ''} data-umami-event="pick_trade" data-umami-event-trade="${t.slug}">${t.label}</a>`).join('')}</nav>`;
+// The trade menu is a building. Reading order goes roof to footing.
+const house = (trade) => `<nav class="house" aria-label="Pick your trade"><img src="/house.svg" alt="" width="400" height="424">${Object.keys(ZONES).map((slug) => {
+  const t = TRADES.find((x) => x.slug === slug);
+  return `<a href="/${slug}#jobs" style="${zoneStyle(slug)}"${slug === trade.slug ? ' aria-current="true"' : ''} data-umami-event="pick_trade" data-umami-event-trade="${slug}"><span>${t.label}</span></a>`;
+}).join('')}</nav>`;
 
 export function homePage({ trade, jobs, isHome, err, down }) {
   const show = spread(jobs, 3);
   const eg = show[0];
   const listing = down
-    ? '<div class="panel alone"><p class="what"><b>The city’s site is down right now.</b></p><p>It happens. Leave your email below and we’ll send the jobs when it’s back.</p></div>'
+    ? '<div class="sign alone"><p class="what"><b>The city’s site is down right now.</b></p><p>It happens. Leave your email below and we’ll send the jobs when it’s back.</p></div>'
     : show.length
-      ? `<div class="post">${show.map((j) => jobSign(j, trade)).join('\n')}</div>`
-      : `<div class="panel alone"><p class="what"><b>No new ${esc(trade.noun)} jobs this week.</b></p><p>${trade.listedAs ? `The ${esc(trade.noun)} sub is already on most Chicago permits. We only show the ones where nobody’s listed.` : 'Leave your email and we’ll send the next ones.'}</p></div>`;
-  const body = `<div class="street">
-<div class="lead">
-<section class="guide">
+      ? show.map((j) => jobSign(j, trade)).join('\n')
+      : `<div class="sign alone"><p class="what"><b>No new ${esc(trade.noun)} jobs this week.</b></p><p>${trade.listedAs ? `The ${esc(trade.noun)} sub is already on most Chicago permits. We only show the ones where nobody’s listed.` : 'Leave your email and we’ll send the next ones.'}</p></div>`;
+  const body = `<div class="lot">
+<section class="build">
 <h1>${isHome ? 'New Chicago jobs. Who to call.' : `New Chicago ${esc(trade.noun)} jobs. Who to call.`}</h1>
-<p>We read the city’s new building permits and give you the contractor running the job. Pick your trade.</p>
-${picker(trade)}
+<p>Tap what you do. You get the newest jobs and the contractor running each one.</p>
+${house(trade)}
 </section>
-</div>
-<div class="run">
-<h2 class="run-h" id="jobs">${show.length > 1 ? `Here ${show.length === 2 ? 'are two' : 'are three'} for ${esc(trade.noun)}` : `Jobs for ${esc(trade.noun)}`}</h2>
-${trade.listedAs && show.length ? `<p class="run-note">Most Chicago permits already list ${/^[aeiou]/i.test(trade.noun) ? 'an' : 'a'} ${esc(trade.noun)} sub. These don’t.</p>` : ''}
+<section class="fence">
+<h2 id="jobs">${show.length > 1 ? `${show.length === 2 ? 'Two' : 'Three'} new ones for ${esc(trade.noun)}` : `Jobs for ${esc(trade.noun)}`}</h2>
+${trade.listedAs && show.length ? `<p class="note">Most Chicago permits already list ${/^[aeiou]/i.test(trade.noun) ? 'an' : 'a'} ${esc(trade.noun)} sub. These don’t.</p>` : ''}
 ${listing}
 ${signup(trade, { err })}
-</div>
+</section>
 </div>
 <section class="answers">
 <h2>Straight answers</h2>
 <div><h3>What am I looking at?</h3><p>New houses and big remodels in Chicago need a permit from the city. The permit names the general contractor, the one who hires the subs. We pull those out so you don’t have to dig.</p></div>
 <div><h3>Is the job still open?</h3><p>We can’t promise that. The city lists some trades, like electrical and plumbing. It doesn’t list drywall, painting or flooring. So you call and ask. If it’s taken, they know your name for the next one.</p></div>
 <div><h3>What do I say?</h3><p>${eg ? `One line. “${esc(script(eg, trade))}” ` : 'One line. Name the street and ask who’s doing your trade. '}Then let them talk.</p></div>
-<div><h3>What if I can’t find a number?</h3><p>Some small builders don’t post one. The job is at the address on the green sign. Stop by, ask who’s in charge and leave your card.</p></div>
+<div><h3>What if I can’t find a number?</h3><p>Some small builders don’t post one. The job is at the address on the green sign, so map it. Stop by, ask who’s in charge and leave your card.</p></div>
 <div><h3>What does it cost?</h3><p>Nothing to start, and no card. If you want it every morning after your 14 days, <a href="/pricing.html">plans start at $29 a month</a>.</p></div>
 <div><h3>Who runs this?</h3><p>Chad Beaty, in Mayfair, Chicago. Write to <a href="mailto:${EMAIL}">${EMAIL}</a> and it goes to him. Or find him in the <a href="${FB_GROUP}" data-umami-event="fb_group">free Facebook group</a>.</p></div>
 </section>`;
@@ -126,13 +135,13 @@ export function inPage({ trade, jobs }) {
   const on = emailOn();
   return layout({
     title: 'You’re in | LeadFiling', desc: 'Your jobs are on the way.', path: '/in', noindex: true,
-    body: `<div class="street">
-<div class="lead"><section class="guide">
+    body: `<div class="lot">
+<section class="build in">
 <h1>You’re in.</h1>
 <p>${on ? 'Check your email. The first jobs are already on the way.' : 'You’re on the list. Our morning email starts soon, and yours will be in it.'} Don’t wait on it, though. Here ${show.length === 1 ? 'is one' : `are ${show.length}`} you can call today.</p>
-<a class="fb" href="${FB_GROUP}" data-umami-event="fb_group_after_signup">Join the Facebook group</a>
-</section></div>
-<div class="run"><h2 class="run-h">${esc(cap(trade.noun))} jobs to call on today</h2><div class="post">${show.map((j) => jobSign(j, trade)).join('\n')}</div></div>
+<p><a class="fb" href="${FB_GROUP}" data-umami-event="fb_group_after_signup">Join the Facebook group</a></p>
+</section>
+<section class="fence"><h2>${esc(cap(trade.noun))} jobs to call on today</h2>${show.map((j) => jobSign(j, trade)).join('\n')}</section>
 </div>`,
   });
 }
@@ -229,7 +238,7 @@ export function todayPage({ jobs, trade, tradeJobs }) {
 <h2>Facebook post</h2><p>Post one a day in the group. Here are three to pick from.</p>
 ${posts.map((j, i) => box(`${j.address}, issued ${niceDate(j.issued)}`, fbPost(j), i)).join('')}
 <h2>Text to a sub</h2><p>Pick their trade first.</p>
-<nav class="picker dark">${TRADES.map((t) => `<a href="/today?trade=${t.slug}#text"${t.slug === trade.slug ? ' aria-current="true"' : ''}>${t.label}</a>`).join('')}</nav>
+<nav class="picker">${TRADES.map((t) => `<a href="/today?trade=${t.slug}#text"${t.slug === trade.slug ? ' aria-current="true"' : ''}>${t.label}</a>`).join('')}</nav>
 <div id="text">${three.length ? box(`For a ${trade.noun} sub`, textMsg(three, trade), 9) : '<p>No jobs for that trade right now.</p>'}</div>
 <script>document.addEventListener('click',function(e){var id=e.target.getAttribute&&e.target.getAttribute('data-copy');if(!id)return;var t=document.getElementById(id);t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.resolve(document.execCommand('copy'))).then(function(){e.target.textContent='Copied'})})</script></div>`,
   });

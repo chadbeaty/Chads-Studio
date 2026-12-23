@@ -40,7 +40,7 @@ test('nobody gets an empty email, and neighborhoods are respected', () => {
   const mail = plan([c('a@x.com', 'trial'), c('b@x.com', 'hammer: Edgewater'), c('c@x.com', 'hammer: Hegewisch'), c('d@x.com', 'trial', 'nonsense'), c('e@x.com', 'free')], fresh, now);
   assert.deepEqual(mail.map((m) => m.to[0]), ['a@x.com', 'b@x.com']);
   assert.match(mail[1].text, /5208 N PAULINA ST/);
-  assert.equal((mail[1].text.match(/Call the contractor/g) || []).length, 1);
+  assert.equal((mail[1].text.match(/Call this contractor/g) || []).length, 1);
   assert.equal(plan([c('a@x.com', 'trial')], [], now).length, 0);
 });
 
