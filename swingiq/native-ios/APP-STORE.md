@@ -109,6 +109,7 @@ design) comes from getgapper.com and updates the moment the site does.
 - **User Content › Other User Content** (hitter profile, bats, swing scores, notes, tracked body points): App
   Functionality; linked to the user; not used for tracking.
 - Everything else: not collected. Camera, microphone and video stay on the phone, so they aren't "collected".
+- getgapper.com's visitor counter (`public/site/count.js`) switches itself off inside the app, so there's no Usage Data to declare.
 - Keep these in step with `ios/App/App/PrivacyInfo.xcprivacy` and getgapper.com/privacy.
 
 ## Notes for Apple's reviewer (App Review Information › Notes)

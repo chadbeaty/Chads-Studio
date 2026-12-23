@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Chivo } from "next/font/google";
+import Script from "next/script";
 import { AppShell } from "@/components/AppShell";
 import { PlayerProvider } from "@/components/PlayerProvider";
 import { SyncProvider } from "@/components/SyncProvider";
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <AppShell>{children}</AppShell>
           </SyncProvider>
         </PlayerProvider>
+        <Script src="/site/count.js" strategy="afterInteractive" />
       </body>
     </html>
   );
