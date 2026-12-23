@@ -121,7 +121,7 @@ Every site must look one-of-a-kind. Nobody should be able to tell an AI built it
 ## LeadFiling (`leadfiling/`)
 - Shows Chicago subs new construction jobs and the general contractor to call. Rebuilt 2026-12-23 because blue-collar visitors didn't know what they were looking at (owner's ask). Live at https://leadfiling.com. Start with `leadfiling/README.md`.
 - Rules: the person to call is the contact typed general contractor, never the first contact (usually the owner or architect) and never an owner acting as their own; "not on the permit" doesn't prove a job is open, so say so; no homeowner names; Facebook posts and texts use the street name only; never name competitors; don't change prices without the owner; no jargon ("wire", "feed", "digest", "intel"); Chicago only on the front page.
-- Hosted on Vercel, team "AI Toolbox", project `leadfiling` (also serves www). It was built by file upload before; it now builds from this repo's `leadfiling/` folder. See README for the settings and the mailing list (kept in Resend contacts, no database).
+- Hosted on Vercel, team "AI Toolbox", project `leadfiling` (also serves www). It builds from this repo's `leadfiling/` folder but isn't connected to GitHub, so a push doesn't publish: create a production deployment from the commit (first one 2026-12-23, from the working branch). See README for the settings and the mailing list (kept in Resend contacts, no database).
 - `/today` is the owner's copy-and-paste page for the daily Facebook post and texts. CI `.github/workflows/leadfiling-ci.yml`.
 
 ## Thrive (`thrive/`)

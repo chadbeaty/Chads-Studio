@@ -20,3 +20,6 @@ export async function GET(request) {
   if (view === 'today') return send(todayPage({ jobs, trade, tradeJobs }), 200, cache);
   return send(homePage({ trade, jobs: tradeJobs, isHome: view === 'home', err: url.searchParams.get('err'), down }), 200, cache);
 }
+
+// Link checkers ping with HEAD before they load a page.
+export const HEAD = GET;

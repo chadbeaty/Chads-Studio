@@ -44,5 +44,8 @@ After changing one, redeploy.
 
 The city posts permits around 7 AM Chicago time, one day behind. That's why the email goes after 8 AM and not before.
 
+## Putting changes live
+The Vercel project `leadfiling` builds this folder (root directory `leadfiling`). It isn't connected to GitHub, so a push doesn't publish by itself. Create a production deployment from the commit, or connect the repo under the project's Settings > Git. The site from before December 23, 2026 is deployment `dpl_Gy5cauNrgyHS1CcG1PJwFEso1p3U`, if it's ever needed.
+
 ## Work on it
 `npm test`, `npm run build`, `npm run dev` (http://localhost:4321).

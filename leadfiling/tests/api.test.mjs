@@ -86,4 +86,5 @@ test('pages work from the visitor’s address or the rewritten one', async () =>
   assert.match(await get('/'), /<h1>New Chicago jobs\. Who to call\.<\/h1>/);
   assert.match(await get('/in?trade=tile'), /You’re in/);
   assert.match(await get('/today'), /Copy, paste, done/);
+  assert.equal((await page.HEAD(new Request('https://x.test/', { method: 'HEAD' }))).status, 200);
 });
