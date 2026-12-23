@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MIN_SWINGS_TO_COMPARE, batOf, batStats } from "@/lib/batdna";
+import { MIN_SWINGS_TO_COMPARE, batOf, batStats, sameKindOfHits } from "@/lib/batdna";
 import type { Bat, Session, SwingRecord } from "@/lib/store/types";
 import type { MetricValue, SwingAnalysis } from "@/engine/types";
 
@@ -68,5 +68,32 @@ describe("Bat DNA", () => {
     expect(s.batSpeed).toBeNull();
     expect(s.launchAngle).toBeNull();
     expect(s.exitVelocity).toBeNull();
+  });
+
+  const hit = (i: number, batId: string, ev: number, hitFrom?: "pitch" | "tee" | "toss"): SwingRecord => {
+    const s = swing(i, { batId });
+    s.analysis.metrics.exitVelocity = { ...mv("exitVelocity", ev), plusMinus: 3 };
+    if (hitFrom) s.analysis.hitFrom = hitFrom;
+    return s;
+  };
+
+  it("never averages tee swings in with pitched ones (a still ball comes off slower)", () => {
+    const pitched = [hit(1, "b1", 84, "pitch"), hit(2, "b1", 86, "pitch"), hit(3, "b1", 88)];
+    const tee = [hit(4, "b1", 76, "tee"), hit(5, "b1", 78, "toss")];
+    const s = batStats(bat("b1"), [...pitched, ...tee], sessions);
+    expect(s.exitVelocity).toMatchObject({ avg: 86, n: 3, off: "pitch" });
+  });
+
+  it("uses the tee swings when that's mostly what there is, and says so", () => {
+    const s = batStats(bat("b1"), [hit(1, "b1", 84, "pitch"), hit(2, "b1", 76, "tee"), hit(3, "b1", 78, "tee")], sessions);
+    expect(s.exitVelocity).toMatchObject({ avg: 77, n: 2, off: "tee" });
+  });
+
+  it("only calls one bat hotter when both were hit the same way", () => {
+    const tee = batStats(bat("b1"), [hit(1, "b1", 76, "tee"), hit(2, "b1", 78, "tee")], sessions);
+    const live = batStats(bat("b2"), [hit(3, "b2", 84, "pitch"), hit(4, "b2", 85, "pitch")], sessions);
+    expect(sameKindOfHits(tee, live)).toBe(false);
+    expect(sameKindOfHits(live, live)).toBe(true);
+    expect(sameKindOfHits(live, batStats(bat("b3"), [], sessions))).toBe(true);
   });
 });

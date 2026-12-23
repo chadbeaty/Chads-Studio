@@ -140,8 +140,13 @@ export type QualityReport = {
   calibrated: boolean;
 };
 
+/** How the ball got to the bat: a pitch, a side toss, or sitting still on a tee. */
+export type HitFrom = "pitch" | "toss" | "tee";
+
 export type SwingAnalysis = {
   phases: SwingPhases;
+  /** How the ball got to the bat, when a slo-mo clip shows it. Missing when it doesn't (or before Gapper read it). */
+  hitFrom?: HitFrom;
   metrics: Partial<Record<MetricKey, MetricValue>>;
   score: ScoreBreakdown;
   cue: Cue;

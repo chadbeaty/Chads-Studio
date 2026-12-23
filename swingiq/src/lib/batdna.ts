@@ -37,6 +37,8 @@ export type SpeedStat = {
   /** How many came from a sensor/radar vs slo-mo video. */
   sensor: number;
   video: number;
+  /** Exit velo only: whether these are pitched balls or balls off a tee or toss. Never both. */
+  off?: "pitch" | "tee";
 };
 
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
@@ -57,6 +59,25 @@ function metricValues(swings: SwingRecord[], k: MetricKey): number[] {
     .map((s) => s.analysis.metrics[k])
     .filter((m) => m && m.source !== "unavailable" && m.value !== null)
     .map((m) => m!.value!);
+}
+
+const offTee = (s: SwingRecord) => s.analysis.hitFrom === "tee" || s.analysis.hitFrom === "toss";
+
+/**
+ * Exit velo for one bat. A pitch brings its own speed to the collision, so the same swing hits a pitched ball a few mph
+ * harder than one on a tee. Averaging the two would make whichever bat got more tee work look dead, so it's one or the
+ * other: whichever there's more of, pitched on a tie.
+ */
+function exitVeloStat(swings: SwingRecord[]): SpeedStat | null {
+  const pitched = speedStat(swings.filter((s) => !offTee(s)), "exitVelocity");
+  const tee = speedStat(swings.filter(offTee), "exitVelocity");
+  if (tee && (!pitched || tee.n > pitched.n)) return { ...tee, off: "tee" };
+  return pitched && { ...pitched, off: "pitch" };
+}
+
+/** Can these two bats' exit velos be put side by side? Not when one was hit off a tee and the other off pitching. */
+export function sameKindOfHits(a: BatStats, b: BatStats): boolean {
+  return !a.exitVelocity || !b.exitVelocity || a.exitVelocity.off === b.exitVelocity.off;
 }
 
 /** A speed per swing: the player's sensor/radar reading if they entered one, else the slo-mo measurement. */
@@ -108,7 +129,7 @@ export function batStats(bat: Bat, all: SwingRecord[], sessions: Map<string, Ses
     categories,
     batSpeed: speedStat(swings, "batSpeed"),
     launchAngle: speedStat(swings, "launchAngle"),
-    exitVelocity: speedStat(swings, "exitVelocity"),
+    exitVelocity: exitVeloStat(swings),
     contactRate: micChecked.length ? { rate: micChecked.filter((s) => s.analysis.metrics.contact?.value === 1).length / micChecked.length, n: micChecked.length } : null,
     linerRate: inPlay.length ? { rate: inPlay.filter((s) => s.tag?.type === "liner").length / inPlay.length, n: inPlay.length } : null,
   };

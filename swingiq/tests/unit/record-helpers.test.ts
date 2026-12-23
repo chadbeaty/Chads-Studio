@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { MetricValue } from "@/engine/types";
-import { framesLabel, lastBat, onTimeShare, speedSummary } from "@/lib/recordText";
+import { framesLabel, hitFromLabel, lastBat, onTimeShare, speedSummary } from "@/lib/recordText";
 
 const mv = (key: MetricValue["key"], value: number | null): MetricValue => ({ key, source: value === null ? "unavailable" : "cv_estimated", value, confidence: 0.6, plusMinus: 4 });
 
@@ -11,6 +11,15 @@ describe("speeds on the results card", () => {
   it("shows both, and nothing when there's neither", () => {
     expect(speedSummary({ batSpeed: mv("batSpeed", 71.4), exitVelocity: mv("exitVelocity", 83.6) })).toBe("Exit velo 84 ± 4 mph · Bat 71 ± 4 mph");
     expect(speedSummary({ exitVelocity: mv("exitVelocity", null) })).toBeNull();
+  });
+});
+
+describe("how the ball got to the bat", () => {
+  it("names a tee or a toss, and stays quiet otherwise", () => {
+    expect(hitFromLabel("tee")).toBe("Off a tee");
+    expect(hitFromLabel("toss")).toBe("Side toss");
+    expect(hitFromLabel("pitch")).toBeNull();
+    expect(hitFromLabel(undefined)).toBeNull();
   });
 });
 

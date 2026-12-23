@@ -4,7 +4,8 @@
 // small, round, fast mover; the batter is a big one. Each frame becomes a list of moving blobs; ball-sized round blobs
 // are linked frame to frame into tracks; the pitch and the batted ball are the two tracks that meet at the bat.
 
-import { cleanTrack, fitPitch } from "./ballflight";
+import { cleanTrack, fitPitch, polyFit } from "./ballflight";
+import type { HitFrom } from "./types";
 
 export type Blob = {
   area: number;
@@ -480,16 +481,19 @@ function quadResidual(ts: number[], ys: number[]): number {
 }
 
 export type Hit = {
+  /** The ball on its way in: a pitch or a toss. Nothing for a tee. */
   pitch: BallObs[] | null;
   batted: BallObs[] | null;
-  /** Bat-ball contact, from where the two tracks meet. Time in real ms. */
+  /** Bat-ball contact, from where the two tracks meet, or where the ball sat on the tee. Time in real ms. */
   contact: { t: number; x: number; y: number } | null;
+  /** null when the ball off the bat was seen but not where it came from. */
+  from: HitFrom | null;
+  /** Off a tee: the ball's width standing still, from the empty spot it left behind. No motion blur in it. */
+  restD: number | null;
 };
 
-/**
- * Picks the pitch and the batted ball: two smooth tracks, the second leaving faster in the opposite direction from
- * where the first was heading, meeting at one point. `hintT` (real ms) is when body tracking thinks contact was.
- */
+const NO_HIT: Hit = { pitch: null, batted: null, contact: null, from: null, restD: null };
+
 /** The same track without sightings that don't fit it (ball merged with the bat for a frame, etc.). */
 export function cleanObs(track: Track): Track {
   if (track.obs.length < 5) return track;
@@ -498,53 +502,180 @@ export function cleanObs(track: Track): Track {
   return { obs: kept.map((k) => k.o) };
 }
 
-export function findHit(tracks: Track[], hintT: number | null): Hit {
+/**
+ * The track up to where something stops or turns the ball: a cage net, a screen, a bounce. Tees are mostly hit into a
+ * net a few feet away, and counting the ball slowing down in it would read low.
+ */
+export function freeFlight(track: Track): Track {
+  const o = track.obs;
+  const steps: { v: number; ux: number; uy: number }[] = [];
+  for (let i = 1; i < o.length; i++) {
+    const dx = o[i].x - o[i - 1].x;
+    const dy = o[i].y - o[i - 1].y;
+    const len = Math.hypot(dx, dy);
+    const cur = { v: len / Math.max(0.01, o[i].t - o[i - 1].t), ux: len ? dx / len : 0, uy: len ? dy / len : 0 };
+    // Steps of a pixel or two are mostly rounding.
+    if (steps.length >= 3 && len < 0.35 * o[i].d && steps[steps.length - 1].v * (o[i].t - o[i - 1].t) < 0.5 * o[i].d) {
+      steps.push(cur);
+      continue;
+    }
+    if (steps.length >= 3) {
+      const recent = steps.slice(-4);
+      const vs = recent.map((r) => r.v).sort((p, q) => p - q);
+      const usual = (vs[(vs.length - 1) >> 1] + vs[vs.length >> 1]) / 2;
+      const turn = recent.reduce((acc, r) => acc + r.ux * cur.ux + r.uy * cur.uy, 0) / recent.length;
+      if (cur.v < 0.65 * usual || turn < 0.9) {
+        // It takes a frame or two to show, and by then the ball is half in the net (bent path, smeared shape): those
+        // go too, as long as enough of the flight is left.
+        return { obs: o.slice(0, Math.min(i, Math.max(5, i - 2))) };
+      }
+    }
+    steps.push(cur);
+  }
+  return track;
+}
+
+/** Where and when two tracks meet: the first carried forward along its arc, the second back in a line. */
+function meet(p: TrackSummary, b: TrackSummary): { t: number; x: number; y: number; miss: number } {
+  const pl = p.track.obs[p.n - 1];
+  const bf = b.track.obs[0];
+  const arc = fitPitch(p.track.obs.map((o) => ({ t: o.t / 1000, x: o.x, y: o.y, d: o.d })));
+  const inAt = (t: number) => (arc ? arc.at(t / 1000) : { x: pl.x + (p.vx * (t - pl.t)) / 1000, y: pl.y + (p.vy * (t - pl.t)) / 1000 });
+  let miss = Infinity;
+  let at = pl.t;
+  for (let t = pl.t; t <= bf.t; t += Math.max(0.25, (bf.t - pl.t) / 20)) {
+    const { x: px, y: py } = inAt(t);
+    const d = Math.hypot(px - (bf.x + (b.vx * (t - bf.t)) / 1000), py - (bf.y + (b.vy * (t - bf.t)) / 1000));
+    if (d < miss) {
+      miss = d;
+      at = t;
+    }
+  }
+  return { t: at, ...inAt(at), miss };
+}
+
+/**
+ * Picks the ball coming in and the ball going out.
+ *
+ * Pitched: two smooth tracks, the second leaving faster in the opposite direction from where the first was heading,
+ * meeting at one point. Off a tee nothing comes in; instead the ball leaves an empty spot where it sat, and the ball
+ * off the bat traces straight back to it. A side toss is a slow ball ending where the hit begins.
+ *
+ * `hintT` (real ms) is when body tracking thinks contact was. `outDir` is which way is out toward the pitcher in the
+ * picture (+1 right, -1 left), if the hitter's feet show it. `center` is the middle of the picture, pixels.
+ */
+export function findHit(tracks: Track[], hintT: number | null, outDir: 1 | -1 | null = null, center: { cx: number; cy: number } = { cx: 0, cy: 0 }): Hit {
   const sums = tracks.map((t) => summarize(cleanObs(t))).filter((s) => s.n < 4 || s.roughness < 0.35);
+  const outs = tracks.map((t) => summarize(cleanObs(freeFlight(t)))).filter((s) => (s.n < 4 || s.roughness < 0.35) && s.travel >= 2.5);
   let best: { score: number; hit: Hit } | null = null;
   const pitches = sums.filter(isPitch);
-  const outs = sums.filter((s) => s.travel >= 2.5);
   for (const p of pitches) {
     for (const b of outs) {
-      if (b === p) continue;
       if (Math.abs(b.track.obs[0].d - p.dAvg) > 0.45 * p.dAvg) continue;
       const gap = b.t0 - p.t1;
       if (gap < 0 || gap > 45) continue;
       if (p.vx * b.vx >= 0 && Math.abs(p.vx) > 0.2 * p.speed) continue;
       if (b.speed < p.speed) continue;
-      // Where do they meet? Pitch extrapolated forward along its arc, batted ball back in a line.
-      const pl = p.track.obs[p.n - 1];
-      const bf = b.track.obs[0];
-      const arc = fitPitch(p.track.obs.map((o) => ({ t: o.t / 1000, x: o.x, y: o.y, d: o.d })));
-      const pitchAt = (t: number) =>
-        arc ? arc.at(t / 1000) : { x: pl.x + (p.vx * (t - pl.t)) / 1000, y: pl.y + (p.vy * (t - pl.t)) / 1000 };
-      let bestD = Infinity;
-      let bestT = pl.t;
-      for (let t = pl.t; t <= bf.t; t += Math.max(0.25, (bf.t - pl.t) / 20)) {
-        const { x: px, y: py } = pitchAt(t);
-        const bx = bf.x + (b.vx * (t - bf.t)) / 1000;
-        const by = bf.y + (b.vy * (t - bf.t)) / 1000;
-        const d = Math.hypot(px - bx, py - by);
-        if (d < bestD) {
-          bestD = d;
-          bestT = t;
-        }
-      }
+      const m = meet(p, b);
       const dScale = (p.dAvg + b.dAvg) / 2;
-      if (bestD > 2.5 * dScale) continue;
-      const near = hintT === null ? 0 : Math.abs(bestT - hintT) / 60;
-      const score = p.n + b.n - near - bestD / dScale;
+      if (m.miss > 2.5 * dScale) continue;
+      const near = hintT === null ? 0 : Math.abs(m.t - hintT) / 60;
+      const score = p.n + b.n - near - m.miss / dScale;
       if (!best || score > best.score) {
-        const { x: cx, y: cy } = pitchAt(bestT);
-        best = { score, hit: { pitch: p.track.obs, batted: b.track.obs, contact: { t: bestT, x: cx, y: cy } } };
+        best = { score, hit: { pitch: p.track.obs, batted: b.track.obs, contact: { t: m.t, x: m.x, y: m.y }, from: "pitch", restD: null } };
       }
     }
   }
   if (best) return best.hit;
-  // No pairing: a lone pitch (swing and miss, or the batted ball left the frame at once).
+  const launches = outs.filter((b) => isLaunch(b, hintT, outDir)).sort((a, b) => b.n * b.speed - a.n * a.speed);
+  for (const find of [offTee, offToss]) {
+    for (const b of launches) {
+      const hit = find(b, sums);
+      if (hit) return hit;
+    }
+  }
+  // The ball off the bat alone (the tee fell over, or the toss came in behind someone). Only when body tracking says
+  // this is when the swing met the ball and it left toward the field, and it flew the way a ball does.
+  if (hintT !== null && outDir !== null) {
+    const b = launches.find((l) => l.n >= 6 && Math.abs(l.t0 - hintT) <= 60 && l.speed > MIN_LONE_SPEED * l.dAvg && keepsItsSpeed(l, center));
+    if (b) return { ...NO_HIT, batted: b.track.obs };
+  }
+  // A lone pitch: swing and miss, or the batted ball left the frame at once.
   const lone = pitches
     .filter((p) => hintT === null || Math.abs(p.t1 - hintT) < 200)
     .sort((a, b) => b.n - a.n)[0];
-  return { pitch: lone ? lone.track.obs : null, batted: null, contact: null };
+  return { ...NO_HIT, pitch: lone ? lone.track.obs : null };
+}
+
+/** Slowest ball off the bat worth believing with nothing else to back it up: about 26 mph, in ball widths a second. */
+const MIN_LONE_SPEED = 120;
+
+/** Could be a ball leaving the bat: smooth, really going somewhere, at about the right time and not toward the catcher. */
+function isLaunch(b: TrackSummary, hintT: number | null, outDir: 1 | -1 | null): boolean {
+  if (b.n < 5 || b.travel < 4 || b.roughness > 0.2) return false;
+  if (hintT !== null && Math.abs(b.t0 - hintT) > 120) return false;
+  return outDir === null || b.vx * outDir > 0 || Math.abs(b.vx) < 0.3 * b.speed;
+}
+
+/** Off a tee: a ball-sized spot that opens up when the ball goes, stays put, and sits right on the hit's path back. */
+function offTee(b: TrackSummary, sums: TrackSummary[]): Hit | null {
+  const bf = b.track.obs[0];
+  let best: { off: number; t: number; s: TrackSummary } | null = null;
+  for (const s of sums) {
+    if (s === b || s.n < 6 || s.travel > 0.5 || s.speed > 5 * s.dAvg) continue;
+    // It can't have been there before the hit. It can show up late: the bat passes over it and the tee whips around.
+    if (s.t0 < b.t0 - 40 || s.t0 > b.t0 + 500) continue;
+    if (Math.abs(s.dAvg - bf.d) > 0.35 * bf.d) continue;
+    const { x, y } = middle(s);
+    // When, going back along the hit's path, was the ball here?
+    const back = ((x - bf.x) * b.vx + (y - bf.y) * b.vy) / (b.speed * b.speed);
+    if (back > 0.002 || back < -0.06) continue;
+    const off = Math.hypot(bf.x + b.vx * back - x, bf.y + b.vy * back - y) / bf.d;
+    if (off < 0.9 && (!best || off < best.off)) best = { off, t: bf.t + back * 1000, s };
+  }
+  if (!best) return null;
+  const { x, y, d } = middle(best.s);
+  return { pitch: null, batted: b.track.obs, contact: { t: best.t, x, y }, from: "tee", restD: d };
+}
+
+/** A side toss: a slow ball that ends right where the hit starts, from whatever direction it came. */
+function offToss(b: TrackSummary, sums: TrackSummary[]): Hit | null {
+  let best: { miss: number; hit: Hit } | null = null;
+  for (const a of sums) {
+    if (a.n < 8 || a.travel < 1 || a.speed * 2 > b.speed) continue;
+    const gap = b.t0 - a.t1;
+    if (gap < 0 || gap > 45) continue;
+    const dEnd = a.track.obs[a.n - 1].d;
+    if (Math.abs(b.track.obs[0].d - dEnd) > 0.35 * dEnd) continue;
+    const m = meet(a, b);
+    const miss = m.miss / dEnd;
+    if (miss > 1.5 || (best && miss >= best.miss)) continue;
+    best = { miss, hit: { pitch: a.track.obs, batted: b.track.obs, contact: { t: m.t, x: m.x, y: m.y }, from: "toss", restD: null } };
+  }
+  return best?.hit ?? null;
+}
+
+function middle(s: TrackSummary): { x: number; y: number; d: number } {
+  const mid = (xs: number[]) => xs.sort((a, b) => a - b)[xs.length >> 1];
+  return { x: mid(s.track.obs.map((o) => o.x)), y: mid(s.track.obs.map((o) => o.y)), d: mid(s.track.obs.map((o) => o.d)) };
+}
+
+/**
+ * A ball in flight barely slows down over a few hundredths of a second. The end of a barrel does: it swings around the
+ * body, so across the picture it's always speeding up or slowing down hard. Uses the ball's changing size to undo
+ * the slowing that's only from flying away from the camera.
+ */
+function keepsItsSpeed(b: TrackSummary, center: { cx: number; cy: number }): boolean {
+  const o = b.track.obs;
+  const t0 = o[0].t;
+  const ts = o.map((p) => (p.t - t0) / 1000);
+  const q = polyFit(ts, o.map((p) => 1 / p.d), 1);
+  if (!q) return false;
+  const far = ts.map((t) => q.c0 + q.c1 * t);
+  const fx = polyFit(ts, o.map((p, i) => (p.x - center.cx) * far[i]), 2);
+  const fy = polyFit(ts, o.map((p, i) => (p.y - center.cy) * far[i]), 2);
+  // In ball widths per second squared. 2,500 is about 800 ft/s²: air drag on a 90 mph ball is under 100.
+  return !!fx && !!fy && 2 * Math.hypot(fx.c2, fy.c2) < 2500;
 }
 
 /** A pitch actually travels (several ball widths) and is coming down. */
