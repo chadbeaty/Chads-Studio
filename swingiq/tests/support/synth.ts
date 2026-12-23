@@ -126,9 +126,13 @@ export function ballPath(o: SynthOpts & { w: number; h: number }) {
   const L = (o.launchDeg * Math.PI) / 180;
   const S = (o.sprayDeg * Math.PI) / 180;
   const batted = simulate(C, { x: dir * ev * Math.cos(L) * Math.cos(S), y: -ev * Math.sin(L), z: ev * Math.sin(S) }, 0.4, step, k, 0);
+  const arrive = o.arrive ?? "pitch";
   const at = (t: number): V3 | null => {
     const d = t - tc;
-    if (d < -0.6 || d > 0.4) return null;
+    if (d > 0.4) return null;
+    // On a tee the ball sits at the contact point from the start of the clip.
+    if (d < 0 && arrive === "tee") return C;
+    if (d < -0.6) return null;
     return d < 0 ? sampleAt(pitch, d) : sampleAt(batted, d);
   };
   const proj = (p: V3) => ({ x: cam.cx + (cam.fPx * p.x) / p.z, y: cam.cy + (cam.fPx * p.y) / p.z, r: (cam.fPx * R) / p.z });

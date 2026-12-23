@@ -94,5 +94,8 @@ pair the hit with.
 - **Fallback bat speed** from exit velo uses an incoming speed of zero off a tee and a small one for a toss.
 - **Display**: the speed card shows "Off a tee" or "Side toss" in place of pitch speed and pitch drop. Bat DNA keeps tee
   and pitched exit velo apart, and the Bats comparison doesn't pick an exit velo winner across the two.
+- Benchmark: `speed-benchmark.test.ts` now scores a tee and side toss set on its own (`tee` in the baseline: 6 of 6
+  read, average miss 1.0 mph, worst 3.1 on rendered clips). Browser test: `tee240.webm` (the real batter with a drawn
+  ball on a tee) is uploaded and must read "Off a tee" with exit velo near 80 mph.
 - Checked on rendered 240 fps clips only (tee 24 of 24, side toss 24 of 24, misses 22 of 22 refused). At 120 fps a
   hard hit filmed close can be missed. Not checked on real tee video or against a radar: no accuracy claim.

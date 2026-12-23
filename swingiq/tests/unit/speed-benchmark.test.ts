@@ -24,6 +24,15 @@ const EV_CASES: SynthOpts[] = [
   { evMph: 85, launchDeg: 14, sprayDeg: 20, dir: -1 },
   { evMph: 98, launchDeg: 30, sprayDeg: 0, noise: 6 },
 ];
+// No pitch to follow: a ball off a tee, or a side toss. Scored on their own so the pitched set's numbers stay comparable.
+const TEE_CASES: SynthOpts[] = [
+  { arrive: "tee", evMph: 80, launchDeg: 15, sprayDeg: 0 },
+  { arrive: "tee", evMph: 72, launchDeg: 22, sprayDeg: 0, dir: -1 },
+  { arrive: "tee", evMph: 88, launchDeg: 10, sprayDeg: 15, teeMove: "wobble" },
+  { arrive: "tee", evMph: 65, launchDeg: 5, sprayDeg: -10, netFt: 8 },
+  { arrive: "toss", evMph: 78, launchDeg: 18, sprayDeg: 0 },
+  { arrive: "toss", evMph: 85, launchDeg: 12, sprayDeg: 10, dir: -1 },
+];
 const BAT_CASES: SynthBatOpts[] = [
   {},
   { omegaPk: 38, handMph: 14 },
@@ -50,6 +59,14 @@ describe("speed engines benchmark (regression gate)", () => {
       const v = r.metrics.exitVelocity?.value;
       return v === null || v === undefined ? null : v - o.evMph;
     });
+    const teeErr = TEE_CASES.map((o) => {
+      const clip = renderHit(o);
+      const mt = new MotionTracker(clip.w, clip.h);
+      for (const f of clip.frames) mt.push(f.t, f.rgba);
+      const r = analyzeSpeeds(mt.frames(), { bodyPxPerIn: null, ball: SOFTBALL_12, cam: clip.cam, hintT: clip.contactT, fps: 240, frameHeight: clip.h, certification: "USA", outDir: o.dir ?? 1 });
+      const v = r.metrics.exitVelocity?.value;
+      return v === null || v === undefined ? null : v - o.evMph;
+    });
     const batErr = BAT_CASES.map((o) => {
       const clip = renderSwing(o);
       const bt = new BatTracker(clip.w, clip.h);
@@ -57,13 +74,13 @@ describe("speed engines benchmark (regression gate)", () => {
       const r = analyzeBatSpeed({ obs: bt.obs, cam: clip.cam, pxPerIn: clip.pxPerIn, batLengthIn: clip.batLengthIn, contactT: clip.contactT });
       return r.ok ? r.peakMph - clip.truth.peakMph : null;
     });
-    const now = { ev: summarize(evErr), bat: summarize(batErr) };
+    const now = { ev: summarize(evErr), tee: summarize(teeErr), bat: summarize(batErr) };
     if (process.env.UPDATE_SPEED_BASELINE) {
       writeFileSync(BASELINE, JSON.stringify({ note: "Rendered-clip benchmark, mph. Not a real-world accuracy figure.", ...now }, null, 2) + "\n");
       return;
     }
-    const base = JSON.parse(readFileSync(BASELINE, "utf8")) as { ev: Summary; bat: Summary };
-    for (const k of ["ev", "bat"] as const) {
+    const base = JSON.parse(readFileSync(BASELINE, "utf8")) as { ev: Summary; tee: Summary; bat: Summary };
+    for (const k of ["ev", "tee", "bat"] as const) {
       expect(now[k].ok, `${k}: fewer successful readings than baseline`).toBeGreaterThanOrEqual(base[k].ok);
       expect(now[k].mae, `${k}: mean error worse than baseline`).toBeLessThanOrEqual(base[k].mae * 1.25 + 0.3);
       expect(now[k].maxAbs, `${k}: worst error worse than baseline`).toBeLessThanOrEqual(base[k].maxAbs * 1.3 + 0.5);

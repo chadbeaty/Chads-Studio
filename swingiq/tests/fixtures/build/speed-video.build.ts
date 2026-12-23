@@ -2,6 +2,7 @@
 // softball of known speed drawn in over the sky. Run by scripts/fetch-test-video.sh, not by the normal test suite.
 //   speed240.webm      – a true 240 fps file
 //   speed240x8.webm    – the same frames as an 8× slowed 30 fps export (what iPhone Slo-mo shares look like)
+//   tee240.webm        – the same swing at 240 fps, but the ball sits on a tee until it's hit (no pitch)
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
@@ -17,19 +18,15 @@ const END = 4.6;
 /** Body tracking puts contact in the batter clip at about 3.63 s; the drawn ball's contact goes there too. */
 const CONTACT = 3.633;
 export const SPEED_TRUTH = { evMph: 85, launchDeg: 18, sprayDeg: 10, pitchMph: 25, descentDeg: 35 };
+export const TEE_TRUTH = { evMph: 80, launchDeg: 15, sprayDeg: 10 };
 
 it.skipIf(!existsSync(join(DIR, "source.mp4")))("build slo-mo speed clips", async () => {
   const fpx = W / 2 / Math.tan((32.5 * Math.PI) / 180);
   // About 2 ft in front of the batter, who stands ~19 ft from this camera: the ball is drawn at a true-to-life size.
   const Z = 17;
-  const path = ballPath({
-    ...SPEED_TRUTH,
-    w: W,
-    h: H,
-    dir: -1,
-    contact: { X: ((240 - W / 2) / fpx) * Z, Y: ((140 - H / 2) / fpx) * Z, Z },
-    contactAtS: CONTACT,
-  });
+  const contact = { X: ((240 - W / 2) / fpx) * Z, Y: ((140 - H / 2) / fpx) * Z, Z };
+  const path = ballPath({ ...SPEED_TRUTH, w: W, h: H, dir: -1, contact, contactAtS: CONTACT });
+  const teePath = ballPath({ ...TEE_TRUTH, arrive: "tee", w: W, h: H, dir: -1, contact, contactAtS: CONTACT });
   const decoder = spawn("ffmpeg", [
     "-v", "error", "-t", "7.2", "-i", join(DIR, "source.mp4"),
     "-vf", `setpts=PTS/4,scale=${W}:${H},tpad=start_duration=2.5:start_mode=clone:stop_duration=1.5:stop_mode=clone,minterpolate=fps=${FPS}:mi_mode=blend,trim=start=${START}:end=${END},setpts=PTS-STARTPTS`,
@@ -40,6 +37,7 @@ it.skipIf(!existsSync(join(DIR, "source.mp4")))("build slo-mo speed clips", asyn
       "-c:v", "libvpx-vp9", "-crf", "20", "-b:v", "0", "-deadline", "realtime", "-cpu-used", "8", "-pix_fmt", "yuv420p", join(DIR, out)]);
   const e240 = enc(FPS, "speed240.webm");
   const e30 = enc(30, "speed240x8.webm");
+  const eTee = enc(FPS, "tee240.webm");
   const frameBytes = W * H * 4;
   let pending = Buffer.alloc(0);
   let index = 0;
@@ -49,16 +47,20 @@ it.skipIf(!existsSync(join(DIR, "source.mp4")))("build slo-mo speed clips", asyn
     pending = Buffer.concat([pending, chunk as Buffer]);
     while (pending.length >= frameBytes) {
       const frame = new Uint8ClampedArray(pending.subarray(0, frameBytes));
+      const teeFrame = new Uint8ClampedArray(frame);
       pending = pending.subarray(frameBytes);
       drawBall(frame, W, H, path, START + index / FPS, FPS);
+      drawBall(teeFrame, W, H, teePath, START + index / FPS, FPS);
       const b = Buffer.from(frame.buffer, frame.byteOffset, frame.byteLength);
-      await Promise.all([write(e240, b), write(e30, b)]);
+      const bTee = Buffer.from(teeFrame.buffer, teeFrame.byteOffset, teeFrame.byteLength);
+      await Promise.all([write(e240, b), write(e30, b), write(eTee, bTee)]);
       index++;
     }
   }
   const done = (p: ReturnType<typeof spawn>) => new Promise<void>((res, rej) => p.on("close", (c) => (c === 0 ? res() : rej(new Error(`ffmpeg exited ${c}`)))));
   e240.stdin!.end();
   e30.stdin!.end();
-  await Promise.all([done(e240), done(e30)]);
+  eTee.stdin!.end();
+  await Promise.all([done(e240), done(e30), done(eTee)]);
   if (index < 600) throw new Error(`only ${index} frames decoded`);
 }, 600_000);
