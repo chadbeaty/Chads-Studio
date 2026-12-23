@@ -23,6 +23,12 @@ export type Blob = {
   /** Mean and peak difference from the background, 0–255. */
   contrast: number;
   peak: number;
+  /**
+   * The width again from brightness alone, edge spill already taken off. Set when the blob is ball-sized and stands
+   * out clearly in brightness. Video keeps color at half resolution (4:2:0), so a small ball's color bleeds about a
+   * pixel past its edge, which the full mask picks up; its brightness doesn't.
+   */
+  lumaD?: number;
 };
 
 export type MotionFrame = {
@@ -160,16 +166,81 @@ export class MotionTracker {
     const nRuns = runs.length / 3;
     let fgPx = 0;
     for (let r = 0; r < nRuns; r++) fgPx += runs[r * 3 + 2] - runs[r * 3 + 1];
-    const frame: MotionFrame = { t, w, h, thr: Math.min(tY, tB), blobs: fgPx > N * 0.35 ? [] : blobsFromRuns(runs, runSum, this.opts.minArea, runMax) };
+    const blobs = fgPx > N * 0.35 ? [] : blobsFromRuns(runs, runSum, this.opts.minArea, runMax);
+    for (const b of blobs) if (b.area <= LUMA_MAX_AREA) this.lumaWidth(b, tY);
+    const frame: MotionFrame = { t, w, h, thr: Math.min(tY, tB), blobs };
     this.buf.push(frame);
     while (this.buf.length && t - this.buf[0].t > this.opts.keepMs) this.buf.shift();
     return frame;
+  }
+
+  /** Sets `b.lumaD`: the blob's width across its short axis from the brightness change alone (see `Blob.lumaD`). */
+  private lumaWidth(b: Blob, tY: number) {
+    const { w, h } = this;
+    const x0 = Math.max(0, Math.floor(b.minX) - 1);
+    const x1 = Math.min(w - 1, Math.ceil(b.maxX) + 1);
+    const y0 = Math.max(0, Math.floor(b.minY) - 1);
+    const y1 = Math.min(h - 1, Math.ceil(b.maxY) + 1);
+    let a = 0;
+    let sx = 0;
+    let sy = 0;
+    let sxx = 0;
+    let syy = 0;
+    let sxy = 0;
+    let pk = 0;
+    const lit = (i: number) => Math.abs(this.curY[i] - this.bgY[i]) > Math.max(tY, 3.5 * this.devY[i] + 6);
+    for (let y = y0; y <= y1; y++)
+      for (let x = x0; x <= x1; x++) {
+        const i = y * w + x;
+        if (!lit(i)) continue;
+        const px = x + 0.5;
+        const py = y + 0.5;
+        a++;
+        sx += px;
+        sy += py;
+        sxx += px * px + 1 / 12;
+        syy += py * py + 1 / 12;
+        sxy += px * py;
+        pk = Math.max(pk, Math.abs(this.curY[i] - this.bgY[i]));
+      }
+    // Only when brightness alone shows most of the ball, clearly: a ball against a sky of the same brightness is seen
+    // by its color, and keeps the full mask's width.
+    if (a < Math.max(5, 0.5 * b.area) || pk < 2 * tY) return;
+    const cx = sx / a;
+    const cy = sy / a;
+    const vxx = sxx / a - cx * cx;
+    const vyy = syy / a - cy * cy;
+    const vxy = sxy / a - cx * cy;
+    const tr = (vxx + vyy) / 2;
+    const disc = Math.sqrt(Math.max(0, ((vxx - vyy) / 2) ** 2 + vxy * vxy));
+    const lMin = tr - disc;
+    let nx = vxy;
+    let ny = lMin - vxx;
+    if (Math.abs(nx) + Math.abs(ny) < 1e-9) {
+      nx = vxx <= vyy ? 1 : 0;
+      ny = vxx <= vyy ? 0 : 1;
+    }
+    const nn = Math.hypot(nx, ny);
+    let lo = Infinity;
+    let hi = -Infinity;
+    for (let y = y0; y <= y1; y++)
+      for (let x = x0; x <= x1; x++) {
+        if (!lit(y * w + x)) continue;
+        const s2 = ((x + 0.5 - cx) * nx + (y + 0.5 - cy) * ny) / nn;
+        lo = Math.min(lo, s2);
+        hi = Math.max(hi, s2);
+      }
+    const minor = 4 * Math.sqrt(Math.max(0, lMin));
+    b.lumaD = ballWidth({ ...b, width: hi - lo + 1, minor, peak: pk, lumaD: undefined }, tY);
   }
 
   frames(t0 = -Infinity, t1 = Infinity): MotionFrame[] {
     return this.buf.filter((f) => f.t >= t0 && f.t <= t1);
   }
 }
+
+/** Biggest blob worth sizing by brightness: a ball close to the camera on a large frame, motion blur included. */
+const LUMA_MAX_AREA = 6000;
 
 function histMedian(hist: Uint32Array, total: number): number {
   let acc = 0;
@@ -349,6 +420,7 @@ export function ballCandidates(f: MotionFrame, dMin: number, dMax: number): Ball
  * (and a faint ball's falls short). Corrected using the ball's peak contrast against the frame's threshold.
  */
 export function ballWidth(b: Blob, thr: number, edgePx = 1.2): number {
+  if (b.lumaD !== undefined) return b.lumaD;
   const w = Math.min(b.width, b.minor * 1.2);
   const spill = Math.max(-0.4, Math.min(0.45, 0.5 - thr / Math.max(1, b.peak))) * edgePx;
   return Math.max(1, w - 2 * spill);

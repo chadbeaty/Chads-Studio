@@ -36,6 +36,18 @@ function expectEv(r: ReturnType<typeof analyze>, truth: number, tol = 0.04) {
 }
 
 describe("off a tee", () => {
+  it("isn't thrown by a phone video's half-resolution color", () => {
+    // Phone and web video keep color at half resolution (4:2:0), so a small ball's color bleeds about a pixel past its
+    // edge. Its brightness doesn't. A small ball far off (about 17 ft) makes that bleed a big share of its width.
+    const clip = renderHit({ w: 640, h: 360, durationS: 0.5, arrive: "tee", evMph: 80, launchDeg: 15, sprayDeg: 10, dir: -1, contact: { X: -1.4, Y: -0.9, Z: 17 } });
+    const mt = new MotionTracker(clip.w, clip.h);
+    for (const f of clip.frames) mt.push(f.t, halfResColor(f.rgba, clip.w, clip.h));
+    const res = analyzeSpeeds(mt.frames(), { bodyPxPerIn: null, ball: SOFTBALL_12, cam: clip.cam, hintT: clip.contactT + 10, fps: 240, frameHeight: clip.h, certification: "USA", outDir: -1 });
+    const ev = res.metrics.exitVelocity!;
+    expect(res.hitFrom).toBe("tee");
+    expect(Math.abs(ev.value! - 80), `read ${ev.value}`).toBeLessThan(80 * 0.05);
+  });
+
   it("reads exit velo and launch angle", () => {
     const r = analyze({ arrive: "tee", evMph: 80, launchDeg: 15, sprayDeg: 0 });
     expectEv(r, 80);
@@ -248,3 +260,33 @@ describe("things that look like a hit but aren't", () => {
     expect(findHit([streak], HINT, 1, cam).batted).not.toBeNull();
   });
 });
+
+/** Color at half resolution, as in 4:2:0 video: brightness kept per pixel, color averaged over 2×2 blocks. */
+function halfResColor(img: Uint8ClampedArray, w: number, h: number): Uint8ClampedArray {
+  const out = new Uint8ClampedArray(img.length);
+  for (let by = 0; by < h; by += 2)
+    for (let bx = 0; bx < w; bx += 2) {
+      let cb = 0;
+      let cr = 0;
+      let k = 0;
+      for (let y = by; y < Math.min(h, by + 2); y++)
+        for (let x = bx; x < Math.min(w, bx + 2); x++) {
+          const i = (y * w + x) * 4;
+          cb += -0.1687 * img[i] - 0.3313 * img[i + 1] + 0.5 * img[i + 2];
+          cr += 0.5 * img[i] - 0.4187 * img[i + 1] - 0.0813 * img[i + 2];
+          k++;
+        }
+      cb /= k;
+      cr /= k;
+      for (let y = by; y < Math.min(h, by + 2); y++)
+        for (let x = bx; x < Math.min(w, bx + 2); x++) {
+          const i = (y * w + x) * 4;
+          const Y = 0.299 * img[i] + 0.587 * img[i + 1] + 0.114 * img[i + 2];
+          out[i] = Y + 1.402 * cr;
+          out[i + 1] = Y - 0.344136 * cb - 0.714136 * cr;
+          out[i + 2] = Y + 1.772 * cb;
+          out[i + 3] = 255;
+        }
+    }
+  return out;
+}
