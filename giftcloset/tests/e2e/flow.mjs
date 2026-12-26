@@ -18,6 +18,9 @@ const context = await browser.newContext({ ...devices["iPhone 13"], deviceScaleF
 const page = await context.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
+page.on("console", (m) => {
+  if (m.type() === "error" && !/net::ERR_INTERNET_DISCONNECTED|Failed to load resource/.test(m.text())) errors.push(m.text());
+});
 
 const step = (name) => console.log(`- ${name}`);
 const ideas = () => page.getByRole("list", { name: "Ideas" }).getByRole("listitem");

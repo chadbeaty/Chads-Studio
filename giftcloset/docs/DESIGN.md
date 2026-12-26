@@ -20,7 +20,7 @@ Catch a gift idea the second you hear it, before it's gone, and have it waiting 
 
 - **Talk:** one big wrapped-box button, "Tell me an idea". On iPhone it opens the keyboard and points to the keyboard's mic (Apple dictation is the one that always works in home-screen web apps; lesson from TwoFold). Elsewhere it uses the browser's speech recognition when available, with typing as the fallback.
 - **Auto-file:** if the words contain a person's name (or "my wife" / "wife" when one person is marked Wife), the idea is filed to them. Otherwise "Not sure yet", or tap a person.
-- **Stamp:** every idea saves its date and time ("Fri, Dec 26 · 9:14 PM"). A dollar amount ("$60", "60 bucks") shows as a price tag.
+- **Stamp:** every idea saves its date and time ("Sat, Dec 26 · 9:14 PM"). A dollar amount ("$60", "60 bucks") shows as a price tag.
 - **People:** name plus who they are (Kid, Wife, Friend, Family). Across the top with a count each; tap to filter.
 - **Got it:** marks it bought with the date, drops it to the bottom crossed off.
 - **Edit / delete** any idea; delete has undo.

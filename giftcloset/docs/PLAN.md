@@ -16,7 +16,7 @@
 - Colours: tissue #F4F2F7, ink #22202A, ribbon #E2304A; six wraps (raspberry dot, spruce stripe, mustard confetti, cobalt gingham, mint chevron, plum argyle), "Not sure yet" = plain tissue.
 - No accounts, no network calls besides loading the app itself. No analytics.
 - Storage key `giftcloset:v1`, shape `{ version: 1, people: Person[], ideas: Idea[] }`.
-- Date stamp format: `Fri, Dec 26 · 9:14 PM` (en-US, local time).
+- Date stamp format: `Sat, Dec 26 · 9:14 PM` (en-US, local time).
 - No emoji as icons; icons are inline SVG.
 
 ## Review Focus

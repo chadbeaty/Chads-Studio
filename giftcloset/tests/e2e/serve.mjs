@@ -5,6 +5,16 @@ import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("../../public/", import.meta.url));
+// Same headers as the live site (vercel.json), so the test sees what the phone sees.
+const VERCEL = JSON.parse(await readFile(new URL("../../vercel.json", import.meta.url), "utf8"));
+function headersFor(path) {
+  const out = {};
+  for (const rule of VERCEL.headers ?? []) {
+    const re = new RegExp(`^${rule.source.replace(/\(\.\*\)/g, ".*")}$`);
+    if (re.test(path)) for (const { key, value } of rule.headers) out[key] = value;
+  }
+  return out;
+}
 const TYPES = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -26,7 +36,11 @@ export function serve(port = 0) {
     }
     try {
       const body = await readFile(file);
-      res.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream", "cache-control": "no-store" });
+      res.writeHead(200, {
+        "cache-control": "no-store",
+        ...headersFor(path),
+        "content-type": TYPES[extname(file)] ?? "application/octet-stream",
+      });
       res.end(body);
     } catch {
       res.writeHead(404).end("Not found");
