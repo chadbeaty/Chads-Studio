@@ -1,0 +1,30 @@
+name: "Gift Closet: checks"
+
+on:
+  push:
+    paths: ["giftcloset/**", ".github/workflows/giftcloset-ci.yml"]
+  pull_request:
+    paths: ["giftcloset/**", ".github/workflows/giftcloset-ci.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Parsing and saving tests, phone flow test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: giftcloset
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Parsing and saving tests
+        run: npm test
+      - run: npm install --no-save playwright@1.63.0
+      - run: npx playwright install --with-deps chromium
+      - name: Phone flow (people, talk, auto-file, Got it, undo, reload, offline)
+        run: npm run test:e2e
