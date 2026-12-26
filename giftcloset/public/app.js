@@ -120,7 +120,17 @@ function renderShelf() {
     ),
   ];
   shelf.replaceChildren(...slots.filter(Boolean));
-  shelf.querySelector(".on")?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  showSelectedRoll(shelf);
+}
+
+// Slide the shelf sideways so the chosen roll is in view, without moving the page.
+function showSelectedRoll(shelf) {
+  const on = shelf.querySelector(".on");
+  if (!on) return;
+  const left = on.offsetLeft - 16;
+  const right = on.offsetLeft + on.offsetWidth + 16 - shelf.clientWidth;
+  if (shelf.scrollLeft > left) shelf.scrollLeft = left;
+  else if (shelf.scrollLeft < right) shelf.scrollLeft = right;
 }
 
 function renderBand() {
@@ -501,9 +511,14 @@ document.querySelector('[data-action="add-person"]').addEventListener("click", (
 for (const btn of document.querySelectorAll("[data-close]")) {
   btn.addEventListener("click", () => btn.closest("dialog").close());
 }
+// Words you've said or typed but not saved; a stray tap outside the sheet mustn't lose them.
+const unsaved = {
+  "idea-sheet": () => tidy(ideaText.value) !== (editing ? editing.text : ""),
+  "person-sheet": () => tidy($("person-name").value) !== (editingPerson ? editingPerson.name : ""),
+};
 for (const dialog of document.querySelectorAll("dialog")) {
   dialog.addEventListener("click", (e) => {
-    if (e.target === dialog) dialog.close(); // tap outside the sheet
+    if (e.target === dialog && !unsaved[dialog.id]?.()) dialog.close(); // tap outside the sheet
   });
 }
 

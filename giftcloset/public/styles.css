@@ -146,6 +146,7 @@ main {
 /* ---------- the shelf of rolls ---------- */
 
 .shelf {
+  position: relative;
   display: flex;
   gap: 6px;
   overflow-x: auto;

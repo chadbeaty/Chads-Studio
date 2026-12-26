@@ -154,6 +154,28 @@ try {
   assert.equal(await ideas().count(), 3);
   await context.setOffline(false);
 
+  step("tapping outside the sheet doesn't throw away what you said");
+  await say("Emma wants roller skates");
+  await page.mouse.click(195, 30); // the dimmed area above the sheet
+  assert.equal(await page.getByRole("textbox", { name: "The idea" }).inputValue(), "Emma wants roller skates");
+  await page.getByRole("button", { name: "Save idea" }).click();
+  await ideas().filter({ hasText: "roller skates" }).waitFor();
+  await page.getByRole("button", { name: "Tell me an idea" }).click();
+  await page.mouse.click(195, 30);
+  await page.getByRole("dialog").waitFor({ state: "hidden" });
+
+  step("Got it far down the list doesn't jump back to the top");
+  for (const n of [1, 2, 3, 4, 5, 6]) {
+    await say(`Emma idea number ${n}`);
+    await page.getByRole("button", { name: "Save idea" }).click();
+  }
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const before = await page.evaluate(() => window.scrollY);
+  assert.ok(before > 200, "the list should be long enough to scroll");
+  await ideas().filter({ hasText: "Lego treehouse" }).getByRole("button", { name: "Got it" }).click();
+  const after = await page.evaluate(() => window.scrollY);
+  assert.ok(after > before - 150, `page jumped from ${before} to ${after}`);
+
   assert.deepEqual(errors, [], "no script errors");
   console.log("All phone flow checks passed.");
 } catch (err) {
