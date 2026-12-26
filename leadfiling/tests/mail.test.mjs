@@ -52,6 +52,20 @@ test('the email names the contractor, gives the line to say, and can be stopped'
   assert.ok(!/PRIVATE NAME/.test(m.html + m.text));
 });
 
+test('the email counts every new job, not just the eight it shows', () => {
+  const one = jobsForTrade(jobs, drywall)[0];
+  const many = (n) => Array.from({ length: n }, (_, i) => ({ ...one, id: `${i}`, gc: `Company Number ${i}` }));
+  const mail = (n, kind = 'daily') => renderEmail({ jobs: many(n), trade: drywall, kind, daysLeft: 9, unsub: unsubUrl('a@x.com') });
+  const m = mail(16);
+  assert.match(m.subject, /^16 new drywall jobs: /);
+  for (const body of [m.html, m.text]) for (const s of ['16 new jobs for drywall. Here are 8 to start with.', 'See 8 more']) assert.ok(body.includes(s), s);
+  assert.equal((m.text.match(/Call this contractor/g) || []).length, 8);
+  assert.match(mail(16, 'weekly').subject, /^16 new drywall jobs: /);
+  assert.match(mail(16, 'welcome').subject, /^You’re in\. 8 drywall jobs/);
+  assert.match(mail(3).subject, /^3 new drywall jobs: /);
+  assert.ok(mail(3).text.startsWith('3 new jobs for drywall. Each one has the contractor to call.'));
+});
+
 test('unsubscribe links can’t be forged', () => {
   const u = new URL(unsubUrl('a@x.com'));
   assert.ok(validSig('a@x.com', u.searchParams.get('t')));

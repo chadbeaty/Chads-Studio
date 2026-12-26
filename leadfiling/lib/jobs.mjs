@@ -40,9 +40,16 @@ export function listedTrades(p) {
 const SMALL = new Set(['of', 'and', 'the', 'for', 'at', 'by', 'in', 'on']);
 const THREE = new Set('THE AND FOR NEW ONE TWO ALL ART SKY SUN RED BIG TOP KEY OAK ELM ASH BAY SEA AIR PRO MAX ACE FOX LEE KIM RAY DAN TOM TIM JIM BOB JOE SAM BEN RON DON VAN LOU MAC BLU ZEN ARC SON INN HUB MAN BUD GUS ROY GEO ECO DEL LOS LAS SAN EYE OUR YOU FIX CAN'.split(' '));
 
+const COMPANY_TYPE = /[,\s]+(INCORPORATED|INC|LLC|L\.L\.C|CORP|CORPORATION|LTD|L\.?P|CO)\.?$/i;
+const ENDING = { INC: 'Inc', INCORPORATED: 'Inc', CORP: 'Corp', CORPORATION: 'Corp', LTD: 'Ltd', CO: 'Co', 'L.L.C': 'LLC', 'L.P': 'LP' };
+
 export function prettyCompany(raw) {
   let s = raw.replace(/\s+/g, ' ').replace(/\s+,/g, ',').trim().replace(/[,\s]+D\/?B\/?A\b.*$/i, '').replace(/\s+IN$/i, '');
-  s = s.replace(/[,\s]+(INCORPORATED|INC|LLC|L\.L\.C|CORP|CORPORATION|LTD|L\.?P|CO)\.?$/i, '').replace(/[,\s]+(INC|LLC|CORP|LTD|CO)\.?$/i, '').replace(/[,.\s]+$/, '');
+  const end = s.match(COMPANY_TYPE)?.[1].toUpperCase();
+  s = s.replace(COMPANY_TYPE, '').replace(/[,\s]+(INC|LLC|CORP|LTD|CO)\.?$/i, '');
+  // "1220 LLC" cut to "1220" can't be looked up, so a very short name keeps its ending.
+  const keep = end && s.replace(/[^A-Za-z]/g, '').length <= 4 ? ` ${ENDING[end] || end}` : '';
+  s = s.replace(keep ? /[,\s]+$/ : /[,.\s]+$/, '');
   return s.split(' ').map((w, i) => {
     const bare = w.replace(/[^A-Za-z]/g, '').toUpperCase();
     if (!bare || /\d/.test(w)) return w.toUpperCase();
@@ -53,7 +60,7 @@ export function prettyCompany(raw) {
     if (bare.length <= 2 || !/[AEIOUY]/.test(bare)) return w.toUpperCase();
     if (bare.length === 3 && !THREE.has(bare)) return w.toUpperCase();
     return w.toLowerCase().replace(/(^|[-/&(.])([a-z])/g, (m, a, b) => a + b.toUpperCase()).replace(/^(Mc|O')([a-z])/, (m, a, b) => a + b.toUpperCase());
-  }).join(' ');
+  }).join(' ') + keep;
 }
 
 /* ---------- what the job is, in plain words ---------- */

@@ -26,11 +26,12 @@ Find their number: ${findNumberUrl(j)}
 Say: "${script(j, trade)}"
 ${j.listed.length ? `On the permit already: ${and(j.listed)}\n` : ''}Not on it: ${and(notListed(j, trade))}`;
 
-export function subject(jobs, trade, kind) {
+// jobs: the ones shown. total: every new one, counting those behind the "See more" link.
+export function subject(jobs, trade, kind, total = jobs.length) {
   const [a, b] = jobs;
   if (kind === 'welcome') return `You’re in. ${jobs.length === 1 ? 'A' : jobs.length} ${trade.noun} job${jobs.length === 1 ? '' : 's'} to call on today`;
   if (jobs.length === 1) return `New job on ${street(a)}: call ${a.gc}`;
-  return `${jobs.length} new ${trade.noun} jobs: ${street(a)}, ${street(b)}${jobs.length > 2 ? ' and more' : ''}`;
+  return `${total} new ${trade.noun} jobs: ${street(a)}, ${street(b)}${total > 2 ? ' and more' : ''}`;
 }
 
 // kind: welcome | daily | weekly. daysLeft: days of free daily email left (trial only).
@@ -39,7 +40,7 @@ export function renderEmail({ jobs, trade, kind, unsub, daysLeft }) {
   const more = jobs.length - list.length;
   const intro = {
     welcome: `You’re in. Every morning the city posts new permits, we’ll send you the ${trade.noun} jobs. Here ${list.length === 1 ? 'is one' : `are ${list.length}`} you can call today.`,
-    daily: `${list.length === 1 ? 'One new job' : `${list.length} new jobs`} for ${trade.noun}. Each one has the contractor to call.`,
+    daily: `${jobs.length === 1 ? 'One new job' : `${jobs.length} new jobs`} for ${trade.noun}. ${more > 0 ? `Here are ${list.length} to start with. ` : ''}Each one has the contractor to call.`,
     weekly: `Your free weekly list for ${trade.noun}. These are at least three days old.`,
   }[kind];
   const foot = kind === 'welcome' ? `You get every morning free for ${TRIAL_DAYS} days. After that it’s once a week, still free. No card.`
@@ -58,5 +59,5 @@ ${foot ? `<p style="margin:0 0 14px">${esc(foot)}${showPrice ? `<a href="${price
 <p style="margin:0;font-size:14px;line-height:21px">Job info comes from the City of Chicago’s public permits. The city doesn’t say if a job is still open, so call and ask.<br>LeadFiling, ${ADDRESS}<br><a href="${esc(unsub)}" style="color:#1b1c1d">Unsubscribe</a></p>
 </td></tr></table></td></tr></table></body></html>`;
   const text = `${intro}\n\n${list.map((j) => jobText(j, trade)).join('\n\n----\n\n')}\n\n${more > 0 ? `See ${more} more: ${SITE}/in?trade=${trade.slug}\n\n` : ''}${foot}${showPrice ? price : ''}\n\nGot a question? Just reply. It goes to Chad.\n\nThe city doesn't say if a job is still open, so call and ask.\nLeadFiling, ${ADDRESS}\nUnsubscribe: ${unsub}\n`;
-  return { subject: subject(list, trade, kind), html, text };
+  return { subject: subject(list, trade, kind, jobs.length), html, text };
 }
