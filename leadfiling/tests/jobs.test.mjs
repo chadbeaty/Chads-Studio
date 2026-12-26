@@ -65,6 +65,11 @@ test('a GC who does the trade in-house is skipped for that trade', () => {
   assert.equal(jobsForTrade([j], drywall).length, 1);
 });
 
+test('a very short company name keeps its LLC or Inc, so it can be looked up', () => {
+  const want = { '1220 LLC': '1220 LLC', 'G CORP': 'G Corp', 'DAQ INC': 'DAQ Inc', 'EMC, INC.': 'EMC Inc', 'O.S.G., LLC': 'O.S.G. LLC', 'NDD 1 CORPORATION': 'NDD 1 Corp', 'DJT CO': 'DJT Co', 'ACOA, LTD.': 'Acoa Ltd', 'RUUK INC DBA MAXYM DEMOLITION': 'Ruuk Inc', 'LHP INCORPORATED': 'LHP Inc', 'BGD&C CORPORATION': 'BGD&C Corp', '1220': '1220' };
+  for (const [a, b] of Object.entries(want)) assert.equal(prettyCompany(a), b);
+});
+
 test('company names read like names', () => {
   const want = { 'NORTH SHORE HOUSING, INC': 'North Shore Housing', 'MK CONSTRUCTION & BUILDERS, INC.': 'MK Construction & Builders', 'POWER CONSTRUCTION COMPANY, LLC': 'Power Construction Company', "RUSSO'S POOL INSTALLATION & SERVICES INC": "Russo's Pool Installation & Services", 'PEZZUTTI CONSTRUCTION, LLC DBA PALOMINO CONSTRUCTI': 'Pezzutti Construction', "O'HARA CONSTRUCTION INC": "O'Hara Construction", 'MCCARTHY CONSTRUCTION INC': 'McCarthy Construction', 'ON POINT DESIGN BUILD LLC': 'On Point Design Build', 'EXECUTIVE CONSTRUCTION , INC.': 'Executive Construction', 'KOAL HVAC LLC': 'Koal HVAC', 'D.A.S. CAPITAL HOLDINGS, LLC': 'D.A.S. Capital Holdings' };
   for (const [a, b] of Object.entries(want)) assert.equal(prettyCompany(a), b);
