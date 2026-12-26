@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Gift Closet</title>
+  <meta name="description" content="Say a gift idea. It's saved with the date, under the right person.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#F4F2F7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Gift Closet">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preload" href="fonts/shrikhand-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/sofia-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-box" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+      <symbol id="i-boxed" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2" fill="currentColor"/><path d="M12 3.5v17M3.5 12h17" stroke="#FBF9FC" stroke-width="2.4"/><path d="M12 12c-2.6-3.4-5.6-3.1-5.4-1 .2 1.8 3.2 1.6 5.4 1Zm0 0c2.6-3.4 5.6-3.1 5.4-1-.2 1.8-3.2 1.6-5.4 1Z" fill="#FBF9FC"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="top">
+    <h1 class="wordmark">Gift Closet</h1>
+    <button class="icon-btn" type="button" id="more-btn" aria-label="More"><svg aria-hidden="true"><use href="#i-more"/></svg></button>
+  </header>
+
+  <main>
+    <nav class="shelf" id="shelf" aria-label="People" hidden></nav>
+    <section class="band" id="band" hidden></section>
+    <section class="welcome" id="welcome" hidden>
+      <h2>Who do you buy for?</h2>
+      <p>Add your kids, your wife, friends and family. Then tap the box at the bottom and say an idea the second you hear it.</p>
+      <button type="button" class="btn btn-ink" data-action="add-person">Add a person</button>
+    </section>
+    <p class="nothing" id="nothing" hidden></p>
+    <ul class="ideas" id="ideas" aria-label="Ideas"></ul>
+  </main>
+
+  <div class="dock">
+    <button type="button" class="talk" id="talk-btn" aria-label="Tell me an idea">
+      <span class="giftbox" aria-hidden="true">
+        <svg viewBox="0 0 96 96">
+          <rect class="giftbox-paper" x="4" y="4" width="88" height="88" rx="7"/>
+          <path d="M48 4v88M4 48h88" stroke="#FBF9FC" stroke-width="11"/>
+          <path d="M48 48c-11-15-25-14-24-5 .8 7.5 14 7 24 5Zm0 0c11-15 25-14 24-5-.8 7.5-14 7-24 5Z" fill="#FBF9FC" stroke="#22202A" stroke-width="1.2" stroke-opacity=".15"/>
+          <path d="M48 48l-9 16M48 48l9 16" stroke="#FBF9FC" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="48" cy="48" r="5.5" fill="#FBF9FC"/>
+        </svg>
+      </span>
+      <span class="talk-words">Tell me an idea</span>
+    </button>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span id="toast-text"></span>
+    <button type="button" class="toast-btn" id="toast-btn" hidden>Undo</button>
+  </div>
+
+  <!-- Say or edit an idea -->
+  <dialog class="sheet" id="idea-sheet" aria-labelledby="idea-title">
+    <form method="dialog" id="idea-form">
+      <div class="sheet-top">
+        <button type="button" class="btn btn-quiet" data-close>Cancel</button>
+        <button type="submit" class="btn btn-ribbon" id="idea-save" value="save">Save idea</button>
+      </div>
+      <h2 class="sheet-title" id="idea-title">What's the idea?</h2>
+      <textarea id="idea-text" aria-label="The idea" rows="3" enterkeyhint="done" autocapitalize="sentences"
+        placeholder="Emma wants the Lego treehouse, about 60 bucks"></textarea>
+      <div class="listen" id="listen" hidden>
+        <button type="button" class="mic" id="mic-btn" aria-label="Talk"><svg aria-hidden="true"><use href="#i-mic"/></svg></button>
+        <span id="listen-text"></span>
+      </div>
+      <p class="stamp-line" id="idea-stamp" hidden></p>
+      <fieldset class="for-who">
+        <legend>Who's it for?</legend>
+        <div class="chips" id="idea-who"></div>
+      </fieldset>
+      <div class="sheet-actions">
+        <button type="button" class="btn btn-quiet danger" id="idea-delete" hidden>Delete idea</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Add or edit a person -->
+  <dialog class="sheet" id="person-sheet" aria-labelledby="person-title">
+    <form method="dialog" id="person-form">
+      <div class="sheet-top" id="person-top">
+        <button type="button" class="btn btn-quiet" data-close>Cancel</button>
+        <button type="submit" class="btn btn-ribbon" id="person-save" value="save">Save person</button>
+      </div>
+      <h2 class="sheet-title" id="person-title">Add a person</h2>
+      <label class="field"><span>Name</span>
+        <input id="person-name" type="text" autocomplete="off" autocapitalize="words" maxlength="40" enterkeyhint="done">
+      </label>
+      <fieldset class="for-who">
+        <legend>Who are they?</legend>
+        <div class="chips" id="person-kind">
+          <label class="chip"><input type="radio" name="kind" value="kid"><span>Kid</span></label>
+          <label class="chip"><input type="radio" name="kind" value="wife"><span>Wife</span></label>
+          <label class="chip"><input type="radio" name="kind" value="friend"><span>Friend</span></label>
+          <label class="chip"><input type="radio" name="kind" value="family"><span>Family</span></label>
+        </div>
+      </fieldset>
+      <div class="confirm" id="person-confirm" hidden>
+        <p id="person-confirm-text"></p>
+        <div class="sheet-actions">
+          <button type="button" class="btn btn-quiet" id="person-keep">Keep</button>
+          <button type="button" class="btn btn-ribbon" id="person-remove-yes">Yes, remove</button>
+        </div>
+      </div>
+      <div class="sheet-actions" id="person-actions">
+        <button type="button" class="btn btn-quiet danger" id="person-remove" hidden></button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- More -->
+  <dialog class="sheet" id="more-sheet" aria-labelledby="more-title">
+    <div class="more">
+      <div class="sheet-top"><span></span><button type="button" class="btn btn-quiet" data-close>Done</button></div>
+      <h2 class="sheet-title" id="more-title">More</h2>
+      <button type="button" class="row-btn" id="share-btn">Send me a copy<small>Your whole list as text, to Notes, Messages or email</small></button>
+      <button type="button" class="row-btn" id="backup-btn">Save a backup file<small>Keep it in Files or iCloud Drive</small></button>
+      <button type="button" class="row-btn" id="restore-btn">Load a backup file<small>Replaces what's on this phone</small></button>
+      <input type="file" id="restore-file" accept="application/json,.json" hidden>
+      <details class="howto">
+        <summary>Put it on your home screen</summary>
+        <p>In Safari, tap the Share button, then <b>Add to Home Screen</b>. It opens like an app, works with no signal, and your list stays put.</p>
+      </details>
+      <p class="fine">Your list lives on this phone only. Nobody else can see it.</p>
+    </div>
+  </dialog>
+</body>
+</html>
