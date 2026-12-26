@@ -1,0 +1,13 @@
+{
+  "name": "gift-closet",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Say a gift idea, it's saved with the date and filed under the right person.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node tests/e2e/serve.mjs",
+    "test": "node --test tests/unit/*.test.mjs",
+    "test:e2e": "node tests/e2e/flow.mjs"
+  }
+}
