@@ -9,7 +9,7 @@ import { CTA } from "@/content/site";
 export function StickyCta() {
   const path = usePathname();
   const [show, setShow] = useState(false);
-  const off = path.startsWith("/free-ad-concepts");
+  const off = path.startsWith(CTA.primary.href);
   useEffect(() => {
     const own = [...document.querySelectorAll("[data-cta]")];
     const visible = new Set<Element>();

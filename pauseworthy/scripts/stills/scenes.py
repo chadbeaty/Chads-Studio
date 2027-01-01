@@ -67,27 +67,6 @@ def bell():
     for x in (.02,): lathe([(.018,0),(.024,.16)],mat('leg','#6b4526',.4),(x,.7,0))
     sun((58,-10,-48),5.4,'#ffe6c4',.8); gobo((0,.1,.1),(58,-10,-48),1.15,1.3,(2,3),3.2,.06); area((-1,-1,1.2),(0,0,.1),1,9,'#e6eeff')
     cam((-.2,-.66,.3),(.03,.1,.16),30,2.4,(-.02,-.09,.13),-4); return .1
-def thermo():
-    world('#ffdcc2',.35); plane((4,4),(0,0,0),(90,0,0),mat('wall','#e6c3ae',.92,bump=(38,.22))); z=.0
-    def L(prof,m): o=lathe(prof,m); o.rotation_euler=(math.radians(90),0,0); return o
-    L([(0,0),(.046,0),(.0465,.004),(.0465,.02),(.0445,.0235),(.0415,.0245)],mat('ring','#cfd3d6',.2,1)); L([(.0418,.0243),(.0400,.0232)],mat('r2','#22252b',.3))
-    R=.0403; n=96; vs=[(0,0,0)]+[(R*math.cos(2*math.pi*k/n),R*math.sin(2*math.pi*k/n),0) for k in range(n)]; o=mesh('face',vs,[(0,1+k,1+(k+1)%n) for k in range(n)],mat('face',tex='tex/thermo.png',rough=.12,es=1.7,coat=.6),[(.5,.5)]+[(.5+.5*math.cos(2*math.pi*k/n),.5+.5*math.sin(2*math.pi*k/n)) for k in range(n)]); o.location=(0,-.0238,0); o.rotation_euler=(math.radians(90),0,0); 
-    L([(0,.0240),(.0400,.0240),(.0402,.0234)],mat('glass','#ffffff',.02,trans=1,ior=1.02)).hide_render=True
-    box((.062,.006,.1),(.0,-.003,-.34),mat('sw','#f5f2ec',.35),bev=.003); box((.018,.006,.034),(0,-.007,-.34),mat('sw2','#f5f2ec',.3),(8,0,0),.0015)
-    sun((66,0,52),5.2,'#ffb877',.9); gobo((0,0,0),(66,0,52),.5,.52,(2,3),2,.034,0); area((.3,-.8,.3),(0,0,0),.5,1.6,'#cfdcff'); cam((-.045,-.25,-.012),(.004,0,-.012),30,3.2,(0,-.024,0),5); return .1
-def bucket():
-    world('#b9c8dc',.28); plane((6,6),(0,0,0),(0,0,90),wood('#6f4a2e','#8d6340',.11,.22)); plane((6,4),(0,1.1,2),(90,0,0),mat('wall','#c9d3e0',.9,bump=(30,.15))); box((6,.03,.15),(0,1.08,.075),mat('bb','#eef0f2',.5),(0,0,0),.008)
-    b=mat('pail',coral,.38); H=.27; lathe([(0,.004),(.108,.004),(.112,0),(.114,.004),(.143,H-.03),(.148,H-.03),(.148,H-.016),(.143,H-.014),(.146,H),(.142,H+.002),(.139,H-.01),(.111,.01),(0,.01)],b); lathe([(.1375,.198),(0,.198)],mat('wat','#dfeaf2',.0,trans=1,ior=1.33))
-    cu=bpy.data.curves.new('w','CURVE'); cu.dimensions='3D'; cu.bevel_depth=.0024; sp=cu.splines.new('BEZIER'); sp.bezier_points.add(2)
-    for p,(c,l,r) in zip(sp.bezier_points,[((-.15,0,.245),(-.15,.0,.28),(-.16,-.06,.2)),((0,-.165,.135),(-.09,-.165,.13),(.09,-.165,.13)),((.15,0,.245),(.16,-.06,.2),(.15,.0,.28))]): p.co=c; p.handle_left=l; p.handle_right=r
-    o=bpy.data.objects.new('w',cu); bpy.context.collection.objects.link(o); cu.materials.append(mat('wire','#cfd4d8',.25,1))
-    w=mat('water','#F2F8FF',0,trans=.85,ior=1.333)
-    for z,s in ((.55,.0135),(.385,.0125)):
-        lathe([(0,-s),(s*.62,-s*.78),(s*.95,-s*.25),(s*.95,.15*s),(s*.7,s*.75),(s*.3,s*1.5),(0,s*2.1)],w,(.02,-.01,z),40)
-    pud=mat('pud','#ffffff',0,trans=1,ior=1.333)
-    for x,y,a,bb in ((-.2,-.16,.1,.06),(.16,-.24,.055,.036),(-.06,-.3,.035,.026)): bpy.ops.mesh.primitive_uv_sphere_add(radius=1,segments=48,ring_count=16,location=(x,y,0)); q=bpy.context.object; q.scale=(a,bb,.0035); q.rotation_euler=(0,0,x*3); add(smooth(q),pud)
-    drops(90,(-.34,.34,-.42,.1),.0006,5,.002,.008,(0,0,.13)); sun((60,14,30),2.3,'#dfe8ff',1.4); gobo((0,.2,.2),(60,14,30),1.0,1.4,(2,2),3,.06); area((-1.1,-.4,1.3),(0,0,.1),.9,16,'#ffe9cf')
-    cam((.1,-.86,.46),(.0,.05,.29),29,3.2,(0,-.13,.2),2); return .55
 def phone():
     world('#eef1f6',.5); plane((3,3),(0,0,0),(0,0,90),wood('#c9a77c','#dcbd94',.3,.4,'#a98658')); plane((4,3),(0,.75,1),(90,0,0),mat('wall','#b9d79a',.9,bump=(30,.12)))
     rx=-14; P=bpy.data.objects.new('P',None); bpy.context.collection.objects.link(P); P.location=(0,.02,.006); P.rotation_euler=(math.radians(rx),0,math.radians(8))
@@ -112,57 +91,53 @@ def lamp():
     box((.17,.24,.026),(-.13,-.06,.013),mat('bk1','#B8E986',.6),(0,0,16),.003); box((.15,.21,.022),(-.125,-.055,.037),mat('bk2','#DDE4ED',.6),(0,0,7),.003)
     m=mat('gl2','#ffffff',.01,trans=1,ior=1.45); lathe([(0,.001),(.028,.001),(.03,.004),(.033,.095),(.031,.095),(.0285,.008),(0,.008)],m,(.14,-.07,0)); lathe([(0,.0085),(.0284,.0085),(.0304,.06),(0,.06)],mat('wa','#ffffff',0,trans=1,ior=1.333),(.14,-.07,0))
     area((-1,-.8,.8),(0,0,.15),.8,3.2,'#8fb0ff'); cam((.04,-.64,.2),(0,0,.158),33,2.4,(0,-.1,.17),-2); return .35
-def bag():
-    world('#fff1df',.5); plane((4,4),(0,0,0),(0,0,0),mat('counter','#f0ece2',.2)); plane((5,4),(0,.8,1),(90,0,0),tile('#2f6b57','#d8ded6',.07,.2,.1,offset=.5))
-    kr=mat('kraft','#c08f5a',.85,bump=(90,.25)); pr=mat('print',tex='tex/bag.png',rough=.85); w,dp,h=.2,.12,.26
-    rnd=random.Random(6); n=22; 
-    def side(p0,p1,m,uvon):
-        vs=[];fs=[];uv=[]
-        for k in range(n+1):
-            t=k/n
-            for j in range(n+1):
-                u=j/n; x=p0[0]+(p1[0]-p0[0])*u; y=p0[1]+(p1[1]-p0[1])*u; b=.006*math.sin(t*7+u*5)*math.sin(u*math.pi); nx,ny=(p1[1]-p0[1]),-(p1[0]-p0[0]); L=math.hypot(nx,ny); vs.append((x+nx/L*b,y+ny/L*b,h*t)); uv.append((u,t))
-        for k in range(n):
-            for j in range(n): a=k*(n+1)+j; fs.append((a,a+1,a+n+2,a+n+1))
-        smooth(mesh('s',vs,fs,m,uv))
-    c=[(-w/2,-dp/2),(w/2,-dp/2),(w/2,dp/2),(-w/2,dp/2)]
-    side(c[0],c[1],pr,1); side(c[1],c[2],kr,0); side(c[2],c[3],kr,0); side(c[3],c[0],kr,0)
-    box((w*1.005,.014,.05),(0,-dp/2+.0,h+.004),kr,(-4,0,0),.003)
-    st=mat('tag','#ffffff',.7,tex='tex/rec2.png'); plane((.05,.12),(.045,-dp/2-.0095,h-.045),(86,0,0),st)
-    for x,y,a in ((-.17,-.03,0),(-.155,.06,0)): lathe([(0,0),(.03,0),(.033,.002),(.041,.1),(.0405,.1),(.0325,.003)],mat('cup','#F6F4EF',.5),(x,y,0)); lathe([(.0425,.098),(.0435,.103),(.041,.109),(.037,.112),(0,.112)],mat('lid',ink,.35),(x,y,0)); wrap(.0375,.03,.075,0,360,mat('slv',coral,.7),(x,y,0))
-    lathe([(0,0),(.05,0),(.055,.003),(.07,.045),(.0725,.046),(.0725,.049),(.0705,.049)],mat('bowl','#c79a67',.8),(.165,-.05,0)); lathe([(.073,.0485),(.074,.053),(.066,.056),(0,.057)],mat('blid','#ffffff',.08,trans=.0),(.165,-.05,0))
-    sun((52,12,34),4.6,'#fff0d8',.9); gobo((0,0,.1),(52,12,34),1,.9,(3,1),2.4,.05); area((-.6,-.7,.6),(0,0,.12),.6,4.6,'#ffffff'); cam((-.05,-.62,.2),(.0,0,.145),32,3.2,(0,-.06,.14),3); return .0
-def key():
-    world('#eaf1f5',.5); dm=mat('door','#2F6B57',.3,coat=.5); box((1.2,.05,1.4),(0,.025,0),dm,bev=.003); 
-    for z in (.33,-.4): 
-        for s,y in ((1,.0),(.86,-.006)): box((.42*s+.02,.02,.5*s+.02) if 0 else (.46*s,.018,.46*s),(-.3,y+.004,z),dm,bev=.006)
-    br=mat('brass','#d9a441',.18,1); 
-    def L(prof,loc,m=br): o=lathe(prof,m,loc); o.rotation_euler=(math.radians(90),0,0); return o
-    L([(0,0),(.033,0),(.033,.004),(.029,.008),(.022,.01),(.022,.024),(.0195,.027),(0,.027)],(0,0,.0)); L([(0,0),(.034,0),(.034,.004),(.028,.009),(.013,.012),(.012,.034),(.02,.042),(.03,.052),(.032,.062),(.028,.071),(.016,.076),(0,.077)],(0,0,.135))
-    # key in the lock, bow hanging out
-    box((.0075,.03,.0022),(0,-.034,0),br,(0,90,0),.0005); ky=-.056
-    bpy.ops.mesh.primitive_torus_add(major_radius=.0105,minor_radius=.0032,major_segments=48,minor_segments=16,location=(0,ky-.004,0),rotation=(0,math.radians(90),0)); add(smooth(bpy.context.object),br)
-    bpy.ops.mesh.primitive_torus_add(major_radius=.014,minor_radius=.0011,major_segments=64,minor_segments=12,location=(0,ky-.006,-.0205),rotation=(0,math.radians(65),math.radians(12))); add(smooth(bpy.context.object),mat('st','#d7dbde',.15,1))
-    tg=mat('tagm',coral,.45,tex='tex/tag.png'); t=box((.056,.0035,.08),(.002,ky-.006,-.078),mat('tc','#FF6848',.45),(0,4,-14),.0016); f=plane((.0545,.0785),(.002-.00045,ky-.006-.00185,-.078),(90,0,0),tg); f.rotation_euler=Euler((math.radians(90),math.radians(4),math.radians(-14)))
-    f.rotation_euler=(Euler((0,math.radians(4),math.radians(-14))).to_quaternion()@Euler((math.radians(90),0,0)).to_quaternion()).to_euler()
-    sun((60,0,44),4.8,'#ffe9cc',.8); gobo((0,0,0),(60,0,44),.8,.8,(1,1),2,.03,13); area((-.5,-.8,.3),(0,0,0),.6,4.2,'#dfeaff'); area((.5,-.5,-.2),(0,0,0),.4,1.5); cam((-.11,-.36,.06),(.0,-.02,.012),30,3.2,(0,-.05,-.03),4); return .15
-def card():
-    world('#eef6f3',.5); plane((4,4),(0,0,0),(0,0,0),mat('ctr','#F4F1EA',.16,coat=.3)); plane((5,4),(0,.62,1),(90,0,0),tile('#8fb9a6','#e6efe9',.11,.11,.1))
-    br=mat('steel','#e6e9ea',.1,1); bl=mat('base',ink,.35)
-    lathe([(0,0),(.043,0),(.045,.002),(.045,.008),(.041,.011),(0,.012)],bl,(-.045,-.03,0)); R=.037; lathe([(R*1.02,.013)]+[(R*math.cos(math.radians(i*3)),.016+.031*math.sin(math.radians(i*3))) for i in range(30)]+[(0,.047)],br,(-.045,-.03,0),128)
-    lathe([(0,.047),(.0042,.047),(.0042,.056),(.0075,.0565),(.008,.059),(.0062,.0615),(0,.062)],br,(-.045,-.03,0),48)
-    q=Euler((math.radians(-13),0,math.radians(-9))).to_quaternion(); C=V((.045,.045,.052)); c=box((.1,.0012,.104),C,mat('cs','#FBFAF6',.6),(-13,0,-9),.0004)
-    f=plane((.1,.104),C+q@V((0,-.0008,0)),(0,0,0),mat('cf',tex='tex/card.png',rough=.6)); f.rotation_euler=(q@Euler((math.radians(90),0,0)).to_quaternion()).to_euler()
-    box((.07,.05,.02),(.05,.085,.01),mat('hold',coral,.4),(0,0,-9),.004)
-    lathe([(0,0),(.03,0),(.033,.003),(.036,.07),(.0345,.071),(.032,.066),(0,.064)],mat('pot','#FF6848',.5),(-.12,.17,0))
-    g=mat('leaf','#3f7d4f',.45,sss=.1); rnd=random.Random(5)
-    for i in range(26):
-        a=rnd.uniform(0,6.28); L=rnd.uniform(.07,.15); tl=rnd.uniform(.25,1.05); n=8; vs=[];fs=[]
-        for k in range(n+1):
-            t=k/n; r=L*t; z=.064+L*(t*math.cos(tl)*1.35-t*t*.35); rr=r*math.sin(tl)+.004; w=.013*math.sin(math.pi*min(1,t*.94+.06))+.0004
-            for sgn in (-1,1): vs.append((rr*math.cos(a)-sgn*w*math.sin(a),rr*math.sin(a)+sgn*w*math.cos(a),z))
-        for k in range(n): fs.append((2*k,2*k+1,2*k+3,2*k+2))
-        o=smooth(mesh('lf',vs,fs,g)); o.location=(-.12,.17,0)
-    sun((50,14,36),4.4,'#fff0dc',.9); gobo((0,0,.05),(50,14,36),.62,.6,(3,1),2.2,.035,0); area((-.5,-.6,.5),(0,0,.05),.5,2.6); cam((-.03,-.33,.15),(.0,.02,.062),32,3.2,(-.03,-.05,.045),-3); return .0
+def words(t,size,m,font='tex/b.ttf',depth=.0003):
+    cu=bpy.data.curves.new('t','FONT'); cu.body=t; cu.size=size; cu.align_x='CENTER'; cu.align_y='CENTER'; cu.extrude=depth; cu.font=bpy.data.fonts.load(os.path.abspath(font)); cu.materials.append(m); o=bpy.data.objects.new('t',cu); bpy.context.collection.objects.link(o); return o
+def pills():
+    world('#eaf0f7',.5); plane((4,4),(0,0,0),(0,0,0),mat('ctr','#DDE4ED',.22,coat=.2)); plane((5,4),(0,.5,1),(90,0,0),tile('#e9eef4','#c3ccd6',.075,.15,.14,offset=.5))
+    P=bpy.data.objects.new('P',None); bpy.context.collection.objects.link(P); had=set(bpy.data.objects)
+    body=mat('body',coral,.3,coat=.35); lid=mat('lid','#FF7A5C',.12,trans=.45,ior=1.35,coat=.4); k=mat('k',ink,.4); W,L,H,T=.046,.040,.024,.0022
+    box((W,L*7+T,T),(0,0,T/2),body,bev=.0008); box((T,L*7+T,H),(-W/2,0,H/2),body,bev=.0008); box((T,L*7+T,H),(W/2,0,H/2),body,bev=.0008)
+    for i in range(8): box((W,T,H),(0,-L*3.5+L*i,H/2),body,bev=.0008)
+    caps=[mat('cA','#F6F4EF',.25,coat=.5),mat('cB','#B8E986',.25,coat=.5),mat('cC','#F2B632',.1,trans=.4,ior=1.4,coat=.5)]; rnd=random.Random(8)
+    for i,(d,shut) in enumerate((('S',0),('M',0),('T',0),('W',1),('T',0),('F',0),('S',1))):
+        y=-L*3+L*i; a=0 if shut else -math.radians(rnd.uniform(104,122)); hinge=bpy.data.objects.new('h',None); bpy.context.collection.objects.link(hinge); hinge.location=(W/2,y,H+.001); hinge.rotation_euler=(0,-a,0)
+        l=box((W+.003,L-.003,.0022),(-W/2,0,0),lid if not shut else mat('lid2','#FFFFFF',.03,trans=1,ior=1.06),bev=.0007); l.parent=hinge; t=words(d,.017 if shut else .024,k); t.parent=hinge; t.location=(-W/2+(.0125 if d=='W' else 0),(.0085 if d=='W' else 0),.0013)
+        if shut:
+            for j,(x,yy,r,s,c) in enumerate(((-.0105,-.007,22,.0044,0),(.0085,-.008,68,.0044,1),(-.009,.0075,-35,.0048,2),(.001,-.001,110,.0042,1),(.011,.003,15,.0042,0))):
+                bpy.ops.mesh.primitive_uv_sphere_add(radius=s,segments=32,ring_count=20,location=(x,y+yy,T+s+.0004*j)); o=bpy.context.object
+                for v in o.data.vertices: v.co.x+=(.0052 if v.co.x>0 else -.0052)
+                o.rotation_euler=(0,0,math.radians(r)); add(smooth(o),caps[c])
+    for o in set(bpy.data.objects)-had:
+        if o.parent is None: o.parent=P
+    P.rotation_euler=(0,0,math.radians(-22)); P.location=(.008,-.006,0); P.scale=(1.16,)*3
+    g=mat('gl','#ffffff',.01,trans=1,ior=1.45); lathe([(0,.001),(.027,.001),(.029,.004),(.032,.1),(.030,.1),(.0275,.008),(0,.008)],g,(-.095,.12,0)); lathe([(0,.0085),(.0274,.0085),(.0296,.072),(0,.072)],mat('wa','#ffffff',0,trans=1,ior=1.333),(-.095,.12,0))
+    sun((48,10,-42),4.8,'#fff0d8',.8); gobo((0,0,.03),(48,10,-42),.5,.62,(2,3),2.2,.034,5); area((.5,-.5,.6),(0,0,0),.6,3); area((-.25,-.1,.5),(0,0,0),.3,1.6); cam((-.045,-.235,.285),(.004,.022,.012),33,4.5,(.008,-.012,.02),-3); return .1
+def couch():
+    world('#dfe6ee',.45); fab=mat('fab','#5b9a86',.95,bump=(520,.9)); fab2=mat('fab2','#528d7b',.95,bump=(520,.9)); pipe=mat('pipe','#7db5a2',.9,bump=(520,.5))
+    def cushion(x,z,m):
+        bpy.ops.mesh.primitive_cube_add(size=1,location=(x,0,z)); o=bpy.context.object; o.scale=(.62,.72,.18); bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+        b=o.modifiers.new('b','BEVEL'); b.width=.055; b.segments=10; s=o.modifiers.new('s','SUBSURF'); s.levels=2; s.render_levels=2
+        tx=bpy.data.textures.new('c','CLOUDS'); tx.noise_scale=.28; d=o.modifiers.new('d','DISPLACE'); d.texture=tx; d.strength=.022; d.texture_coords='GLOBAL'; add(smooth(o),m)
+    cushion(-.322,-.09,fab); cushion(.322,-.096,fab2); box((1.6,.2,.7),(0,.44,.2),fab2,(-8,0,0),.07,8); box((1.4,1.4,.1),(0,.1,-.2),mat('dark','#16302a',1),bev=0); box((.4,.06,.3),(0,.335,-.19),mat('dk2','#16302a',1),bev=0)
+    for sx in (-1,1):
+        cu=bpy.data.curves.new('p','CURVE'); cu.dimensions='3D'; cu.bevel_depth=.0042; cu.bevel_resolution=6; sp=cu.splines.new('POLY'); sp.points.add(24)
+        for i,p in enumerate(sp.points): y=-.34+.66*i/24; p.co=(sx*.034,y,-.022-.002*math.sin(i),1)
+        o=bpy.data.objects.new('p',cu); bpy.context.collection.objects.link(o); cu.materials.append(pipe)
+    st=mat('st','#dfe3e6',.16,1); br=mat('br','#d9a441',.2,1)
+    P=bpy.data.objects.new('P',None); bpy.context.collection.objects.link(P); had=set(bpy.data.objects)
+    def tor(R,r,loc,rot,m): bpy.ops.mesh.primitive_torus_add(major_radius=R,minor_radius=r,major_segments=72,minor_segments=14,location=loc,rotation=[math.radians(a) for a in rot]); return add(smooth(bpy.context.object),m)
+    tor(.0155,.0011,(0,0,.004),(8,4,0),st)
+    lathe([(0,0),(.0195,0),(.0208,.0012),(.0208,.0052),(.0195,.0066),(0,.0066)],mat('tag','#FF6848',.32,coat=.5),(-.034,-.012,.001)); tor(.0125,.0011,(-.034,-.012,.0078),(0,0,0),mat('led','#B8E986',.3,emit='#B8FF7A',es=3.2)); lathe([(0,.0066),(.003,.0066),(.003,.0076),(0,.0076)],mat('btn','#F6F4EF',.3),(-.034,-.012,.001)); tor(.0042,.001,(-.0135,-.004,.004),(70,0,20),st)
+    def keyo(a,m,tip,z):
+        Q=bpy.data.objects.new('Q',None); bpy.context.collection.objects.link(Q); Q.rotation_euler=(math.radians(2),math.radians(-3),math.radians(a)); Q.location=(0,0,z)
+        b=[tor(.0092,.0034,(.0262,0,0),(0,0,0),m),box((.036,.0062,.0019),(.0525,0,0),m,bev=.0004)]+[box((.0035,.003,.0019),(.049+.0062*i,-.0042-(i%2)*.0007,0),m,bev=.0003) for i in range(tip)]
+        b[0].scale=(1,1.12,.3)
+        for o in b: o.parent=Q
+    keyo(-62,st,4,.0035); keyo(-104,br,3,.0062)
+    for o in set(bpy.data.objects)-had:
+        if o.parent is None: o.parent=P
+    P.location=(.004,-.02,.002); P.rotation_euler=(math.radians(10),math.radians(3),math.radians(12)); P.scale=(1.55,)*3
+    sun((54,-12,-44),4.6,'#ffe9c8',.9); gobo((0,0,0),(54,-12,-44),.7,.8,(2,3),2.4,.05); area((.6,-.7,.8),(0,0,0),.9,9,'#e8eeff'); cam((-.05,-.33,.33),(0,.018,.0),31,3,(0,-.03,.01),3); return .5
 if __name__=='__main__':
     n,w,h,s,t,out=sys.argv[1:7]; reset(); e=globals()[n](); render(f'{out}/{n}.png',int(w),int(h),int(s),int(t),e)

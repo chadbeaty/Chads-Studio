@@ -21,17 +21,24 @@ async function send(key: string, mail: Record<string, unknown>) {
 
 export function ownerMail(lead: Lead) {
   const rows = [
-    ["Name", lead.name], ["Email", lead.email], ["Company", lead.company], ["Website", lead.website], ["Sells", lead.sells], ["Industry", lead.industry],
-    ["Wants", lead.goal], ["Reference", lead.reference], ["Liked ad", lead.like], ["Plan", lead.plan], ["Came from", lead.source], ["Files", lead.files.length || ""],
+    ["Name", lead.name], ["Email", lead.email], ["Company", lead.company], ["Website", lead.website], ["Sells", lead.sells], ["Competitors", lead.competitors],
+    ["Wants", [...lead.goals, lead.goal].filter(Boolean).join("; ")], ["Ad spend", lead.spend], ["Liked ad", lead.like], ["Plan", lead.plan], ["Came from", lead.source],
   ].filter(([, v]) => v);
-  return { subject: `New enquiry: ${lead.company}`, text: `${rows.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\nOpen it: ${SITE.url}/desk` };
+  return { subject: `New request: ${lead.company}`, text: `${rows.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\nOpen it: ${SITE.url}/desk/${lead.id}` };
 }
 
 export function prospectMail(lead: Lead) {
   return {
-    subject: "We got it. Your ad ideas are next.",
-    text: `Hi ${lead.name.split(" ")[0]},\n\nThanks for telling us about ${lead.company}. A person reads every one of these.\n\nYou'll get ${PROMISE.freeConcepts} ad ideas from us within ${PROMISE.reply}. If you want to add anything, just reply to this email.\n\n${SITE.name}`,
+    subject: "We got your request",
+    text: `Hi ${lead.name.split(" ")[0]},\n\nThanks for telling us about ${lead.company}. A person reads every one of these.\n\nWe'll look at your site and who you're up against, then tell you within ${PROMISE.reply} if it's a fit. If it is, you'll have your analysis in ${PROMISE.analysis}.\n\nWant to add anything? Just reply to this email.\n\n${SITE.name}`,
   };
+}
+
+/** Tells the owner when someone who opened their private report wants to talk. */
+export async function sendWantsToTalk(company: string, id: string) {
+  const s = settings();
+  if (!s) return;
+  await send(s.key, { from: s.from, to: [s.owner], subject: `${company} wants to talk`, text: `${company} read their report and asked to talk.\n\nOpen it: ${SITE.url}/desk/${id}` }).catch((e: Error) => console.error("Email not sent:", e.message));
 }
 
 export async function sendEmails(lead: Lead) {

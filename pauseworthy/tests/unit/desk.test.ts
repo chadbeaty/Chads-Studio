@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sendEmails } from "@/lib/email";
-import type { Lead } from "@/lib/leads";
+import { fresh } from "@/lib/leads";
 import { DAYS, deskReady, newSession, passwordOk, sessionOk } from "@/lib/session";
 
-const lead = { id: "x", at: "", name: "Dana Ortiz", email: "dana@example.com", company: "Ortiz Roofing", website: "", sells: "Roofs", industry: "home-services", goal: "", reference: "", source: "", files: [], status: "New", notes: "", maybeSpam: false } as Lead;
+const lead = fresh({ id: "x", at: "", name: "Dana Ortiz", email: "dana@example.com", company: "Ortiz Skin", sells: "Face oil" });
 
 beforeEach(() => {
   vi.stubEnv("ADMIN_PASSWORD", "a-long-enough-password");

@@ -1,9 +1,10 @@
 // One page per industry. Each has to say something only true of that industry, or it shouldn't exist.
+// `look` is what we'd go looking for first. It is never written as something we've found, because we haven't looked yet.
 
 export type Industry = {
   slug: string;
   name: string;
-  /** Used in "video ads for …". */
+  /** Used in "openings we'd try for …". */
   noun: string;
   hook: string;
   metaTitle: string;
@@ -11,249 +12,198 @@ export type Industry = {
   headline: string;
   intro: string;
   hard: { title: string; text: string };
+  look: string[];
   ideas: { opening: string; format: string; why: string }[];
-  send: string[];
   careful: string;
+  /** Slugs from work.ts. */
   ads: string[];
   related: string[];
-  services?: string[];
 };
 
 export const INDUSTRIES: Industry[] = [
   {
-    slug: "home-services",
-    name: "Home services",
-    noun: "home service companies",
-    hook: "The bucket is not a repair.",
-    metaTitle: "Video ads for home service companies",
-    metaDescription:
-      "UGC-style video ads for roofers, HVAC, plumbers, painters and remodelers. Scripts, editing and captions done for you, ready for Facebook and Instagram.",
-    headline: "Video ads for the trades",
-    intro:
-      "You're on a roof at seven in the morning. You're not filming content. Tell us the jobs you want more of and the towns you work in, and we'll make ads that bring up the problem before your competitor does.",
-    hard: {
-      title: "People don't shop for a plumber. They need one.",
-      text: "Nobody follows a furnace company for fun. So the ad has to catch them with the problem already in the house: the drip, the noise, the bill. Then it has to make calling you feel like the easy part. We write for that moment and keep your name and your towns on screen.",
-    },
-    ideas: [
-      { opening: "That stain on the ceiling got bigger.", format: "Problem first", why: "They look up. You've got the next ten seconds." },
-      { opening: "What your quote should have on it.", format: "Spokesperson", why: "Helps them compare bids, and makes yours the one that explained it." },
-      { opening: "We're on your street Thursday.", format: "Local callout", why: "One ad for each town you work in, with only the first line changed." },
-    ],
-    send: ["Five or six photos of real jobs", "The towns you cover", "The jobs you want more of, and the ones you don't", "Your license number, if your state wants it in ads"],
-    careful:
-      "Some states want your license number in every ad. Send it and it goes in every ad. If you want a customer on screen, it has to be a real one who said yes.",
-    ads: ["roof-leak", "ac-tune-up"],
-    related: ["real-estate", "med-spas-and-dentists"],
-    services: ["Roofing", "HVAC", "Plumbing", "Electrical", "Painting", "Remodeling", "Landscaping", "Garage doors"],
-  },
-  {
-    slug: "med-spas-and-dentists",
-    name: "Med spas and dentists",
-    noun: "med spas and dental offices",
-    hook: "You've been meaning to book this since spring.",
-    metaTitle: "Video ads for med spas and dentists",
-    metaDescription:
-      "UGC-style video ads for med spas and dental practices. Calm, clear scripts that fill open appointments, with no before-and-after promises.",
-    headline: "Video ads that fill the calendar",
-    intro:
-      "Most people aren't comparing providers. They're putting it off. Good ads for a practice lower the stakes: how long it takes, what it's like, when you're open.",
-    hard: {
-      title: "You're selling a visit people are a little nervous about.",
-      text: "Loud ads make that worse. We write like the person at your front desk talks on a good day. Short lines, plain words, and one clear next step.",
-    },
-    ideas: [
-      { opening: "Here's what happens in the first ten minutes.", format: "Walkthrough", why: "Takes the mystery out. That's usually the thing holding them back." },
-      { opening: "You can do this on your lunch break.", format: "Spokesperson", why: "Time is the real objection more often than price." },
-      { opening: "We opened up Saturday mornings.", format: "Simple announcement", why: "Opening hours are an offer. Most practices never advertise them." },
-    ],
-    send: ["Photos of the space and the team", "The treatments you want to fill", "Open days and times", "Anything your compliance person always flags"],
-    careful:
-      "We don't write result promises or use before-and-afters. Patient stories need that patient's written permission. Some treatments and drug names have extra ad rules, so your practice approves every script before we make it.",
-    ads: ["dental-visit", "face-oil"],
-    related: ["beauty-and-skincare", "home-services"],
-  },
-  {
-    slug: "ecommerce",
-    name: "Ecommerce",
-    noun: "online stores",
-    hook: "Turn off the big light.",
-    metaTitle: "UGC ads for ecommerce brands",
-    metaDescription:
-      "UGC-style video ads for online stores. Several openings for every product, so you can test on Meta and TikTok without another product shoot.",
-    headline: "UGC ads for online stores",
-    intro:
-      "Your ads don't stop working because the product got worse. They stop because everyone has seen them. You need the next batch ready before this one fades.",
-    hard: {
-      title: "One winning ad is a good month. Then what?",
-      text: "We take the product you're already selling and come at it from different sides: the problem, the gift, the comparison, the unboxing. Same product, new first three seconds. You keep what works and we make more like it.",
-    },
-    ideas: [
-      { opening: "Yes, it fits in a carry-on.", format: "Product demonstration", why: "Answers the question that fills your support inbox." },
-      { opening: "For the person who says don't get me anything.", format: "Gift angle", why: "Opens up a buyer who'd never search for your product." },
-      { opening: "What comes in the box.", format: "Unboxing", why: "Plain, fast, and it settles the last doubt before checkout." },
-    ],
-    send: ["Your product page link", "Clean product photos, every side", "Your best reviews and your worst ones", "Any ads that already worked"],
-    careful:
-      "The product in the ad has to be the product in the box. We work from your real photos and check color, size and parts before anything goes out. Reviews on screen are ones you really got.",
-    ads: ["table-lamp", "kettlebell", "lemon-soda"],
-    related: ["beauty-and-skincare", "food-and-beverage"],
-  },
-  {
-    slug: "beauty-and-skincare",
-    name: "Beauty and skincare",
-    noun: "beauty and skincare brands",
+    slug: "skincare-and-beauty",
+    name: "Skincare and beauty",
+    noun: "skincare and beauty brands",
     hook: "Read the back of your face oil.",
-    metaTitle: "UGC ads for beauty and skincare brands",
-    metaDescription:
-      "UGC-style video ads for beauty and skincare brands. Texture, routine and ingredient ads with careful claims, made in batches you can test.",
-    headline: "UGC ads for beauty and skincare",
-    intro:
-      "Everyone in your category has a dropper bottle and a woman touching her cheek. The ads that stand out show the texture, the routine, or the label, and get out of the way.",
+    metaTitle: "Ad creative for skincare and beauty brands",
+    metaDescription: "Competitor ad research and original video ads for skincare and beauty brands. See what your market keeps running, then run something else.",
+    headline: "Everyone in your category has a dropper bottle.",
+    intro: "And a hand touching a cheek. We look at what your competitors keep paying to run, then find you something to say that isn't that.",
     hard: {
       title: "The best line is usually the one you can't say.",
       text: "Once an ad says it treats, heals or cures something, you've got a different kind of problem. So we sell what you can show. How it feels. How much you use. What's in it and what isn't.",
     },
+    look: ["How many brands lean on before-and-afters, and for how long", "Who's on camera: a customer, a founder or a white coat", "Which claims show up, and how carefully they're worded"],
     ideas: [
       { opening: "This is how much you need.", format: "Texture close-up", why: "Shows the product working without a single claim." },
       { opening: "Your whole routine could be two things.", format: "Spokesperson", why: "Simple sells to people with a full bathroom shelf." },
-      { opening: "Six plants. Name them.", format: "Ingredient demo", why: "Turns a short label into the whole pitch." },
+      { opening: "The shelf test. Yours against what's already there.", format: "Side by side", why: "They picture their own shelf, and what they'd throw out." },
     ],
-    send: ["The full ingredient list", "The claims you're allowed to make", "Photos of the packaging and the texture", "Shades or variants that need showing"],
-    careful:
-      "We never have an AI actor pretend to be a customer with results. If someone says it worked for them, that's a real person, with permission.",
+    careful: "We never have an AI actor pretend to be a customer with results. If someone says it worked for them, that's a real person, with permission, and a result that's typical.",
     ads: ["face-oil"],
-    related: ["med-spas-and-dentists", "ecommerce"],
+    related: ["health-and-wellness", "home-and-lifestyle"],
   },
   {
-    slug: "fitness-and-wellness",
-    name: "Fitness and wellness",
-    noun: "fitness and wellness brands",
-    hook: "This is next to the couch.",
-    metaTitle: "Video ads for fitness and wellness brands",
-    metaDescription:
-      "UGC-style video ads for gyms, trainers, equipment and wellness brands. Honest angles that sell the habit, with no miracle claims.",
-    headline: "Video ads for fitness and wellness",
-    intro:
-      "People know they should work out. Telling them again won't help. Show them the version that fits a Tuesday.",
+    slug: "health-and-wellness",
+    name: "Health and wellness",
+    noun: "health and wellness brands",
+    hook: "It's Friday. Wednesday's is still in there.",
+    metaTitle: "Ad creative for health and wellness brands",
+    metaDescription: "Competitor ad research and original video ads for supplement, sleep and wellness brands, with scripts your legal team can sign off on.",
+    headline: "Sell the habit, not the miracle.",
+    intro: "Your category is full of founders, scientists and big promises. We find out which of those your competitors keep running, and where there's room to just sound like a person.",
     hard: {
-      title: "The excuse is the competition.",
-      text: "Too far, too long, too crowded, too late to start. Each one of those is an ad. We write one for each excuse and you find out which one your people are really using.",
+      title: "Legal reads every word. So do we.",
+      text: "Supplement and wellness ads get turned down, by platforms and by your own lawyers. We write scripts that sell the routine, the taste, the packaging and the moment. Then there's a lot less to take out.",
     },
+    look: ["How many competitors lead with a founder", "Where the quiz comes in, and what it promises", "Which ads never make a health claim at all"],
     ideas: [
-      { opening: "You have twelve minutes.", format: "Timer on screen", why: "The clock keeps people watching and makes the point for you." },
-      { opening: "First day. Here's where you put your stuff.", format: "Walkthrough", why: "Gym nerves are about the locker, not the squat rack." },
-      { opening: "Leave it where you'll trip over it.", format: "Product demonstration", why: "Gear that's in sight gets used. That's the whole pitch." },
+      { opening: "You didn't quit. You forgot.", format: "Problem first", why: "Takes the blame off them, which is why they keep watching." },
+      { opening: "This lives next to the coffee now.", format: "Day in the life", why: "Ties the product to something they already do every morning." },
+      { opening: "What it tastes like. Honestly.", format: "First taste", why: "Answers the question most people are too polite to ask." },
     ],
-    send: ["Photos or phone clips of the space or the gear", "Class times or product specs", "Who it's for, and who it isn't for", "Any claim you have proof for"],
-    careful:
-      "No before-and-afters and no pounds-lost promises. Ad platforms are strict about both. Supplement claims need real evidence behind them, so send it with the brief.",
-    ads: ["kettlebell"],
-    related: ["ecommerce", "med-spas-and-dentists"],
+    careful: "Health claims need real evidence behind them, so send it with the brief. No invented patients, no fake doctors, and nothing that says it treats a condition unless you're cleared to say it.",
+    ads: ["daily-vitamins"],
+    related: ["fitness", "food-and-beverage"],
   },
   {
     slug: "food-and-beverage",
     name: "Food and beverage",
     noun: "food and beverage brands",
-    hook: "It's basically a lemon with a tab.",
-    metaTitle: "Video ads for food and beverage brands",
-    metaDescription:
-      "UGC-style video ads for packaged food and drink brands. First-sip moments, ingredient ads and store-finder ads, made in batches.",
-    headline: "Video ads for food and drink brands",
-    intro:
-      "You've got about a second to make someone thirsty. After that you can tell them what's in it and where to get it.",
+    hook: "Three ingredients. Count them.",
+    metaTitle: "Ad creative for food and beverage brands",
+    metaDescription: "Competitor ad research and original video ads for packaged food and drink brands, built for online orders and for the store shelf.",
+    headline: "You've got one second to make them thirsty.",
+    intro: "After that you can tell them what's in it. We study what the brands around you keep on air, and how long it takes them to show the package.",
     hard: {
       title: "People buy it in a store you don't own.",
       text: "A food ad has two jobs. Make them want it, then make sure they can spot it on a shelf. So the package shows up early, the right way around, and big enough to remember.",
     },
+    look: ["How many seconds before you see the product", "Taste, health or price: which one they lead with", "Who's sending people to a store and who's selling direct"],
     ideas: [
-      { opening: "Three ingredients. Count them.", format: "Product demonstration", why: "A short label is a good story when the rest of the aisle can't tell it." },
       { opening: "What I'd put this on.", format: "Recipe in one shot", why: "One idea they can use tonight beats a list of five." },
-      { opening: "Third shelf. Green can.", format: "Store finder", why: "Made for the week you land in a new store." },
+      { opening: "Third shelf. Green can.", format: "Store finder", why: "Made for the week you land in a new chain." },
+      { opening: "My kid thinks this is the bad one.", format: "Spokesperson", why: "Every parent knows that trade, and it says the taste is good." },
     ],
-    send: ["Product photos, front and back", "Where it's sold", "What it tastes like, in your words", "The label claims you're cleared to use"],
-    careful:
-      "We only say what's on your label. Words like healthy and natural come with rules, so we leave them out unless you've cleared them.",
-    ads: ["lemon-soda", "friday-takeout"],
-    related: ["restaurants-and-hospitality", "ecommerce"],
+    careful: "We only say what's on your label. Words like healthy and natural come with rules, so we leave them out unless you've cleared them.",
+    ads: ["lemon-soda"],
+    related: ["health-and-wellness", "home-and-lifestyle"],
   },
   {
-    slug: "restaurants-and-hospitality",
-    name: "Restaurants and hospitality",
-    noun: "restaurants and hotels",
-    hook: "Friday. 6:40. Nobody wants to cook.",
-    metaTitle: "Video ads for restaurants and hospitality",
-    metaDescription:
-      "UGC-style video ads for restaurants, cafes, bars and hotels. Short local ads for slow nights, new menus and direct orders.",
-    headline: "Video ads for restaurants",
-    intro:
-      "You don't need a brand film. You need the phone to ring on a Tuesday. Short ads, close to home, at the hour people get hungry.",
+    slug: "fitness",
+    name: "Fitness",
+    noun: "fitness brands",
+    hook: "The gym is 25 minutes away.",
+    metaTitle: "Ad creative for fitness brands",
+    metaDescription: "Competitor ad research and original video ads for fitness equipment, apps and apparel. Honest angles, with no promised transformations.",
+    headline: "The excuse is the competition.",
+    intro: "Too far, too long, too crowded, too late to start. We see which of those your competitors already go after, and take the one they missed.",
     hard: {
-      title: "The best food ad is worthless two towns over.",
-      text: "Your customers live ten minutes away. So we make ads that sound like the neighborhood and run at the right hour, with one thing to do: walk in, book, or call.",
+      title: "Most fitness ads talk to people who already work out.",
+      text: "It feels safe, because that's who's in the comments. But the bigger group is on the couch, half interested. They need an ad about tonight, not about day 90.",
     },
+    look: ["How much of the category is bodies changing", "Whether anyone talks to beginners", "App, gear or plan: what they say you're buying"],
     ideas: [
-      { opening: "Here's what's good on a Tuesday.", format: "Point of view", why: "Gives your slowest night its own reason." },
-      { opening: "Watch how we make this one.", format: "Hands and food", why: "Your cook's hands beat any stock burger." },
-      { opening: "Same menu. No app fee.", format: "Simple announcement", why: "Moves regulars to ordering direct." },
+      { opening: "You have twelve minutes.", format: "Timer on screen", why: "The clock keeps people watching and makes the point for you." },
+      { opening: "Leave it where you'll trip over it.", format: "Product demonstration", why: "Gear that's in sight gets used. That's the whole pitch." },
+      { opening: "I've started over nine times.", format: "Creator to camera", why: "Most people have. Say it first and they trust the rest." },
     ],
-    send: ["Phone clips from the kitchen. Messy is fine", "The menu, with prices", "Your slow nights", "How you'd rather people order"],
-    careful:
-      "We work from photos of your real food, never an invented plate. Prices and dates get checked against your menu the day it goes out.",
-    ads: ["friday-takeout"],
-    related: ["food-and-beverage", "home-services"],
+    careful: "No pounds-lost promises, and no before-and-afters unless the platform allows it and the person is real. If a claim needs a study, we ask for the study.",
+    ads: ["kettlebell"],
+    related: ["health-and-wellness", "consumer-technology"],
   },
   {
-    slug: "real-estate",
-    name: "Real estate",
-    noun: "real estate agents and teams",
-    hook: "Three things to check before the kitchen.",
-    metaTitle: "Video ads for real estate agents",
-    metaDescription:
-      "UGC-style video ads for agents, teams and property managers. Useful, local ads that get you known before someone needs an agent.",
-    headline: "Video ads for real estate agents",
-    intro:
-      "Most people pick the first agent they can think of. The work is being the one they think of, months before they call.",
+    slug: "home-and-lifestyle",
+    name: "Home and lifestyle",
+    noun: "home and lifestyle brands",
+    hook: "Turn off the big light.",
+    metaTitle: "Ad creative for home and lifestyle brands",
+    metaDescription: "Competitor ad research and original video ads for home, furniture, decor and lifestyle brands that need new creative every month.",
+    headline: "Nobody's redoing the whole room tonight.",
+    intro: "But they'd buy one good thing for it. We look at how your competitors sell the dream, and find the smaller moment that gets someone to check out.",
     hard: {
-      title: "Every listing video looks like every other listing video.",
-      text: "Drone up, slow kitchen, piano. We start with something useful instead: what to check, what it costs, what you'd warn your sister about. They remember the person who taught them something.",
+      title: "It has to look good and still look real.",
+      text: "Too polished and it's a catalog. Too rough and nobody wants it in their house. We aim for the way your place looks when you finally get it right and send someone a picture.",
     },
+    look: ["Makeovers, designers or deals: what stays up", "Whether the product is the star or just in the room", "What happens to their ads around the big sale weekends"],
     ideas: [
-      { opening: "Don't open the front door yet.", format: "Spokesperson", why: "A tip they'll repeat at the next showing." },
-      { opening: "What $350,000 gets you on this side of town.", format: "Local comparison", why: "Everyone watches this one, even people who aren't moving." },
-      { opening: "The form nobody reads at closing.", format: "Explainer", why: "Proves you've done this before, without saying so." },
+      { opening: "For the person who says don't get me anything.", format: "Gift angle", why: "Opens up a buyer who'd never search for your product." },
+      { opening: "Yes, it fits in a studio.", format: "Product demonstration", why: "Answers the question that stops the order." },
+      { opening: "What my living room looked like at 9:01.", format: "Point of view", why: "One minute, one change. They can do that." },
     ],
-    send: ["Listing photos or a phone walkthrough", "The areas you work", "Your license and brokerage details", "The questions you answer every week"],
-    careful:
-      "Fair housing rules cover ads too. We describe the home, never the kind of person who should live there. Housing ads also have limits on who you can target.",
-    ads: ["open-house"],
-    related: ["home-services", "restaurants-and-hospitality"],
+    careful: "The product in the ad has to be the product in the box. We work from your real photos and check color, size and parts before anything goes out.",
+    ads: ["table-lamp"],
+    related: ["consumer-technology", "skincare-and-beauty"],
   },
   {
-    slug: "saas-and-technology",
-    name: "SaaS and technology",
+    slug: "consumer-technology",
+    name: "Consumer technology",
+    noun: "consumer tech brands",
+    hook: "It's in the couch. It's always the couch.",
+    metaTitle: "Ad creative for consumer technology",
+    metaDescription: "Competitor ad research and original video ads for gadgets, devices and apps. Lead with the moment people need it, then the feature.",
+    headline: "Nobody buys a feature. They buy the morning it saves.",
+    intro: "Your competitors are demoing the app. We check how many of them, and for how long. Then we find the everyday moment nobody's showing.",
+    hard: {
+      title: "You know too much about your product.",
+      text: "So the ad opens on the sensor, the battery and the app. Your customer is standing in the hallway, late, patting their pockets. Start there. The specs can come second.",
+    },
+    look: ["How long before they show a real person's problem", "Which features everyone repeats", "Comparison ads: who's naming names"],
+    ideas: [
+      { opening: "You've checked that coat twice.", format: "Problem first", why: "It happened to them this week, so they stay." },
+      { opening: "I gave one to my dad. No instructions.", format: "Creator to camera", why: "Proves it's easy without saying the word easy." },
+      { opening: "Here's what it can't do.", format: "Straight talk", why: "Say the limit first and people believe the rest." },
+    ],
+    careful: "We show your real product doing something it can do today. Nothing from the roadmap. If we compare you to someone, your legal team sees it first.",
+    ads: ["key-finder"],
+    related: ["saas", "fitness"],
+  },
+  {
+    slug: "saas",
+    name: "SaaS",
     noun: "software companies",
     hook: "Your glovebox is not a filing system.",
-    metaTitle: "UGC-style video ads for SaaS and apps",
-    metaDescription:
-      "UGC-style video ads for software and apps. We show the problem, then the screen, in under 30 seconds. Made in batches for testing.",
-    headline: "Video ads for software people can't see",
-    intro:
-      "Nobody wants a tour of your dashboard. They want to see their own mess, and then see it gone.",
+    metaTitle: "Video ad creative for SaaS companies",
+    metaDescription: "Competitor ad research and original video ads for funded software companies. Show the problem, then the screen, in under 30 seconds.",
+    headline: "Nobody wants a tour of your dashboard.",
+    intro: "They want to see their own mess, and then see it gone. We find out how your competitors explain themselves, and who's managed to do it in one line.",
     hard: {
       title: "Your product is a screen. Your customer's problem isn't.",
-      text: "So we start off screen, with the paper, the spreadsheet, the group chat. Your app shows up as the answer, on a real screen, doing one thing.",
+      text: "So we start off screen, with the paper, the spreadsheet, the group chat. Your product shows up as the answer, on a real screen, doing one thing.",
     },
+    look: ["How many lead with a screen recording", "Who they're talking to: the user or the person who signs", "Demo, trial or download: what they ask for first"],
     ideas: [
       { opening: "This is a 14-tab spreadsheet. It runs a company.", format: "Problem first", why: "The right person laughs, then keeps watching." },
       { opening: "Watch the number at the top.", format: "Screen recording", why: "Gives them one thing to follow, so the demo lands." },
       { opening: "Send this to whoever does your invoices.", format: "Spokesperson", why: "The user and the buyer are often two different people." },
     ],
-    send: ["A login or a screen recording", "The one thing people love", "What they used before you", "Your free trial or demo link"],
-    careful:
-      "We show your real product, doing something it can do today. Nothing from the roadmap, and no customer data on screen.",
+    careful: "Real product, real screens, no customer data. If a number shows up on screen, it's yours and you can back it up.",
     ads: ["receipt-app"],
-    related: ["ecommerce", "home-services"],
+    related: ["consumer-technology", "professional-services"],
+  },
+  {
+    slug: "professional-services",
+    name: "Professional services",
+    noun: "professional service firms",
+    hook: "What we'd ask before you hire us.",
+    metaTitle: "Video ads for professional service firms",
+    metaDescription: "Competitor ad research and original video ads for multi-location firms in legal, finance, insurance and healthcare services.",
+    headline: "Say the useful thing first.",
+    intro: "For bigger firms with a real ad budget, in law, finance, insurance and care. Your competitors are all trusted and experienced. We find out what's left to say.",
+    hard: {
+      title: "There's nothing to hold up to the camera.",
+      text: "You sell judgment, and that doesn't photograph well. So the ad has to show some. One honest answer to a question people are scared to ask does more than a handshake in a lobby.",
+    },
+    look: ["How many open with the firm's name instead of the customer's problem", "Which questions they answer for free", "Call, form or chat: how they want people to reach them"],
+    ideas: [
+      { opening: "What we'd ask before you hire us.", format: "Spokesperson", why: "Gives them a way to compare firms, and you wrote it." },
+      { opening: "You probably don't need a lawyer for this.", format: "Straight talk", why: "Turning work away is the fastest way to sound honest." },
+      { opening: "The letter came on a Tuesday.", format: "Story", why: "Everyone knows that envelope. They want to hear what happened next." },
+    ],
+    careful: "Law, finance and medical ads have their own rules, state by state. Your compliance team approves every script, and we never use an actor as a client.",
+    ads: ["receipt-app"],
+    related: ["saas", "health-and-wellness"],
   },
 ];
 

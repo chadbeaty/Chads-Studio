@@ -1,19 +1,27 @@
 import { expect, test } from "@playwright/test";
 
-test("the two hero ads start together and one tap stops both", async ({ page }) => {
+test("the home page says what we do and offers both ways in", async ({ page }) => {
   await page.goto("/");
-  const ads = page.locator(".hero .player");
-  await expect(ads.nth(0)).toHaveAttribute("data-playing", "true");
-  await expect(ads.nth(1)).toHaveAttribute("data-playing", "true");
-  await ads.nth(1).getByRole("button", { name: /^Pause/ }).click();
-  await expect(page.locator(".hero .player[data-playing]")).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your competitors are already testing their ads. We find the patterns and build yours.");
+  const hero = page.locator(".hero");
+  await expect(hero.getByRole("link", { name: "Get Your Free Competitor Ad Analysis" })).toHaveAttribute("href", "/free-competitor-ad-analysis");
+  await expect(hero.getByRole("link", { name: "See How It Works" })).toHaveAttribute("href", "/how-it-works");
+  await expect(hero.getByText("Every brand, ad and number here is invented")).toBeVisible();
+});
+
+test("picking an idea lights up the ads that use it", async ({ page }) => {
+  await page.goto("/");
+  const board = page.locator(".hero .board");
+  await expect(board.getByRole("button", { name: "Before and after" })).toHaveAttribute("aria-pressed", "true");
+  await board.getByRole("button", { name: "Morning routine" }).click();
+  await expect(board.getByRole("button", { name: "Before and after" })).toHaveAttribute("aria-pressed", "false");
+  await expect(board.getByRole("status")).toContainText("Morning routine: 2 ads from 1 of the 5 brands.");
 });
 
 test("an ad steps through its opening, middle and ask, and holds when paused", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/work");
-  const ad = page.locator("#face-oil .player");
-  await ad.scrollIntoViewIfNeeded();
+  await page.goto("/work/face-oil");
+  const ad = page.locator(".player").first();
   await expect(ad).not.toHaveAttribute("data-playing");
   await expect(ad.getByText("Read the back of your face oil.")).toBeVisible();
   await ad.getByRole("button", { name: "Play Face oil" }).click();
@@ -42,20 +50,9 @@ test("picking a new opening changes the ad", async ({ page }) => {
   await expect(mixer.getByRole("radio", { name: /The joke/ })).toBeChecked();
 });
 
-test("the work page filters by kind of business", async ({ page }) => {
-  await page.goto("/work");
-  await expect(page.locator(".work > li:visible")).toHaveCount(10);
-  await page.getByRole("button", { name: "Local businesses" }).click();
-  await expect(page.locator(".work > li:visible")).toHaveCount(4);
-  await expect(page.getByRole("status")).toHaveText("4 ads showing");
-  await page.getByRole("button", { name: "Everything" }).click();
-  await expect(page.locator(".work > li:visible")).toHaveCount(10);
-});
-
 test("a question opens from the keyboard", async ({ page }) => {
   await page.goto("/pricing");
-  const q = page.locator("summary", { hasText: "Who owns the finished content?" });
-  await q.focus();
+  await page.locator("summary", { hasText: "Who owns the finished ads?" }).focus();
   await page.keyboard.press("Enter");
   await expect(page.getByText("may not get copyright protection")).toBeVisible();
 });
@@ -65,7 +62,7 @@ test("phone: the menu works and the button follows you down the page", async ({ 
   await page.goto("/");
   const sticky = page.locator(".sticky");
   await expect(sticky).not.toHaveAttribute("data-show");
-  await page.locator(".make").scrollIntoViewIfNeeded();
+  await page.getByRole("heading", { name: "What we do" }).scrollIntoViewIfNeeded();
   await expect(sticky).toHaveAttribute("data-show", "true");
   await page.evaluate(() => scrollTo(0, 0));
   await page.getByText("Menu", { exact: true }).click();

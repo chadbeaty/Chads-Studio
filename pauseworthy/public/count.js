@@ -10,7 +10,7 @@
       var bits = ['from', 'utm_source', 'utm_medium', 'utm_campaign'].map(function (k) { return q.get(k); }).filter(Boolean);
       var ref = document.referrer && new URL(document.referrer).hostname;
       if (ref && ref !== location.hostname) bits.push(ref);
-      sessionStorage.setItem('pw:came', (bits.join(', ') + ' (landed on ' + location.pathname + ')').trim().slice(0, 280));
+      sessionStorage.setItem('pw:came', (bits.join(', ') + ' (landed on ' + location.pathname.replace(/^\/for\/.*/, 'a private report') + ')').trim().slice(0, 280));
     }
   } catch {}
 
@@ -36,7 +36,8 @@
     var url = new URL(view.url, location.origin);
     var tap = taps.shift();
     if (tap) return Object.assign({}, view, { url: url.origin + '/event/' + tap });
-    return /^\/desk/.test(url.pathname) ? null : Object.assign({}, view, { url: url.origin + url.pathname });
+    // A private report's address is a secret, so it's only ever counted as "/for".
+    return /^\/desk/.test(url.pathname) ? null : Object.assign({}, view, { url: url.origin + url.pathname.replace(/^\/for\/.*/, '/for') });
   });
   var s = document.createElement('script');
   s.src = '/_vercel/insights/script.js';

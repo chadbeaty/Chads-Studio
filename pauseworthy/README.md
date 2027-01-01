@@ -1,16 +1,18 @@
 # Pauseworthy
 
-The website for Pauseworthy, a studio that makes UGC-style video ads for businesses. It shows the work, explains the packages, and turns visitors into leads through one offer: three free ad ideas.
+The website and sales desk for Pauseworthy, a studio that studies the ads a brand's competitors keep running and turns that into original video ads. It's for companies doing $5M+ a year or venture-backed, already spending on ads. The one offer is a free competitor ad analysis.
 
-Live at https://pauseworthy.vercel.app (temporary address, hidden from Google). Next.js, no database, no paid services. Look and reasoning: [`docs/DESIGN.md`](docs/DESIGN.md).
+Live at https://pauseworthy.vercel.app (temporary address, hidden from Google). Next.js, no database, no paid services. Look and reasoning: [`docs/DESIGN.md`](docs/DESIGN.md). Market and prices: [`docs/MARKET.md`](docs/MARKET.md). Finding clients: [`docs/PLAYBOOK.md`](docs/PLAYBOOK.md).
 
 ## Where things live
 
 | To change | Open |
 | --- | --- |
 | Prices, ads per package, what's included | `src/content/pricing.ts` |
-| Turnaround, reply time, number of free ideas, ad length | `src/content/site.ts` |
+| Turnaround, reply time, the two main buttons, ad length | `src/content/site.ts` |
+| Services and the eight steps | `src/content/services.ts` |
 | The ads shown | `src/content/work.ts` |
+| The worked examples (made-up markets) | `src/content/studies.ts` |
 | Industry pages | `src/content/industries.ts` |
 | Questions and answers | `src/content/faq.ts` |
 
@@ -23,17 +25,24 @@ Every page reads from those files, so one change updates the whole site.
 3. Set `kind: "client"` only for work a client paid for and agreed to show. Everything else stays `"concept"` and says so on the frame.
 4. Set `aiActor: true` if anyone on screen was made with AI. The frame then says so, always. New York has required it in ads since June 2026.
 
-## Leads
+## The desk
 
-- The form posts to `/api/leads`. Each enquiry is one private file in Vercel Blob storage; photos and PDFs sit next to it.
-- Read them at `/desk` with the password in `ADMIN_PASSWORD`. Set a status, keep notes, download a spreadsheet, delete.
-- Bots that fill in the hidden box are kept but marked as likely spam. Repeat senders are slowed down, and there's a cap of 150 a day.
-- Storage is on Vercel's free plan, which has a monthly limit on saves and look-ups. If it's ever reached, the form says it couldn't save and keeps what was typed; nothing is charged.
-- Emails (to the owner, and a thank-you to the person) are off until `RESEND_API_KEY`, `EMAIL_FROM` and `OWNER_EMAIL` are all set.
+`/desk`, with the password in `ADMIN_PASSWORD`. Everyone who wrote in and every company we found is in one list, with a status from New to Retainer, notes, a spreadsheet, and delete.
+
+- **Requests** come from the form through `/api/leads`. Bots that fill in the hidden box are kept but marked as likely spam. Repeat senders are slowed down, with a cap of 150 a day.
+- **Companies we found** go in with "Add a company". Only the name is needed.
+- **The report** is built on the company's page: their competitors' live ads, what we noticed, the gap, three ideas, and a sample video for the best ones (MP4 or WebM, up to 42 MB). It can't be shared until it's finished.
+- **The private link** (`/for/...`) shows a copy made for sharing, so notes and contact details never reach it. Saving the report again updates the page. "Turn the link off" kills it. The address is 128 random bits, hidden from search engines, and never sent to the visit counter.
+- **Opens** are counted by the page itself, so most email scanners don't count. "Open it without counting" is for your own looks. Treat the count as a hint.
+- **The email** is a draft. Nothing is ever sent to a prospect from here.
+
+Everything is a private file in Vercel Blob storage (`leads/`, `reports/`, `opens/`, `files/`). The free plan has monthly limits on saves, look-ups and downloads; sample videos use the most. If a limit is hit, nothing is charged, but saving and videos stop until it resets.
+
+Emails (new requests, "let's talk", and a thank-you) are off until `RESEND_API_KEY`, `EMAIL_FROM` and `OWNER_EMAIL` are all set.
 
 ## Visits and taps
 
-`public/count.js` counts page views and button taps with Vercel Web Analytics (free, no cookies). Taps show up as pages named `/event/...`: `cta-hero`, `plan-growth`, `form-start`, `form-sent`, and `form-left-at-email` when someone gives up. Nothing typed is ever sent. Links shared as `?from=chicago-roofers` are counted separately and saved with the lead, so give each post its own word. Keep `/privacy` in step with this.
+`public/count.js` counts page views and button taps with Vercel Web Analytics (free, no cookies). Taps show up as pages named `/event/...`: `cta-hero`, `plan-pilot`, `form-start`, `form-sent`, and `form-left-at-email` when someone gives up. Nothing typed is ever sent. Links shared as `?from=linkedin-post` are counted separately and saved with the lead, so give each post its own word. Keep `/privacy` in step with this.
 
 ## Hidden from Google for now
 
@@ -55,4 +64,4 @@ Vercel, team "AI Toolbox", project `pauseworthy` (root directory `pauseworthy`, 
 
 ## Not built on purpose
 
-Accounts, payments, ordering and client approvals. Leads are plain files with an id, so they can move to a database later without touching the form.
+Accounts, payments, ordering, client approvals, automatic ad collection (Facebook's terms bar it) and bulk email. Leads are plain files with an id, so they can move to a database later without touching the form.
