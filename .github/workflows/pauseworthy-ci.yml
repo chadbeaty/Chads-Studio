@@ -1,0 +1,31 @@
+name: "Pauseworthy: checks"
+
+on:
+  push:
+    paths: ["pauseworthy/**", ".github/workflows/pauseworthy-ci.yml"]
+  pull_request:
+    paths: ["pauseworthy/**", ".github/workflows/pauseworthy-ci.yml"]
+
+defaults:
+  run:
+    working-directory: pauseworthy
+
+jobs:
+  checks:
+    name: Lint, types, content and lead tests, build, browser tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: pauseworthy/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Every page, the form, the leads page and the players, on phone and desktop
+        run: npm run test:e2e
