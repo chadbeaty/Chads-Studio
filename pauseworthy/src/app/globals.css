@@ -14,7 +14,8 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 400 18px/1.5 var(--text), sans-serif; overflow-x: clip; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 18px/1.5 var(--text), sans-serif; overflow-x: clip; min-height: 100svh; display: flex; flex-direction: column; }
+body > main { flex: 1 0 auto; width: 100%; }
 h1, h2, h3, p, ul, ol, dl, dd, figure, fieldset, legend { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 img, video { display: block; max-width: 100%; }
@@ -53,7 +54,7 @@ main > section { padding-block: var(--room) 0; }
 .ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
 
 /* Top */
-.top { position: relative; z-index: 5; display: flex; align-items: center; gap: 30px; padding: 18px max(var(--gap), calc((100% - 1280px) / 2)); }
+.top { position: relative; z-index: 5; display: flex; align-items: center; gap: clamp(12px, 3vw, 30px); padding: 18px max(var(--gap), calc((100% - 1280px) / 2)); }
 body:has(.hero) .top { background: var(--coral); }
 .logo { display: inline-flex; align-items: center; gap: .42em; margin-right: auto; font: 800 29px/1 var(--display), sans-serif; font-stretch: 84%; letter-spacing: -.01em; text-decoration: none; }
 .logo svg, .foot-name svg { height: .78em; width: auto; fill: currentColor; }
@@ -106,10 +107,10 @@ main > .hero { padding-block: clamp(20px, 3vw, 40px) 0; margin-bottom: clamp(70p
 .hero-words p { max-width: 35ch; margin-block: 24px 26px; font-size: clamp(19px, 1.5vw, 22px); line-height: 1.42; }
 .hero-pause { display: grid; grid-template-columns: 1fr 1fr; gap: 9%; max-width: 520px; margin-bottom: calc(clamp(70px, 8vw, 110px) * -1); }
 .hero-pause .player { border-radius: 14px; }
-@media (min-width: 900px) {
+@media (min-width: 720px) {
   main > .hero { margin-bottom: 0; padding-bottom: clamp(48px, 5vw, 76px); }
   .hero .wrap { grid-template-columns: 1fr 1fr; align-items: center; }
-  .hero h1 { font-size: clamp(94px, 11vw, 163px); }
+  .hero h1 { font-size: clamp(76px, 11vw, 163px); }
   .hero-words p { margin-block: 34px 32px; }
   .hero-pause { max-width: none; margin-bottom: 0; gap: 8.5%; }
 }
