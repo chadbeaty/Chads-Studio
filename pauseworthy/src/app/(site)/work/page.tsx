@@ -15,7 +15,7 @@ export default function Work() {
         <h1>The work, and the reasons</h1>
         <p>These are concepts, for companies we made up. So are the competitors. We did it that way so nothing&apos;s hidden: you get the research, the gap, the idea and the ad.</p>
       </section>
-      <section className="wrap"><ul className="work"><Examples level="h2" sizes="(min-width: 1000px) 260px, 44vw" eager={2} /></ul></section>
+      <section className="wrap"><ul className="work"><Examples /></ul></section>
       <Closer title="Want to see one with your name on it?" />
     </>
   );

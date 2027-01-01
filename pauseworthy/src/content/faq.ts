@@ -1,11 +1,14 @@
 import { PROMISE } from "./site";
 
-export const FAQ: { group: string; items: { q: string; a: string }[] }[] = [
+export type Question = { q: string; a: string; /** Also answered on the home page. Keep it to four. */ home?: true };
+
+export const FAQ: { group: string; items: Question[] }[] = [
   {
     group: "The research",
     items: [
       {
         q: "Does a long-running ad mean it's making money?",
+        home: true,
         a: "No, and be careful with anyone who tells you it does. It means they've kept it on. They might be making money. They might be building a name, or nobody's checked it lately. We treat a long run as a reason to look closer, especially when several brands keep the same idea up.",
       },
       {
@@ -14,6 +17,7 @@ export const FAQ: { group: string; items: { q: string; a: string }[] }[] = [
       },
       {
         q: "Are you going to copy what they're doing?",
+        home: true,
         a: "No. We're looking for the idea behind the ad and the space around it. Scripts, footage, music and design are all new, and built on your product. If you look like your competitor, you're paying to advertise them.",
       },
       {
@@ -27,6 +31,7 @@ export const FAQ: { group: string; items: { q: string; a: string }[] }[] = [
     items: [
       {
         q: "Are the ads made with AI?",
+        home: true,
         a: "Some of the footage can be. People do the research, pick the idea, write the script, cut the ad and check it. If someone on screen was made with AI, the ad says so. If an idea needs a real person, we use one.",
       },
       {
@@ -56,6 +61,7 @@ export const FAQ: { group: string; items: { q: string; a: string }[] }[] = [
       },
       {
         q: "Is the analysis really free?",
+        home: true,
         a: `Yes. We don't do one for everybody, though. We read each request and tell you within ${PROMISE.reply} if it's a fit. If it is, you'll have it in ${PROMISE.analysis}. For a few brands we also make a short sample ad. We'll tell you if that's you.`,
       },
       {
@@ -65,3 +71,10 @@ export const FAQ: { group: string; items: { q: string; a: string }[] }[] = [
     ],
   },
 ];
+
+/** For search engines. Goes on the one page that shows these questions in full. */
+export const faqSchema = (groups: typeof FAQ) => ({
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: groups.flatMap((g) => g.items).map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+});
