@@ -60,6 +60,8 @@ test("find a company, build the report, share it, and hear back", async ({ page,
   await expect(page.getByLabel("Email", { exact: true })).toHaveValue(new RegExp(link));
   await expect(page.getByText("Nobody's opened it yet.")).toBeVisible();
   const axe = async (p: typeof page) => expect((await new AxeBuilder({ page: p }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" | ")}`)).toEqual([]);
+  // Next.js swaps the title a few hundredths of a second after the page when a save reloads it, so wait for the right one.
+  await expect(page).toHaveTitle("Company");
   await axe(page);
 
   // A prospect, on their own device, with no sign-in.
@@ -72,6 +74,7 @@ test("find a company, build the report, share it, and hear back", async ({ page,
   await expect(them.getByRole("link", { name: "Day 1 to day 28" })).toHaveAttribute("href", "https://www.facebook.com/ads/library/?id=0");
   for (const secret of ["They seem keen", "dana@example.com"]) expect(await them.content()).not.toContain(secret);
   expect(await them.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await expect(them).toHaveTitle(`Competitor ads, for ${company} | Pauseworthy`);
   await axe(them);
   const clip = await them.request.get(`${link}/video`, { headers: { range: "bytes=3500000-" } });
   expect([clip.status(), clip.headers()["content-type"], (await clip.body()).length]).toEqual([206, "video/mp4", VIDEO.length - 3_500_000]);
