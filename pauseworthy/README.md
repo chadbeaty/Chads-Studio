@@ -2,7 +2,7 @@
 
 The website for Pauseworthy, a studio that makes UGC-style video ads for businesses. It shows the work, explains the packages, and turns visitors into leads through one offer: three free ad ideas.
 
-Next.js, no database, no paid services. Look and reasoning: [`docs/DESIGN.md`](docs/DESIGN.md).
+Live at https://pauseworthy.vercel.app (temporary address, hidden from Google). Next.js, no database, no paid services. Look and reasoning: [`docs/DESIGN.md`](docs/DESIGN.md).
 
 ## Where things live
 
@@ -51,7 +51,7 @@ Checks: `npm run lint`, `npm run typecheck`, `npm test`, then `npm run build && 
 
 ## Hosting
 
-Vercel, root directory `pauseworthy`, Node 22, preview builds off. It needs a **private** Blob store connected, plus `ADMIN_PASSWORD` (12+ characters) and `SESSION_SECRET` (32+). Changing either signs everyone out of `/desk`.
+Vercel, team "AI Toolbox", project `pauseworthy` (root directory `pauseworthy`, Node 22, preview builds off, no login wall). Pushes to `main` deploy. It uses the **private** Blob store `pauseworthy-leads`, plus `ADMIN_PASSWORD` (12+ characters) and `SESSION_SECRET` (32+). Changing either signs everyone out of `/desk`.
 
 ## Not built on purpose
 

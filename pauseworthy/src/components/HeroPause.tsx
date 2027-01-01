@@ -15,7 +15,7 @@ export function HeroPause({ ads }: { ads: Ad[] }) {
   return (
     <div className="hero-pause">
       {ads.map((ad) => (
-        <Player key={ad.slug} title={ad.title} alt={ad.alt} shots={ad.beats.map((line) => ({ line, image: ad.image }))} tag={ad.kind === "concept" ? "Concept" : "Client work"} aiActor={ad.aiActor} video={ad.video} sizes="(min-width: 900px) 24vw, 44vw" eager playing={playing} onToggle={setPlaying} />
+        <Player key={ad.slug} title={ad.title} alt={ad.alt} shots={ad.beats.map((line) => ({ line, image: ad.image }))} tag={ad.kind === "concept" ? "Concept" : "Client work"} aiActor={ad.aiActor} video={ad.video} sizes="(min-width: 1360px) 290px, (min-width: 720px) 21vw, 44vw" eager playing={playing} onToggle={setPlaying} />
       ))}
     </div>
   );

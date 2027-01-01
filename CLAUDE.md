@@ -136,6 +136,8 @@ Every site must look one-of-a-kind. Nobody should be able to tell an AI built it
 - **Ask the owner before spending anything or using any credits** (domain, hosting, video or image generation, email). Real videos come later; for now the spots are stills marked Concept (owner's choice).
 - Prices, turnaround, reply time, number of free ideas and revisions are proposals in `src/content/pricing.ts` and `site.ts` until the owner confirms them.
 - Leads are private files in Vercel Blob (no database), read at `/desk` with `ADMIN_PASSWORD` (in Vercel's settings, never in chat or the repo). Emails are off until the three Resend settings exist. Hidden from Google until `SITE_URL` is set.
+- Hosted on Vercel, team "AI Toolbox", project `pauseworthy` (root directory `pauseworthy`, previews off, no login wall), created 2027-01-01: https://pauseworthy.vercel.app. Pushes to `main` deploy. Private Blob store `pauseworthy-leads`. No domain bought yet (pauseworthy.com is taken; pauseworthyads.com was free at about $13 the first year). No trademark check done, no terms page yet.
+- Visit counts are Vercel Web Analytics; taps are counted as pages named `/event/...`. Never pass Vercel's script a `path` (it sticks to every later page); `public/count.js` tags taps in `beforeSend` instead, and `tests/unit/count.test.ts` guards it.
 - CI `.github/workflows/pauseworthy-ci.yml`. Local browser tests: `npm run build && PW_CHROMIUM=/opt/pw-browsers/chromium npm run test:e2e`.
 
 ## Gift Closet (`giftcloset/`)

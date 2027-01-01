@@ -9,10 +9,14 @@ export default function NotFound() {
   return (
     <>
       <Header />
-      <main id="main" className="wrap page-top prose">
-        <h1>That page isn&apos;t here.</h1>
-        <p>The link may be old, or there may be a typo in it. The work is a good place to start.</p>
-        <p><Link href="/work" className="button">Explore Our Work</Link></p>
+      <main id="main">
+        <section className="page-top sent">
+          <div className="wrap prose">
+            <h1>That page isn&apos;t here.</h1>
+            <p>The link may be old, or there may be a typo in it. The work is a good place to start.</p>
+            <p><Link href="/work" className="button">Explore Our Work</Link></p>
+          </div>
+        </section>
       </main>
       <Footer />
     </>

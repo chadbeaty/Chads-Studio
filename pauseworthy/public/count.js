@@ -15,11 +15,16 @@
   } catch {}
 
   var live = !/^(localhost|127\.)/.test(location.hostname) && !/^\/desk/.test(location.pathname);
+  // Waiting taps. Each one is turned into its "/event/..." page in beforeSend, below. Don't hand Vercel's script a `path`
+  // instead: it keeps using that path for every page after it.
+  var taps = [];
   window.pwEvents = [];
   window.pwTrack = function (name) {
     if (!/^[a-z0-9-]{1,60}$/.test(name)) return;
     window.pwEvents.push(name);
-    if (live) window.va('pageview', { path: '/event/' + name });
+    if (!live) return;
+    taps.push(name);
+    window.va('pageview', {});
   };
   document.addEventListener('click', function (e) {
     var el = e.target.closest && e.target.closest('[data-track]');
@@ -29,6 +34,8 @@
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   window.va('beforeSend', function (view) {
     var url = new URL(view.url, location.origin);
+    var tap = taps.shift();
+    if (tap) return Object.assign({}, view, { url: url.origin + '/event/' + tap });
     return /^\/desk/.test(url.pathname) ? null : Object.assign({}, view, { url: url.origin + url.pathname });
   });
   var s = document.createElement('script');
