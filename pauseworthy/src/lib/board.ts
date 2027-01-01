@@ -16,3 +16,10 @@ export function tally(board: Runner[]): Tally[] {
 
 export const brandsOn = (board: Runner[]) => new Set(board.map((r) => r.brand)).size;
 export const dayWord = (n: number) => `${n.toLocaleString("en-US")} ${n === 1 ? "day" : "days"}`;
+
+/** The board boiled down: the idea most ads share, one ad from each brand using it, three at most. */
+export function shortBoard(board: Runner[]) {
+  const top = tally(board)[0]?.idea;
+  const brands = new Set<string>();
+  return board.filter((r) => r.idea === top && !brands.has(r.brand) && brands.add(r.brand)).slice(0, 3);
+}

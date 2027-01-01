@@ -8,7 +8,7 @@ import { SERVICES, STEPS } from "@/content/services";
 import { CTA } from "@/content/site";
 import { MADE_UP, STUDIES } from "@/content/studies";
 import { ADS, MIX, adBySlug } from "@/content/work";
-import { brandsOn, tally } from "@/lib/board";
+import { brandsOn, shortBoard, tally } from "@/lib/board";
 
 const root = path.resolve(import.meta.dirname, "../..");
 const files = (dir: string): string[] => readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? files(`${dir}/${f.name}`) : /\.(tsx?|css)$/.test(f.name) ? [`${dir}/${f.name}`] : []));
@@ -51,6 +51,12 @@ describe("the worked examples", () => {
       if (claim) expect(claim[1].toLowerCase(), s.slug).toBe(NUMBER[top.brands]);
       else expect(top.brands, `${s.slug} shows a pattern nobody mentions`).toBeGreaterThan(1);
     }
+  });
+  it("boil down to brands that really share the idea, since the home page says three of them do", () => {
+    const short = shortBoard(STUDIES[0].board);
+    expect(short.map((r) => r.brand)).toEqual(["Brand A", "Brand B", "Brand E"]);
+    expect(new Set(short.map((r) => r.idea))).toEqual(new Set(["Before and after"]));
+    for (const s of STUDIES) expect(new Set(shortBoard(s.board).map((r) => r.brand)).size, s.slug).toBe(shortBoard(s.board).length);
   });
   it("open the ad with the first of the openings", () => {
     for (const s of STUDIES) expect(s.openings[0], s.slug).toBe(adBySlug(s.slug)!.beats[0]);

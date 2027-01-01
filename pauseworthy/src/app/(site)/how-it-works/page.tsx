@@ -3,6 +3,9 @@ import Link from "next/link";
 import { AdPlayer } from "@/components/AdPlayer";
 import { Board } from "@/components/Board";
 import { Closer } from "@/components/Closer";
+import { Faq } from "@/components/Faq";
+import { Schema } from "@/components/Schema";
+import { FAQ, faqSchema } from "@/content/faq";
 import { CANT_SEE, CAN_SEE, STEPS } from "@/content/services";
 import { CTA } from "@/content/site";
 import { MADE_UP, studyBySlug } from "@/content/studies";
@@ -15,10 +18,12 @@ export const metadata: Metadata = {
 };
 
 const sample = studyBySlug("kettlebell")!;
+const ASKED = FAQ.filter((g) => g.group === "The research");
 
 export default function HowItWorks() {
   return (
     <>
+      <Schema data={faqSchema(ASKED)} />
       <section className="page-top wrap split">
         <h1>We study the ads in your market. Then we make yours.</h1>
         <div>
@@ -70,6 +75,13 @@ export default function HowItWorks() {
               <p><Link href={`/work/${sample.slug}`}>The full example</Link></p>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="asks" id="questions">
+        <div className="wrap side">
+          <h2>Fair questions</h2>
+          <Faq groups={ASKED} />
         </div>
       </section>
       <Closer />
