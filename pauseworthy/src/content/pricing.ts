@@ -1,4 +1,5 @@
-// Recommended prices, from the research in docs/MARKET.md. Owner to confirm. Change a number here and every page follows.
+// The owner said yes to these on January 1, 2027, and may change them later. The research is in docs/MARKET.md.
+// Change a number here and every page follows.
 // Set a price to null and the page says "Priced with you" instead.
 
 export type Plan = {
