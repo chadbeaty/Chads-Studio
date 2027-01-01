@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Pauseworthy: UGC-style video ads for brands and local businesses.",
+  "description": "Pauseworthy: competitor ad research and original video ads for growth-stage brands.",
   "engines": {
     "node": ">=20"
   },

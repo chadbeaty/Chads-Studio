@@ -16,7 +16,7 @@ export function Header() {
           <Link key={n.href} href={n.href}>{n.label}</Link>
         ))}
       </nav>
-      <Link href={CTA.primary.href} className="button small" data-track="cta-header">{CTA.primary.label}</Link>
+      <Link href={CTA.primary.href} className="button small" data-track="cta-header">{CTA.primary.short}</Link>
       <Menu />
     </header>
   );

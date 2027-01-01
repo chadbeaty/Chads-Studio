@@ -1,8 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { INDUSTRIES } from "../../src/content/industries";
+import { STUDIES } from "../../src/content/studies";
 
-const PAGES = ["/", "/work", "/pricing", "/industries", ...INDUSTRIES.map((i) => `/industries/${i.slug}`), "/free-ad-concepts", "/free-ad-concepts/sent", "/how-we-use-ai", "/privacy", "/desk"];
+const PAGES = ["/", "/services", "/how-it-works", "/work", ...STUDIES.map((s) => `/work/${s.slug}`), "/pricing", "/industries", ...INDUSTRIES.map((i) => `/industries/${i.slug}`), "/free-competitor-ad-analysis", "/free-competitor-ad-analysis/sent", "/standards", "/privacy", "/desk"];
 
 for (const path of PAGES)
   test(`${path} is sound`, async ({ page }) => {
@@ -69,5 +70,12 @@ test("the sitemap lists the public pages and robots keeps crawlers off the priva
 test("an unknown address gets a helpful 404", async ({ page }) => {
   const res = await page.goto("/nothing-here");
   expect(res!.status()).toBe(404);
-  await expect(page.getByRole("link", { name: "Explore Our Work" })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link").first()).toBeVisible();
+});
+
+test("links from the first version of the site still land somewhere useful", async ({ request }) => {
+  for (const [from, to] of [["/free-ad-concepts", "/free-competitor-ad-analysis"], ["/how-we-use-ai", "/standards"], ["/industries/home-services", "/industries"], ["/industries/beauty-and-skincare", "/industries/skincare-and-beauty"]]) {
+    const res = await request.get(from);
+    expect([res.status(), new URL(res.url()).pathname], from).toEqual([200, to]);
+  }
 });

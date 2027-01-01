@@ -66,3 +66,10 @@ it("drops everything after the question mark, and refuses odd tap names", () => 
 it("counts nothing on the private page or on a local copy", () => {
   for (const url of ["https://pw.test/desk", "http://localhost:3000/"]) expect(open(url).win.va, url).toBeUndefined();
 });
+
+it("never sends the address of a private report", () => {
+  const page = open("https://pw.test/for/AbCdEfGhIjKlMnOpQrStUv");
+  page.arrive();
+  expect(page.sent).toEqual(["https://pw.test/for"]);
+  expect([...page.store.values()].join()).not.toContain("AbCd");
+});

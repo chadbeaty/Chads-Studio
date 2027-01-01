@@ -2,9 +2,13 @@
 
 ## Concept: the pause sign
 
-Two upright videos side by side make a pause sign. That's the logo, the hero, and the reason for the name: an ad has one job first, which is to make a thumb stop. The idea then runs through the site in working parts, never as decoration. Ads sit in pairs. A package is drawn as one bar per finished ad, so you count what you get. A closed question is a play sign and an open one is a pause sign. Lime means "playing" or "picked" and nothing else.
+Two upright videos side by side make a pause sign. That's the logo and the reason for the name: an ad has one job first, which is to make a thumb stop. The idea then runs through the site in working parts, never as decoration. A package is drawn as one bar per finished ad, so you count what you get. A closed question is a play sign and an open one is a pause sign. Lime means "playing" or "picked" and nothing else.
 
 It wouldn't survive swapping the name for another business, which is the test.
+
+## The pause, turned on competitors
+
+Since January 1, 2027 the studio sells competitor ad research first. The same idea carries it: an ad somebody hasn't paused is a clue. The home page opens on **the board**, a list of ads still running, each a bar that ends at today. Bars share one ink; the ones using the same idea go solid and the rest fade. Under it, always, is what the numbers can't show. Beside it is the ad we'd run instead. The report a client gets is the same board with real brands and links.
 
 ## Directions considered
 
@@ -14,9 +18,9 @@ It wouldn't survive swapping the name for another business, which is the test.
 
 ## Type
 
-- **Bricolage Grotesque**, weight 800 only. Width 75 for headlines, about 92 for captions on ads, 84 for the wordmark. Sentence case. No single word picked out in another colour.
-- **Commissioner** for everything you read.
-- Both are open licence (OFL) and served from the site (`src/app/fonts`).
+- **DM Serif Display** (the owner's pick) for headlines, prices and the wordmark. One weight, sentence case, tight. It never goes below about 20px and never sits on an ad.
+- **Commissioner** for everything you read, and for captions on ads (bold), so the ads look like ads.
+- Both are open licence (OFL) and served from the site (`src/app/fonts`). The type printed on the made-up products is Bricolage Grotesque, used only inside the pictures.
 
 ## Colour
 
@@ -24,10 +28,11 @@ Paper `#F6F4EF`, ink `#17191D`, coral `#FF6848`, lime `#B8E986`, grey-blue `#DDE
 
 ## Signature parts
 
-- **The hero pause sign.** Two players, one switch. Pausing either pauses both.
-- **The player.** With a video it plays the video. Without one it steps a still through opening, middle and ask with hard punch-in cuts, the way a phone edit moves. Captions are white boxes with ink text, like captions made in the app. "Concept" never leaves the frame.
-- **Same ad, different opening.** Three openings, two middles, two asks: pick and watch one script become twelve ads. It explains variations better than a paragraph.
-- **How it works** as clips on an editing track, each starting where the last one ends.
+- **The board.** See above. Tap an idea to light up every ad that uses it. One sentence under it says the same thing in words, for people who can't see the bars.
+- **They / We'd.** Every worked example is boiled down to what the market does and what we'd do.
+- **The player.** With a video it plays the video. Without one it steps a still through opening, middle and ask with hard punch-in cuts, the way a phone edit moves. Captions are white boxes with ink text. "Concept" never leaves the frame.
+- **One idea, twelve ads.** Three openings, two middles, two asks: pick and watch one script become twelve.
+- **A month with us** as clips on an editing track that overlap, because the work does.
 - **Packages** as wide rows, not cards, with a bar for each ad.
 - **Industries** as the first line we'd write for each one.
 
@@ -37,7 +42,7 @@ Every still is a 3D scene made in code for this site (`scripts/stills`, Blender'
 
 ## Motion
 
-Only the two hero ads start by themselves, once. Everything else waits for a tap. With reduced motion on, nothing starts by itself and the punch-in is off.
+Only the hero ad starts by itself, once. Everything else waits for a tap. With reduced motion on, nothing starts by itself and the punch-in is off.
 
 ## Keep out
 

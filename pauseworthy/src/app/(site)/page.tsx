@@ -1,46 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AdPlayer } from "@/components/AdPlayer";
+import { Board } from "@/components/Board";
 import { Closer } from "@/components/Closer";
+import { Examples } from "@/components/Examples";
 import { Faq } from "@/components/Faq";
-import { HeroPause } from "@/components/HeroPause";
 import { Mixer } from "@/components/Mixer";
+import { Month } from "@/components/Month";
 import { Plans } from "@/components/Plans";
 import { Schema } from "@/components/Schema";
 import { FAQ } from "@/content/faq";
 import { INDUSTRIES } from "@/content/industries";
-import { PLANS } from "@/content/pricing";
+import { PLANS, adsIn } from "@/content/pricing";
+import { CANT_SEE, CAN_SEE, SERVICES } from "@/content/services";
 import { CTA, PROMISE, SITE } from "@/content/site";
-import { HERO_ADS, MIX, adBySlug } from "@/content/work";
+import { MADE_UP, studyBySlug } from "@/content/studies";
+import { MIX, adBySlug } from "@/content/work";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
-const STRIP = ["face-oil", "friday-takeout", "kettlebell", "receipt-app", "dental-visit", "open-house"];
-
-const MAKE = [
-  ["UGC-style video ads", "Looks like a person, not a commercial. That's why people give it a second."],
-  ["Product demonstrations", "One thing your product does, up close, before they can scroll."],
-  ["AI spokesperson ads", "Someone on camera saying your line, without booking a studio. Always labelled as AI."],
-  ["Social media ads", "Sized and captioned for Meta, TikTok and YouTube. They work with the sound off."],
-  ["Several versions of each ad", "New first line, same ad. You learn what's working instead of guessing."],
-  ["Monthly packages", "New ads on a schedule, so you're never running last spring's."],
-];
-
-// Where each clip sits on the track, in percent.
-const STEPS = [
-  { from: 0, to: 17, name: "You tell us", when: "Day one", text: "Your product or service, who buys it, and anything you've already tried." },
-  { from: 17, to: 42, name: "We write", when: "Next", text: "You get the ideas and scripts first. Change what you want. Nothing gets made until you say yes." },
-  { from: 42, to: 76, name: "We make them", when: `Plan on ${PROMISE.turnaround}`, text: "Casting, footage, editing, captions. A person checks every ad before you see it." },
-  { from: 76, to: 100, name: "You run them", when: "Then we go again", text: "Tell us what worked. The next batch starts from there." },
-];
-
-const SWAPS = [
-  ["Mailing your product to five creators", "Send us photos once"],
-  ["Waiting to see who films it", `Finished ads in ${PROMISE.turnaround}`],
-  ["Paying again to change the first line", "New openings cut from the same ad"],
-  ["Wondering what to make next month", "A content plan with every monthly package"],
-  ["Finding the typo after it's live", "A person checks every ad first"],
-];
+const LEAD = studyBySlug("face-oil")!;
 
 export default function Home() {
   const count = MIX.openings.length * MIX.middles.length * MIX.closes.length;
@@ -53,8 +32,8 @@ export default function Home() {
             { "@type": "Organization", "@id": `${SITE.url}/#org`, name: SITE.name, url: SITE.url, logo: `${SITE.url}/icon.svg`, description: SITE.description },
             { "@type": "WebSite", url: SITE.url, name: SITE.name, publisher: { "@id": `${SITE.url}/#org` } },
             {
-              "@type": "Service", name: "UGC-style video ad production", serviceType: "Video ad production", areaServed: "US", provider: { "@id": `${SITE.url}/#org` },
-              offers: PLANS.map((p) => ({ "@type": "Offer", name: p.name, price: p.price, priceCurrency: "USD", url: `${SITE.url}/pricing`, description: `${p.ads} UGC-style video ads${p.monthly ? " a month" : ""}` })),
+              "@type": "Service", name: "Competitor ad research and video ad production", serviceType: "Advertising creative", areaServed: "US", provider: { "@id": `${SITE.url}/#org` },
+              offers: PLANS.map((p) => ({ "@type": "Offer", name: p.name, url: `${SITE.url}/pricing`, description: adsIn(p) ? `${adsIn(p)} finished video ads${p.monthly ? " a month" : ""}` : p.forWho, ...(p.price !== null && { priceSpecification: { "@type": "PriceSpecification", priceCurrency: "USD", ...(p.from ? { minPrice: p.price } : { price: p.price }) } }) })),
             },
             { "@type": "FAQPage", mainEntity: FAQ.flatMap((g) => g.items).map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
           ],
@@ -63,81 +42,88 @@ export default function Home() {
 
       <section className="hero">
         <div className="wrap">
+          <h1><span>Your competitors are already testing their ads.</span> <span>We find the patterns and build yours.</span></h1>
           <div className="hero-words">
-            <h1>Ads worth pausing for.</h1>
-            <p>We make UGC-style video ads for brands and local businesses. We write them, cast them, edit them, and give you a few versions to test.</p>
+            <p>We research the ads running in your industry, find the openings nobody&apos;s using, and make original video ads to help your brand compete and grow.</p>
             <div className="ctas" data-cta>
               <Link href={CTA.primary.href} className="button" data-track="cta-hero">{CTA.primary.label}</Link>
-              <Link href={CTA.secondary.href} className="link" data-track="work-hero">{CTA.secondary.label}</Link>
+              <Link href={CTA.secondary.href} className="link" data-track="how-hero">{CTA.secondary.label}</Link>
             </div>
           </div>
-          <HeroPause ads={HERO_ADS.map((s) => adBySlug(s)!)} />
+          <Board board={LEAD.board} title="Nobody's paused these." note={MADE_UP} />
+          <div className="hero-ours">
+            <AdPlayer ad={adBySlug(LEAD.slug)!} eager autoPlay sizes="(min-width: 1100px) 290px, (min-width: 720px) 34vw, 74vw" />
+            <p><strong>What we&apos;d run instead.</strong> <Link href={`/work/${LEAD.slug}`}>See why</Link></p>
+          </div>
+        </div>
+      </section>
+
+      <section className="tells">
+        <div className="wrap">
+          <div className="split">
+            <h2>An ad that&apos;s still running is a clue, not a result.</h2>
+            <p>Turning an ad off takes one click. So when a brand leaves one up for months, and two more are running the same idea, we want to know why. That&apos;s where we start.</p>
+          </div>
+          <div className="two">
+            <div>
+              <h3>What anyone can see</h3>
+              <ul>{CAN_SEE.map((x) => <li key={x}>{x}</li>)}</ul>
+            </div>
+            <div>
+              <h3>What nobody outside can</h3>
+              <ul>{CANT_SEE.map((x) => <li key={x}>{x}</li>)}</ul>
+              <p>So we&apos;ll never tell you a competitor&apos;s ad is making money. We&apos;ll tell you how long it&apos;s been up, who else is doing it, and what we&apos;d do about it.</p>
+            </div>
+          </div>
         </div>
       </section>
 
       <section className="strip">
         <div className="wrap split">
-          <h2>Would you stop for these?</h2>
-          <p>We made up the businesses. The ideas are real, and so is the way we&apos;d make them. Press play on any of them.</p>
+          <h2>Six markets. Six ways around them.</h2>
+          <p>We made up the brands so we could show you everything: what the competition keeps running, the gap we&apos;d go for, and the ad.</p>
         </div>
-        <ul className="reel" tabIndex={0} aria-label="Concept ads. Scroll sideways for more.">
-          {STRIP.map((s) => {
-            const ad = adBySlug(s)!;
-            return (
-              <li key={s}>
-                <AdPlayer ad={ad} sizes="(min-width: 900px) 270px, 58vw" />
-                <h3><Link href={`/work#${ad.slug}`}>{ad.title}</Link></h3>
-                <p>{ad.angle}</p>
-              </li>
-            );
-          })}
+        <ul className="reel" tabIndex={0} aria-label="Worked examples. Scroll sideways for more.">
+          <Examples sizes="(min-width: 900px) 270px, 62vw" />
         </ul>
-        <p className="wrap"><Link href={CTA.secondary.href} className="button line" data-track="work-strip">{CTA.secondary.label}</Link></p>
+        <p className="wrap"><Link href="/work" className="button line" data-track="work-strip">See all six, start to finish</Link></p>
+      </section>
+
+      <section className="make">
+        <div className="wrap side">
+          <div>
+            <h2>What we do</h2>
+            <p className="aside"><Link href="/services">What&apos;s in each one</Link></p>
+          </div>
+          <dl>{SERVICES.map((s) => <div key={s.slug}><dt>{s.name}</dt><dd>{s.line} {s.get}</dd></div>)}</dl>
+        </div>
       </section>
 
       <section className="mix">
         <div className="wrap">
           <div className="split">
-            <h2>Same ad. Different opening.</h2>
-            <p>Most ads lose people in the first line. So we don&apos;t bet on one. Pick an opening, a middle and an ask, and watch it change. This one script makes {count} different ads.</p>
+            <h2>One idea. {count === 12 ? "Twelve" : count} ads to test.</h2>
+            <p>Nobody knows which first line will hold people. So we don&apos;t bet on one. Pick an opening, a middle and an ask, and watch the ad change.</p>
           </div>
           <Mixer />
         </div>
       </section>
 
-      <section className="make">
-        <div className="wrap side">
-          <h2>What we make</h2>
-          <dl>
-            {MAKE.map(([name, text]) => (
-              <div key={name}><dt>{name}</dt><dd>{text}</dd></div>
-            ))}
-          </dl>
-        </div>
-      </section>
-
-      <section className="how" id="how-it-works">
+      <section className="how">
         <div className="wrap">
-          <h2>You do the first part. <br />It takes three minutes.</h2>
-          <ol className="tracks">
-            {STEPS.map((s) => (
-              <li key={s.name} style={{ "--from": s.from, "--to": s.to } as React.CSSProperties}>
-                <h3>{s.name}</h3>
-                <div>
-                  <p className="tracks-when">{s.when}</p>
-                  <p>{s.text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <div className="split">
+            <h2>A month with us</h2>
+            <p>It overlaps on purpose. New ads are landing while the next ideas are getting written, so you&apos;re not stuck running last spring&apos;s.</p>
+          </div>
+          <Month />
         </div>
       </section>
 
       <section className="who">
         <div className="wrap">
           <div className="split">
-            <h2>What&apos;s the first line for your business?</h2>
-            <p>A roofer and a skincare brand shouldn&apos;t get the same ad. Here&apos;s where we&apos;d start with each.</p>
+            <h2>For brands already spending.</h2>
+            <p>Mostly consumer companies doing around $5 million a year or more, or venture-backed, with a real ad budget. If that&apos;s not you yet, we&apos;ll say so and save you the money. Here&apos;s where we&apos;d start in each market.</p>
           </div>
           <ul className="hooks">
             {INDUSTRIES.map((i) => (
@@ -156,19 +142,9 @@ export default function Home() {
         <div className="wrap">
           <div className="split">
             <h2>Count the bars. That&apos;s what you get.</h2>
-            <p>Every bar is one finished ad, {PROMISE.adLength} long. What you spend to run them is separate, and it goes to the platform, not to us.</p>
+            <p>Every bar is one finished ad, {PROMISE.adLength} long. Bars that touch share an idea and open differently. What you spend to run them goes to the platform, not to us.</p>
           </div>
           <Plans />
-        </div>
-      </section>
-
-      <section className="swap">
-        <div className="wrap side">
-          <h2>What you get to stop doing</h2>
-          <table>
-            <thead className="sr"><tr><th scope="col">Doing it the usual way</th><th scope="col">With us</th></tr></thead>
-            <tbody>{SWAPS.map(([a, b]) => <tr key={a}><td>{a}</td><td>{b}</td></tr>)}</tbody>
-          </table>
         </div>
       </section>
 

@@ -1,31 +1,49 @@
 import { PROMISE } from "./site";
-import { PLANS, money } from "./pricing";
-
-const [test, growth, perf] = PLANS;
 
 export const FAQ: { group: string; items: { q: string; a: string }[] }[] = [
   {
-    group: "The videos",
+    group: "The research",
     items: [
       {
-        q: "What is AI UGC?",
-        a: "UGC means user-generated content: video that looks like a person shot it on their phone, not like a commercial. AI UGC uses AI tools to make some or all of that footage. People here still pick the idea, write the script, cut the ad and check it.",
+        q: "Does a long-running ad mean it's making money?",
+        a: "No, and be careful with anyone who tells you it does. It means they've kept it on. They might be making money. They might be building a name, or nobody's checked it lately. We treat a long run as a reason to look closer, especially when several brands keep the same idea up.",
       },
       {
-        q: "Do the videos look realistic?",
-        a: "Most shots do. Hands, small text and fast movement are still the hard parts, so a person checks every ad and we redo what looks off. If a shot can't be made to look right, we change the shot.",
+        q: "Where do you get our competitors' ads?",
+        a: "Mostly Meta's Ad Library, which shows every ad a brand has live on Facebook and Instagram right now. Google has a public one too. A person goes through them by hand. We don't scrape, and we don't use logins or data that aren't ours to use.",
       },
       {
-        q: "Can you make videos using our products?",
-        a: "Yes. Send clear photos from a few sides and we work from those. If the product has to be handled a certain way, a short phone clip from you helps a lot.",
+        q: "Are you going to copy what they're doing?",
+        a: "No. We're looking for the idea behind the ad and the space around it. Scripts, footage, music and design are all new, and built on your product. If you look like your competitor, you're paying to advertise them.",
       },
       {
-        q: "Can you create ads for service businesses?",
-        a: "Yes, and we like them. There's no box to open, so we film the problem you fix. The roof repair and AC ads on this site are both that kind.",
+        q: "What if our competitors barely advertise?",
+        a: "Good. That's worth knowing. We'll look at the brands going after the same buyer with a different product, and you'll have more room to work with.",
+      },
+    ],
+  },
+  {
+    group: "The ads",
+    items: [
+      {
+        q: "Are the ads made with AI?",
+        a: "Some of the footage can be. People do the research, pick the idea, write the script, cut the ad and check it. If someone on screen was made with AI, the ad says so. If an idea needs a real person, we use one.",
       },
       {
-        q: "Can we request specific actors?",
-        a: "You can ask for an age range, a look, a voice and an accent. You can't ask for a celebrity or a lookalike. If you or someone on your team wants to be on camera, send us the footage and we'll cut it in.",
+        q: "Can you work with real creators?",
+        a: "Yes, when the idea calls for it. They get paid, they agree in writing to how the footage gets used, and we tell you the cost before we book anyone.",
+      },
+      {
+        q: "Do you run the campaigns too?",
+        a: "No. Your team or your agency runs the media. We make the ads, name the files clearly, and tell them what each one is testing.",
+      },
+      {
+        q: "Can you promise results?",
+        a: "No. Nobody honestly can. Your price, your page, your targeting and your timing all matter too. We can promise a clear reason for every ad, and enough versions to learn something.",
+      },
+      {
+        q: "Who owns the finished ads?",
+        a: "They're yours to use once they're paid for. One thing to know: under current U.S. law, footage made entirely by AI may not get copyright protection, even when you own the files. The exact terms go in your agreement before you pay.",
       },
     ],
   },
@@ -33,33 +51,16 @@ export const FAQ: { group: string; items: { q: string; a: string }[] }[] = [
     group: "Working together",
     items: [
       {
-        q: "How long does production take?",
-        a: `Plan on ${PROMISE.turnaround} from the day you approve the scripts. If that's going to change for a big order, we tell you before we start.`,
+        q: "Who is this for?",
+        a: "Companies doing around $5 million a year or more, or venture-backed, that already spend on ads. Mostly consumer brands right now. If you're earlier than that, we'll tell you, and save you the money.",
       },
       {
-        q: "Do you offer monthly subscriptions?",
-        a: `Yes. ${growth.name} is ${growth.ads} ads a month for ${money(growth.price)}, and ${perf.name} is ${perf.ads} for ${money(perf.price)}. If you'd rather try it first, ${test.name} is ${test.ads} ads for ${money(test.price)}, one time.`,
+        q: "Is the analysis really free?",
+        a: `Yes. We don't do one for everybody, though. We read each request and tell you within ${PROMISE.reply} if it's a fit. If it is, you'll have it in ${PROMISE.analysis}. For a few brands we also make a short sample ad. We'll tell you if that's you.`,
       },
       {
-        q: "Can you create different versions of the same ad?",
-        a: "That's the best way to use us. We swap the opening, the middle or the ask and leave the rest alone, so you can tell what made the difference. Each finished version counts as one ad.",
-      },
-      {
-        q: "Can we use the videos in paid advertising?",
-        a: "Yes, that's what they're for. We size them for Meta, TikTok and YouTube. The platforms make the final call on what runs, and we can't promise results. Nobody honestly can.",
-      },
-    ],
-  },
-  {
-    group: "Rights and labels",
-    items: [
-      {
-        q: "Who owns the finished content?",
-        a: "The finished ads are yours to use once they're paid for. One thing to know: under current U.S. law, footage made entirely by AI may not get copyright protection, even when you own the files. The exact terms go in your agreement before you pay.",
-      },
-      {
-        q: "How are likeness, voice and usage rights handled?",
-        a: "We don't copy a real person's face or voice without their written OK. AI actors are labelled as AI in the ad. We never have one pose as a real customer. Music and footage are cleared for ads.",
+        q: "How fast do we get ads?",
+        a: `A pilot takes ${PROMISE.pilot}, start to finish. On a monthly plan, new ads start landing in the third week and keep coming from there.`,
       },
     ],
   },

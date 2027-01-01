@@ -10,6 +10,7 @@ export default defineConfig({
   timeout: 45_000,
   reporter: [["list"]],
   use: {
+    actionTimeout: 10_000,
     baseURL: `http://localhost:${port}`,
     launchOptions: process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {},
   },

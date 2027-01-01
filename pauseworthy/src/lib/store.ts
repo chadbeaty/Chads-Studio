@@ -1,7 +1,8 @@
+import { randomUUID } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 
-// Where enquiries are kept. Everything goes through this small set of calls, so moving to a database later means
+// Where enquiries, prospects and reports are kept. Everything goes through this small set of calls, so moving to a database later means
 // writing one more of these and changing nothing else.
 export type Stored = { body: Buffer; type: string };
 export interface Store {
@@ -14,11 +15,11 @@ export interface Store {
 
 export class StoreNotConnected extends Error {
   constructor() {
-    super("No storage is connected, so enquiries can't be saved.");
+    super("No storage is connected, so nothing can be saved.");
   }
 }
 
-const KEY = /^(leads|files)\/[A-Za-z0-9._\-/]+$/;
+const KEY = /^(leads|files|reports|opens)\/[A-Za-z0-9._\-/]+$/;
 export const safeKey = (key: string) => KEY.test(key) && !key.includes("..");
 
 function blobStore(): Store {
@@ -55,8 +56,11 @@ export function folderStore(root: string): Store {
   return {
     async put(key, body, type) {
       await fs.mkdir(path.dirname(at(key)), { recursive: true });
-      await fs.writeFile(at(key), body);
       await fs.writeFile(at(key) + ".type", type);
+      // Written beside it, then swapped in, so nobody ever reads half a file. Blob storage already works this way.
+      const half = `${at(key)}.${randomUUID()}.half`;
+      await fs.writeFile(half, body);
+      await fs.rename(half, at(key));
     },
     async get(key) {
       try {
@@ -67,9 +71,10 @@ export function folderStore(root: string): Store {
     },
     async list(prefix) {
       const folder = at(prefix.slice(0, prefix.lastIndexOf("/") + 1));
-      const names = await fs.readdir(folder).catch(() => [] as string[]);
+      const found = await fs.readdir(folder, { withFileTypes: true }).catch(() => []);
+      const names = found.filter((f) => f.isFile()).map((f) => f.name);
       const base = prefix.slice(0, prefix.lastIndexOf("/") + 1);
-      return names.filter((n) => !n.endsWith(".type")).map((n) => base + n).filter((k) => k.startsWith(prefix)).sort().reverse();
+      return names.filter((n) => !/\.(type|half)$/.test(n)).map((n) => base + n).filter((k) => k.startsWith(prefix)).sort().reverse();
     },
     async remove(keys) {
       for (const key of keys) for (const f of [at(key), at(key) + ".type"]) await fs.rm(f, { force: true });

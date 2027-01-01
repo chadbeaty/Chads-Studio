@@ -23,13 +23,6 @@ for k in (0,1500):
     for i in range(7): d.rectangle((k+165+i*150,1230,k+165+i*150+74,1420),fill=coral if i<2 else ink)
     d.text((k+160,1480),'three ingredients   12 fl oz',font=CB(84),fill=ink)
 im.save('tex/can.png')
-# thermostat face
-im=Image.new('RGB',(1000,1000),'#0c0e12'); d=ImageDraw.Draw(im)
-for i in range(60):
-    a=math.radians(135+270*i/59); r0,r1=400,452
-    c=coral if i>34 else '#3a4250'
-    d.line((500+r0*math.cos(a),500+r0*math.sin(a),500+r1*math.cos(a),500+r1*math.sin(a)),fill=c,width=9)
-d.text((500,480),'91',font=B(430),fill='#FFF3EE',anchor='mm'); d.text((500,735),'inside',font=CB(70),fill='#c8d0da',anchor='mm'); im.save('tex/thermo.png')
 # phone screen
 im=Image.new('RGB',(900,1900),paper); d=ImageDraw.Draw(im)
 d.rectangle((0,0,900,800),fill=coral); d.text((70,150),'Receipts',font=CB(62),fill=ink); d.text((65,230),'0 left',font=B(330),fill=ink); d.text((70,640),'to sort this month',font=C(62),fill=ink)
@@ -45,9 +38,3 @@ for k in range(3):
     for i in range(14):
         y=180+i*62; d.text((40,y),random.choice(['2x4 stud','Screws','Unleaded','Coffee','Tape','Eggs','Caulk','Gloves']),font=C(36),fill='#555'); d.text((460,y),'%.2f'%random.uniform(2,60),font=C(36),fill='#555',anchor='ra')
     d.text((40,1120),'Total',font=CB(60),fill='#222'); d.text((460,1120),'%.2f'%random.uniform(40,300),font=CB(60),fill='#222',anchor='ra'); im.save(f'tex/rec{k}.png')
-# takeout bag print, key tag
-im=Image.new('RGB',(1000,1300),'#c79a67'); d=ImageDraw.Draw(im); d.text((90,360),'hot',font=B(420),fill=ink); d.text((90,690),'food',font=B(420),fill=ink); im.save('tex/bag.png')
-im=Image.new('RGB',(700,1000),coral); d=ImageDraw.Draw(im); d.text((70,330),'No.',font=B(190),fill=ink); d.text((60,500),'14',font=B(440),fill=ink); im.save('tex/tag.png')
-
-im=Image.new('RGB',(1000,1040),'#FBFAF6'); d=ImageDraw.Draw(im); d.rectangle((0,0,1000,150),fill=coral); d.text((70,42),'Your next visit',font=CB(66),fill=ink)
-d.text((64,250),'Tue',font=B(390),fill=ink); d.text((64,590),'10:40',font=B(390),fill=ink); im.save('tex/card.png')

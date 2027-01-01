@@ -17,6 +17,19 @@ const csp = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async redirects() {
+    // Addresses from before January 2027, when the site sold to local businesses too.
+    const moved: [string, string][] = [
+      ["/free-ad-concepts", "/free-competitor-ad-analysis"],
+      ["/free-ad-concepts/sent", "/free-competitor-ad-analysis/sent"],
+      ["/how-we-use-ai", "/standards"],
+      ["/industries/beauty-and-skincare", "/industries/skincare-and-beauty"],
+      ["/industries/fitness-and-wellness", "/industries/fitness"],
+      ["/industries/saas-and-technology", "/industries/saas"],
+      ["/industries/:old(ecommerce|home-services|med-spas-and-dentists|restaurants-and-hospitality|real-estate)", "/industries"],
+    ];
+    return moved.map(([source, destination]) => ({ source, destination, permanent: true }));
+  },
   async headers() {
     return [
       {
@@ -30,6 +43,7 @@ const nextConfig: NextConfig = {
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
         ],
       },
+      { source: "/for/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }, { key: "Referrer-Policy", value: "no-referrer" }] },
       { source: "/work/:file(.*\\.(?:avif|webp|mp4|vtt))", headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }] },
     ];
   },

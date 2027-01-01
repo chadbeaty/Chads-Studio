@@ -1,84 +1,77 @@
-import { cookies } from "next/headers";
-import { industryBySlug } from "@/content/industries";
-import { PLANS } from "@/content/pricing";
-import { adBySlug } from "@/content/work";
+import Link from "next/link";
 import { emailOn } from "@/lib/email";
-import { STATUSES, readLeads } from "@/lib/leads";
-import { COOKIE, deskReady, sessionOk } from "@/lib/session";
+import { STATUSES, readLeads, type Lead } from "@/lib/leads";
+import { readOpens } from "@/lib/report";
+import { deskReady } from "@/lib/session";
 import { StoreNotConnected, getStore } from "@/lib/store";
 import { SignIn } from "./SignIn";
-import { remove, save, signOut } from "./actions";
+import { signOut } from "./actions";
+import { signedIn, when } from "./inside";
 
-const when = (iso: string) => new Date(iso).toLocaleString("en-US", { timeZone: "America/Chicago", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+const VIEWS: { key: string; label: string; test: (l: Lead) => boolean }[] = [
+  { key: "", label: "Everyone", test: () => true },
+  { key: "form", label: "Wrote to us", test: (l) => l.origin === "form" },
+  { key: "outbound", label: "We found them", test: (l) => l.origin === "outbound" },
+  ...STATUSES.map((s) => ({ key: s, label: s, test: (l: Lead) => l.status === s })),
+];
 
-export default async function Desk() {
-  const inside = sessionOk((await cookies()).get(COOKIE)?.value);
-  if (!inside)
+export default async function Desk({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
+  if (!(await signedIn()))
     return (
-      <>
-        <h1>Leads</h1>
+      <main id="main" className="desk wrap">
+        <h1>The desk</h1>
         {deskReady() ? <SignIn /> : <p>The password for this page hasn&apos;t been set up yet. It needs ADMIN_PASSWORD (12 characters or more) and SESSION_SECRET in the site&apos;s settings.</p>}
-      </>
+      </main>
     );
 
   let data: Awaited<ReturnType<typeof readLeads>>;
+  let opens: Map<string, number>;
   try {
     data = await readLeads(getStore());
+    opens = new Map(await Promise.all(data.leads.filter((l) => l.token).map(async (l) => [l.id, (await readOpens(getStore(), l.token)).count] as const)));
   } catch (e) {
-    console.error("Leads could not be read:", e instanceof Error ? e.message : e);
+    console.error("The desk could not be read:", e instanceof Error ? e.message : e);
     return (
-      <>
-        <h1>Leads</h1>
-        <p>{e instanceof StoreNotConnected ? "No storage is connected, so the form can't save anything yet." : "The leads couldn't be opened just now. Nothing is lost. Reload the page in a minute."}</p>
-      </>
+      <main id="main" className="desk wrap">
+        <h1>The desk</h1>
+        <p>{e instanceof StoreNotConnected ? "No storage is connected, so nothing can be saved yet." : "This couldn't be opened just now. Nothing is lost. Reload the page in a minute."}</p>
+      </main>
     );
   }
   const { leads, total } = data;
+  const { show = "" } = await searchParams;
+  const view = VIEWS.find((v) => v.key === show) ?? VIEWS[0];
+  const shown = leads.filter(view.test);
   return (
-    <>
+    <main id="main" className="desk wrap">
       <div className="desk-top">
-        <h1>{total === 0 ? "No leads yet" : total === 1 ? "1 lead" : `${total} leads`}</h1>
+        <h1>{total === 0 ? "No companies yet" : total === 1 ? "1 company" : `${total} companies`}</h1>
         <div>
-          {total > 0 && <a className="button line" href="/desk/export" download>Download as a spreadsheet</a>}
+          <Link className="button small" href="/desk/new">Add a company</Link>
+          {total > 0 && <a className="link" href="/desk/export" download>Spreadsheet</a>}
           <form action={signOut}><button className="link">Sign out</button></form>
         </div>
       </div>
-      {!emailOn() && <p className="desk-note">Email alerts are off, so check this page for new ones.</p>}
-      {total === 0 && <p>When someone sends the form, it shows up here.</p>}
+      {!emailOn() && <p className="desk-note">Email alerts are off, so check this page for new requests.</p>}
+      {total === 0 && <p>Requests from the site show up here. So do the companies you add yourself.</p>}
       {total > leads.length && <p className="desk-note">Showing the newest {leads.length}. The spreadsheet has all of them.</p>}
-      <ul className="leads">
-        {leads.map((l) => (
+      {total > 0 && (
+        <nav className="desk-views" aria-label="Filter">
+          {VIEWS.map((v) => ({ ...v, n: leads.filter(v.test).length })).filter((v) => v.n || v.key === view.key).map((v) => (
+            <Link key={v.key} href={v.key ? `/desk?show=${encodeURIComponent(v.key)}` : "/desk"} aria-current={v.key === view.key ? "page" : undefined}>{v.label} <span>{v.n}</span></Link>
+          ))}
+        </nav>
+      )}
+      <ul className="companies">
+        {shown.map((l) => (
           <li key={l.id} data-new={l.status === "New" || undefined}>
-            <div className="lead-who">
-              <h2>{l.company}</h2>
-              <p>{l.name}<br /><a href={`mailto:${l.email}`}>{l.email}</a></p>
-              {l.website && <p><a href={l.website} target="_blank" rel="noreferrer nofollow">{l.website.replace(/^https?:\/\/(www\.)?|\/$/g, "")}</a></p>}
-              <p className="quiet">{when(l.at)}{l.maybeSpam && <><br /><strong>Might be spam</strong></>}</p>
-            </div>
-            <dl className="lead-what">
-              <div><dt>Sells</dt><dd>{l.sells} <span className="quiet">({industryBySlug(l.industry)?.name ?? "Something else"})</span></dd></div>
-              {l.goal && <div><dt>Wants to advertise</dt><dd>{l.goal}</dd></div>}
-              {l.reference && <div><dt>Likes this video</dt><dd><a href={l.reference} target="_blank" rel="noreferrer nofollow">{l.reference}</a></dd></div>}
-              {l.like && <div><dt>Liked our ad</dt><dd>{adBySlug(l.like)?.title ?? l.like}</dd></div>}
-              {l.plan && <div><dt>Looking at</dt><dd>{PLANS.find((p) => p.slug === l.plan)?.name ?? l.plan}</dd></div>}
-              {l.source && <div><dt>Came from</dt><dd>{l.source}</dd></div>}
-              {l.files.length > 0 && <div><dt>Files</dt><dd>{l.files.map((f) => <a key={f.key} href={`/desk/file?key=${encodeURIComponent(f.key)}`}>{f.name}</a>)}</dd></div>}
-            </dl>
-            <div className="lead-do">
-              <form action={save} className="form">
-                <input type="hidden" name="id" value={l.id} />
-                <p><label htmlFor={`s-${l.id}`}>Status</label><select id={`s-${l.id}`} name="status" defaultValue={l.status} key={l.status}>{STATUSES.map((s) => <option key={s}>{s}</option>)}</select></p>
-                <p><label htmlFor={`n-${l.id}`}>Notes</label><textarea id={`n-${l.id}`} name="notes" rows={2} defaultValue={l.notes} key={l.notes} maxLength={4000} /></p>
-                <button className="button line">Save</button>
-              </form>
-              <details>
-                <summary>Delete this lead</summary>
-                <form action={remove}><input type="hidden" name="id" value={l.id} /><p>This removes it and its files for good.</p><button className="button line">Yes, delete it</button></form>
-              </details>
-            </div>
+            <h2><Link href={`/desk/${l.id}`}>{l.company}</Link></h2>
+            <p>{[l.name, l.role].filter(Boolean).join(", ") || "No contact yet"}<br /><span className="quiet">{l.sells}</span></p>
+            <p><strong>{l.wantsToTalk && l.status === "Talking" ? "Wants to talk" : l.status}</strong>{l.maybeSpam && " (might be spam)"}<br /><span className="quiet">{l.token ? (opens.get(l.id) ? `Report opened ${opens.get(l.id) === 1 ? "once" : `${opens.get(l.id)} times`}` : "Report not opened yet") : l.origin === "form" ? "Wrote to us" : "We found them"}</span></p>
+            <p className="quiet">{when(l.at)}</p>
           </li>
         ))}
       </ul>
-    </>
+    </main>
   );
 }
