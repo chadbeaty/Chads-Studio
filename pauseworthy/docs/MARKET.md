@@ -23,7 +23,9 @@ Read: [Pilothouse](https://www.pilothouse.co), [Darkroom](https://www.darkroomag
 - Design subscriptions: [Superside](https://www.superside.com/pricing) Teams from about $6,000 a month; Designity from about $6,000 ([comparison](https://www.moonb.io/blog/superside-alternatives)).
 - Human creators: roughly $150 to $500 a video, before editing.
 
-## Our prices, and why (proposals until the owner confirms)
+## Our prices, and why
+
+The owner said yes to these prices on January 1, 2027, and may change them later.
 
 Costed at $55 an hour for everyone's time, which is a guess to check against real jobs.
 
